@@ -443,13 +443,13 @@ function formatPlanLabel(plan) {
 
 function buildEmailBodies(fields) {
   const text = Object.entries(fields)
-    .map(([label, value]) => `${label}: ${value || "—"}`)
+    .map(([label, value]) => `${label}: ${value || "Not provided"}`)
     .join("\n");
 
   const htmlRows = Object.entries(fields)
     .map(
       ([label, value]) =>
-        `<tr><td style="padding:8px;border:1px solid #ddd;font-weight:bold;">${escapeHtml(label)}</td><td style="padding:8px;border:1px solid #ddd;">${escapeHtml(value || "—")}</td></tr>`
+        `<tr><td style="padding:8px;border:1px solid #ddd;font-weight:bold;">${escapeHtml(label)}</td><td style="padding:8px;border:1px solid #ddd;">${escapeHtml(value || "Not provided")}</td></tr>`
     )
     .join("");
 

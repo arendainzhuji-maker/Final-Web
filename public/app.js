@@ -37,10 +37,10 @@ function formatPlanLabel(plan) {
 
 function buildInquiryMessage(fields) {
   return [
-    `Business name: ${fields.companyName || "—"}`,
-    `Contact name: ${fields.contactName || "—"}`,
-    `Email: ${fields.email || "—"}`,
-    `Phone: ${fields.phone || "—"}`,
+    `Business name: ${fields.companyName || "Not provided"}`,
+    `Contact name: ${fields.contactName || "Not provided"}`,
+    `Email: ${fields.email || "Not provided"}`,
+    `Phone: ${fields.phone || "Not provided"}`,
     `Service: ${formatPlanLabel(fields.plan)}`,
     `Notes: ${fields.notes || "None"}`,
   ].join("\n");
@@ -266,7 +266,7 @@ reservationForm?.addEventListener("submit", async (event) => {
         console.warn("Server saved inquiry but emailSent was false:", data);
       }
     } catch (error) {
-      // Server unreachable — still try email backup below.
+      // Server unreachable. Still try email backup below.
       console.warn("API reservation failed, trying email backup:", error);
     }
 
@@ -312,3 +312,29 @@ reservationForm?.addEventListener("submit", async (event) => {
     }
   }
 });
+
+const revealTargets = document.querySelectorAll(
+  ".campaign-card, .process-item, .result-card, .team-card, .team-bio, .testimonial-panel, .offer-card, .faq-item"
+);
+
+const motionOk = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (motionOk && "IntersectionObserver" in window) {
+  revealTargets.forEach((element) => element.classList.add("reveal"));
+
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) {
+          return;
+        }
+
+        entry.target.classList.add("is-in");
+        revealObserver.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.14, rootMargin: "0px 0px -6% 0px" }
+  );
+
+  revealTargets.forEach((element) => revealObserver.observe(element));
+}
