@@ -11,7 +11,7 @@
     "verify:workflow": "npx tsx scripts/verify-admin-workflow.ts"
   },
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "dependencies": {
     "better-sqlite3": "^12.6.2",
