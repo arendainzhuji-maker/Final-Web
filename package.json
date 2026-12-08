@@ -1,26 +1,38 @@
 {
   "name": "last-stop-mail",
   "version": "1.0.0",
-  "description": "Full-stack landing page for Last Stop Mail",
-  "main": "server.js",
+  "private": true,
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "vercel:dev": "vercel dev"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "npx tsx --test src/lib/offer-action.test.ts src/lib/rsc-boundaries.test.ts src/lib/rotation.test.ts src/lib/ad-media.test.ts src/lib/image-standards.test.ts",
+    "verify:profiles": "node scripts/verify-business-profiles.mjs",
+    "verify:workflow": "npx tsx scripts/verify-admin-workflow.ts"
   },
   "engines": {
-    "node": "24.x"
+    "node": ">=20"
   },
-  "keywords": [
-    "direct-mail",
-    "landing-page",
-    "express",
-    "last-stop-mail"
-  ],
-  "author": "",
-  "license": "MIT",
   "dependencies": {
-    "express": "^4.21.2",
-    "nodemailer": "^6.10.0"
+    "better-sqlite3": "^12.6.2",
+    "next": "^15.5.7",
+    "nodemailer": "^7.0.11",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "sharp": "^0.35.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.10.1",
+    "@types/nodemailer": "^7.0.4",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "autoprefixer": "^10.4.22",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.18",
+    "typescript": "^5.9.3"
   }
 }
