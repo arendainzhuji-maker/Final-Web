@@ -10,9 +10,9 @@ import { TrackedLink } from "@/components/TrackedLink";
 import { communityFaqItems } from "@/lib/community-faq";
 import { site } from "@/lib/config";
 import { listContent } from "@/lib/content";
-import { listPublicCampaigns, listUpcomingProjects } from "@/lib/db";
+import { listUpcomingProjects } from "@/lib/db";
 import { formatDate } from "@/lib/format";
-import { editionPortfolioProjects, sortPortfolioProjects, studioPortfolioProjects } from "@/lib/portfolio-projects";
+import { loadPortfolioGallery } from "@/lib/load-portfolio";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta, serviceJsonLd } from "@/lib/seo";
 
 const title = "Shared Postcard Advertising & Community Projects | Last Stop Mail";
@@ -25,17 +25,7 @@ export const metadata: Metadata = pageMeta({ title, description, path: "/communi
 export default async function CommunityProjectsPage() {
   const upcoming = (await listUpcomingProjects());
   const prices = (await listContent("price", true)).filter((item) => item.meta.service === "community");
-  const studioItems = (await listContent("project", true));
-  const studioProjects = studioPortfolioProjects(studioItems);
-  const linkedSlugs = new Set(
-    studioItems
-      .flatMap((item) => [item.meta.editionSlug || "", ...(item.meta.editionLink || "").split("/").filter(Boolean).slice(-1)])
-      .filter(Boolean),
-  );
-  const gallery = sortPortfolioProjects([
-    ...studioProjects,
-    ...editionPortfolioProjects((await listPublicCampaigns()), linkedSlugs),
-  ]);
+  const gallery = await loadPortfolioGallery();
 
   const benefits = [
     ["Shared Marketing Investment", "Reach local households while sharing the cost of printing and distribution with other participating businesses."],

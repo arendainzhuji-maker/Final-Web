@@ -24,7 +24,11 @@ export function ProjectGallery({ projects }: { projects: PortfolioProject[] }) {
               </div>
             ) : (
               <div className="cp-postcard-stage cp-postcard-stage-empty" aria-hidden="true">
-                <span className="cp-postcard-placeholder">Postcard artwork coming soon</span>
+                <div className="cp-coming-soon">
+                  <span className="cp-coming-soon-mark" aria-hidden="true" />
+                  <span className="cp-coming-soon-label">Coming Soon</span>
+                  <span className="cp-coming-soon-sub">Postcard design in progress</span>
+                </div>
               </div>
             )}
 

@@ -92,6 +92,32 @@ for (const [table, cols] of pathColumns) {
   }
 }
 
+// Keep published placement snapshots pointing at Blob URLs when the live path was rewritten.
+let updatedSnapshots = 0;
+const snapshots = await db.execute(`SELECT id, published_json FROM placements WHERE published_json IS NOT NULL`);
+for (const row of snapshots.rows) {
+  let parsed;
+  try {
+    parsed = JSON.parse(String(row.published_json));
+  } catch {
+    continue;
+  }
+  let changed = false;
+  for (const key of ["imagePath", "logoPath", "heroImagePath"]) {
+    const current = parsed?.[key];
+    if (typeof current === "string" && rewrite.has(current)) {
+      parsed[key] = rewrite.get(current);
+      changed = true;
+    }
+  }
+  if (!changed) continue;
+  await db.execute({
+    sql: `UPDATE placements SET published_json = ? WHERE id = ?`,
+    args: [JSON.stringify(parsed), row.id],
+  });
+  updatedSnapshots += 1;
+}
+
 db.close();
 
 console.log(
@@ -105,6 +131,7 @@ console.log(
       failed,
       rewrites: rewrite.size,
       updatedCells,
+      updatedSnapshots,
       sampleUrlHost: [...rewrite.values()][0] ? new URL([...rewrite.values()][0]).host : null,
     },
     null,

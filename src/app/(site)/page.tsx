@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ProjectGallery } from "@/components/community/ProjectGallery";
 import { PriceList, ServiceCards } from "@/components/marketing";
 import { TrackedLink } from "@/components/TrackedLink";
-import { WorkReel } from "@/components/WorkReel";
 import { listContent } from "@/lib/content";
+import { loadPortfolioGallery } from "@/lib/load-portfolio";
 import { pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export const metadata: Metadata = pageMeta({
 
 export default async function HomePage() {
   const showcase = (await listContent("showcase", true));
-  const projects = (await listContent("project", true));
+  const projects = await loadPortfolioGallery();
   const trust = (await listContent("trust", true));
   const people = (await listContent("team", true));
   const prices = (await listContent("price", true));
@@ -86,21 +87,11 @@ export default async function HomePage() {
       </section>
 
       {projects.length > 0 ? (
-        <section className="bg-[#173d2b] py-20 text-white">
-          <div className="shell px-4">
-            <h2 className="font-serif text-4xl md:text-5xl">Real Projects. Real Communities.</h2>
-            <div className="mt-8">
-              <WorkReel
-                items={projects.map((project) => ({
-                  id: project.id,
-                  title: project.title,
-                  image: project.imagePath ? `/api/media/${encodeURIComponent(project.imagePath)}` : null,
-                  detail: [project.meta.community, project.meta.date, project.meta.services].filter(Boolean).join(" · "),
-                }))}
-              />
-            </div>
-            <Link href="/our-work" className="mt-8 inline-flex min-h-11 items-center text-sm font-semibold">
-              See the work
+        <section className="border-y border-[#ddd2bc] bg-[#f7f4ec]">
+          <ProjectGallery projects={projects} />
+          <div className="shell px-4 pb-16">
+            <Link href="/community-projects" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#255b39] hover:underline">
+              See all community projects →
             </Link>
           </div>
         </section>

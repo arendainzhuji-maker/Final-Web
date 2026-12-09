@@ -53,6 +53,7 @@ function normalizeStatus(value: string | undefined, fallback: PortfolioStatus): 
 
 function editionStatus(campaign: PublicCampaign): PortfolioStatus {
   if (campaign.status === "archived") return "Completed";
+  if (campaign.status === "draft") return "In Progress";
   if (campaign.startsOn) {
     const start = campaign.startsOn.slice(0, 10);
     const today = new Date().toISOString().slice(0, 10);
