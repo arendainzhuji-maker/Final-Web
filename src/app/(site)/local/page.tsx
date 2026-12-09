@@ -50,9 +50,9 @@ export default async function LocalIndexPage({
           }),
         ]}
       />
-      <section className="local-intro hero-wash shell px-4 text-center">
+      <section className="local-intro hero-wash shell px-4 pb-5 pt-2 text-center md:pb-6">
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#255b39]">Good Things Grow Locally.</p>
-        <h1 className="mx-auto mt-3 max-w-4xl font-serif text-[clamp(2.1rem,1rem+4.5vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[#202820]">
+        <h1 className="mx-auto mt-3 max-w-4xl font-serif text-[clamp(2.1rem,1rem+4.5vw,4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[#202820]">
           Local Businesses Proudly Serving
           <span className="block text-[#255b39]">Your Community.</span>
         </h1>
@@ -61,7 +61,7 @@ export default async function LocalIndexPage({
         </p>
       </section>
 
-      <section className="local-editions shell px-4">
+      <section className="local-editions shell px-4 pb-6 pt-1">
         <EditionCoverGrid covers={covers} />
       </section>
 

@@ -62,12 +62,12 @@ export default async function CommunityProjectsPage() {
           Bringing local businesses together to reach nearby households, build awareness and grow within the communities they proudly serve.
         </p>
         <div className="hero-actions mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <TrackedLink href="/quote?service=Local%20business%20awareness%20project" event="quote_click" label="feature-business" className="btn w-full sm:w-auto">
-            Have Your Business Featured →
-          </TrackedLink>
-          <a href="/local" className="btn-line w-full sm:w-auto">
+          <a href="/local" className="btn w-full sm:w-auto">
             Explore Local Businesses →
           </a>
+          <TrackedLink href="/quote?service=Local%20business%20awareness%20project" event="quote_click" label="feature-business" className="btn-line w-full sm:w-auto">
+            Have Your Business Featured →
+          </TrackedLink>
         </div>
         <p className="mt-4 text-sm text-[#202820]/60">Proudly serving Edmonton & Calgary. Alberta focused.</p>
         <div className="mx-auto mt-8 max-w-[540px] px-1">

@@ -85,13 +85,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-[#ddd2bc] bg-[#f7f4ec]">
-        <ProjectGallery />
-        <div className="shell px-4 pb-16">
-          <Link href="/community-projects" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#255b39] hover:underline">
-            See Our Community Projects →
-          </Link>
-        </div>
+      <section className="border-y border-[#ddd2bc] bg-[#f7f4ec] pb-10 md:pb-12">
+        <ProjectGallery showAllLink />
       </section>
 
       {prices.length > 0 ? (
@@ -152,11 +147,11 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="flex flex-col gap-3">
-            <Link href="/community-projects" className="btn">
-              See Our Community Projects
+            <Link href="/local" className="btn">
+              Explore Local Businesses →
             </Link>
-            <Link href="/local" className="btn-line">
-              Discover local businesses
+            <Link href="/community-projects" className="btn-line">
+              See Our Community Projects
             </Link>
           </div>
         </div>
