@@ -1,15 +1,24 @@
-import Link from "next/link";
-import type { PortfolioProject } from "@/lib/portfolio-projects";
+/** Public portfolio showcase — presentation only; does not alter campaign records. */
+export const PORTFOLIO_SHOWCASE = [
+  {
+    city: "Calgary",
+    neighbourhoods: "Upper Mount Royal, Elbow Park & Britannia",
+  },
+  {
+    city: "Edmonton",
+    neighbourhoods: "Rosenthal, Secord & Webber Greens",
+  },
+  {
+    city: "Edmonton",
+    neighbourhoods: "Edgemont, The Hamptons & Grandview",
+  },
+  {
+    city: "St. Albert",
+    neighbourhoods: "Erin Ridge, Deer Ridge & Oakmont",
+  },
+] as const;
 
-export function ProjectGallery({
-  projects,
-  heading = true,
-}: {
-  projects: PortfolioProject[];
-  heading?: boolean;
-}) {
-  if (projects.length === 0) return null;
-
+export function ProjectGallery({ heading = true }: { heading?: boolean; projects?: unknown }) {
   return (
     <section className="shell px-4 py-14 md:py-16">
       {heading ? (
@@ -22,29 +31,13 @@ export function ProjectGallery({
       ) : null}
 
       <ul className={`cp-portfolio ${heading ? "mt-9" : ""}`}>
-        {projects.map((project) => {
-          const place = project.neighbourhoods || project.city;
-
-          return (
-            <li key={project.id} className="cp-portfolio-card watch">
-              <p className="cp-portfolio-status">{project.status}</p>
-              <h3 className="cp-portfolio-title font-serif text-[#173d2b]">{project.title}</h3>
-              {place ? <p className="cp-portfolio-place">{place}</p> : null}
-              {project.date ? <p className="cp-portfolio-date">{project.date}</p> : null}
-              {project.description ? (
-                <>
-                  <hr className="cp-portfolio-rule" />
-                  <p className="cp-portfolio-copy">{project.description}</p>
-                </>
-              ) : null}
-              <div className="cp-portfolio-actions">
-                <Link href={project.href} className="btn">
-                  View Project <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </li>
-          );
-        })}
+        {PORTFOLIO_SHOWCASE.map((project) => (
+          <li key={`${project.city}-${project.neighbourhoods}`} className="cp-portfolio-card watch">
+            <h3 className="cp-portfolio-title font-serif text-[#173d2b]">{project.city}</h3>
+            <p className="cp-portfolio-place">{project.neighbourhoods}</p>
+            <p className="cp-portfolio-soon">Coming Soon</p>
+          </li>
+        ))}
       </ul>
     </section>
   );

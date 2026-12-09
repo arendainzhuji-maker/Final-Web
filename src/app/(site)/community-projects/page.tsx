@@ -12,7 +12,6 @@ import { site } from "@/lib/config";
 import { listContent } from "@/lib/content";
 import { listUpcomingProjects } from "@/lib/db";
 import { formatDate } from "@/lib/format";
-import { loadPortfolioGallery } from "@/lib/load-portfolio";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta, serviceJsonLd } from "@/lib/seo";
 
 const title = "Shared Postcard Advertising & Community Projects | Last Stop Mail";
@@ -25,7 +24,6 @@ export const metadata: Metadata = pageMeta({ title, description, path: "/communi
 export default async function CommunityProjectsPage() {
   const upcoming = (await listUpcomingProjects());
   const prices = (await listContent("price", true)).filter((item) => item.meta.service === "community");
-  const gallery = await loadPortfolioGallery();
 
   const benefits = [
     ["Shared Marketing Investment", "Reach local households while sharing the cost of printing and distribution with other participating businesses."],
@@ -114,7 +112,7 @@ export default async function CommunityProjectsPage() {
       <BeyondMailbox />
 
       <div id="projects">
-        <ProjectGallery projects={gallery} />
+        <ProjectGallery />
       </div>
 
       <section className="shell px-4 py-16 md:py-20">

@@ -1822,59 +1822,38 @@ details[open] .faq-panel {
   flex-direction: column;
   height: 100%;
   min-height: 100%;
-  padding: 1.25rem 1.3rem 1.3rem;
+  padding: 1.35rem 1.3rem 1.4rem;
   background: #fff;
   border: 1px solid rgb(215 228 219 / 0.9);
   border-radius: 0.55rem;
   box-shadow: 0 1px 2px rgb(23 61 43 / 0.04);
-}
-.cp-portfolio-status {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgb(32 40 32 / 0.45);
+  pointer-events: none;
+  user-select: none;
 }
 .cp-portfolio-title {
-  margin-top: 0.55rem;
-  font-size: 1.35rem;
-  line-height: 1.2;
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.15;
 }
 @media (min-width: 1100px) {
   .cp-portfolio-title {
-    font-size: 1.22rem;
+    font-size: 1.35rem;
   }
 }
 .cp-portfolio-place {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
+  margin-top: 0.55rem;
+  flex: 1;
+  font-size: 0.9rem;
   line-height: 1.45;
   color: rgb(32 40 32 / 0.62);
 }
-.cp-portfolio-date {
-  margin-top: 0.15rem;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: rgb(32 40 32 / 0.55);
-}
-.cp-portfolio-rule {
-  margin: 0.9rem 0 0;
-  border: 0;
-  border-top: 1px solid rgb(215 228 219 / 0.95);
-}
-.cp-portfolio-copy {
-  margin-top: 0.85rem;
-  flex: 1;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: rgb(32 40 32 / 0.72);
-}
-.cp-portfolio-actions {
-  margin-top: auto;
-  padding-top: 1.15rem;
-}
-.cp-portfolio-actions .btn {
-  width: fit-content;
+.cp-portfolio-soon {
+  margin-top: 1.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #255b39;
 }
 .cp-postcard-stage {
   position: relative;

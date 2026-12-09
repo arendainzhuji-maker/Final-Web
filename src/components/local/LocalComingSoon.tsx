@@ -26,7 +26,7 @@ export function LocalComingSoon({
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link href="/community-projects" className="btn">
-            See our community projects
+            See Our Community Projects
           </Link>
           <Link href="/quote" className="btn-line">
             Advertise with us

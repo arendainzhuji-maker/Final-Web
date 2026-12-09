@@ -4,7 +4,6 @@ import { ProjectGallery } from "@/components/community/ProjectGallery";
 import { PriceList, ServiceCards } from "@/components/marketing";
 import { TrackedLink } from "@/components/TrackedLink";
 import { listContent } from "@/lib/content";
-import { loadPortfolioGallery } from "@/lib/load-portfolio";
 import { mediaPublicUrl } from "@/lib/media-url";
 import { pageMeta } from "@/lib/seo";
 
@@ -19,7 +18,6 @@ export const metadata: Metadata = pageMeta({
 
 export default async function HomePage() {
   const showcase = (await listContent("showcase", true));
-  const projects = await loadPortfolioGallery();
   const trust = (await listContent("trust", true));
   const people = (await listContent("team", true));
   const prices = (await listContent("price", true));
@@ -87,16 +85,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {projects.length > 0 ? (
-        <section className="border-y border-[#ddd2bc] bg-[#f7f4ec]">
-          <ProjectGallery projects={projects} />
-          <div className="shell px-4 pb-16">
-            <Link href="/community-projects" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#255b39] hover:underline">
-              See all community projects →
-            </Link>
-          </div>
-        </section>
-      ) : null}
+      <section className="border-y border-[#ddd2bc] bg-[#f7f4ec]">
+        <ProjectGallery />
+        <div className="shell px-4 pb-16">
+          <Link href="/community-projects" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#255b39] hover:underline">
+            See Our Community Projects →
+          </Link>
+        </div>
+      </section>
 
       {prices.length > 0 ? (
         <section className="shell px-4 py-16">
@@ -157,7 +153,7 @@ export default async function HomePage() {
           </div>
           <div className="flex flex-col gap-3">
             <Link href="/community-projects" className="btn">
-              Community projects
+              See Our Community Projects
             </Link>
             <Link href="/local" className="btn-line">
               Discover local businesses
