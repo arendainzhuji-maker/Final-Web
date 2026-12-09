@@ -63,7 +63,7 @@ export function HomeDiscover({
           <div className="mx-auto max-w-xl">
             {latest.campaign.coverPath ? (
               <img
-                src={`/api/media/${encodeURIComponent(latest.campaign.coverPath)}`}
+                src={latest.campaign.coverPath.startsWith("/") && !latest.campaign.coverPath.startsWith("/api/") ? latest.campaign.coverPath : `/api/media/${encodeURIComponent(latest.campaign.coverPath)}`}
                 alt=""
                 width={latest.campaign.coverWidth || undefined}
                 height={latest.campaign.coverHeight || undefined}

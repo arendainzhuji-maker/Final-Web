@@ -10,6 +10,7 @@ import { TrackView } from "@/components/TrackView";
 import { TrackedLink } from "@/components/TrackedLink";
 import { listContent } from "@/lib/content";
 import { designAdMap, heroPieceMap, mergePrintingProducts } from "@/lib/printing-products";
+import { mediaPublicUrl } from "@/lib/storage";
 import { breadcrumbJsonLd, pageMeta, serviceJsonLd } from "@/lib/seo";
 
 const title = "Printing & Graphic Design Edmonton & Calgary | Last Stop Mail";
@@ -163,7 +164,7 @@ export default async function PrintingPage({
         </div>
         <div className="pr-product-grid mt-8">
           {products.map((product) => {
-            const src = product.imagePath ? `/api/media/${encodeURIComponent(product.imagePath)}` : product.publicSrc || null;
+            const src = product.imagePath ? mediaPublicUrl(product.imagePath) : product.publicSrc || null;
             return (
               <article key={product.name} className="pr-product-card watch lift group flex flex-col overflow-hidden rounded-[1.75rem] bg-white">
                 {src ? (

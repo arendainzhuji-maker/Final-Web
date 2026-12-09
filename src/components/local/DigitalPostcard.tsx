@@ -45,7 +45,12 @@ function track(payload: Record<string, unknown>) {
 
 function mediaSrc(path: string) {
   if (!path) return "";
-  return path.startsWith("/") || path.startsWith("http") ? path : `/api/media/${encodeURIComponent(path)}`;
+  if (path.startsWith("/") && !path.startsWith("/api/")) return path;
+  // Private Blob + local uploads must go through /api/media.
+  if (/^https?:\/\//i.test(path) || !path.startsWith("/")) {
+    return `/api/media/${encodeURIComponent(path)}`;
+  }
+  return path;
 }
 
 function AdTile({

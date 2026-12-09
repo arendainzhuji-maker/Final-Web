@@ -26,6 +26,7 @@ const db = createClient({ url, authToken });
 const pathColumns = [
   ["campaigns", ["cover_path", "front_art_path", "back_art_path"]],
   ["placements", ["image_path", "logo_path", "hero_image_path"]],
+  ["content_items", ["image_path"]],
 ];
 
 const refs = new Set();

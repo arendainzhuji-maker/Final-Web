@@ -1,10 +1,13 @@
 /** Helpers for advertisement artwork that must never be cropped or distorted. */
 
+import { mediaPublicUrl } from "@/lib/storage";
+
 export type AdShape = "portrait" | "landscape" | "square" | "wide" | "unknown";
 
 export function mediaUrl(path: string | null | undefined, width?: number) {
   if (!path) return "";
-  const base = path.startsWith("/") || path.startsWith("http") ? path : `/api/media/${encodeURIComponent(path)}`;
+  // Static public assets stay direct; local uploads + private Blob go through /api/media.
+  const base = path.startsWith("/") && !path.startsWith("/api/") ? path : mediaPublicUrl(path);
   if (!width || base.includes("?") || /\.svg($|\?)/i.test(base) || /\.pdf($|\?)/i.test(base)) return base;
   return `${base}?w=${width}`;
 }

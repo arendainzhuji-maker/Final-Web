@@ -1,3 +1,5 @@
+import { mediaPublicUrl } from "@/lib/storage";
+
 export type PrintingProduct = {
   name: string;
   body: string;
@@ -7,6 +9,10 @@ export type PrintingProduct = {
   /** Static public fallback, e.g. /images/printing/flyers.jpg */
   publicSrc?: string | null;
 };
+
+function mediaSrc(path: string) {
+  return mediaPublicUrl(path);
+}
 
 export const HERO_PIECE_SLOTS = [
   { slot: "printing-hero-flyer", key: "flyer", label: "Flyer", hint: "Tall flyer artwork for the floating left piece." },
@@ -49,7 +55,7 @@ export function designAdMap(
   for (const def of DESIGN_AD_SLOTS) {
     const hit = items.find((item) => item.meta.slot === def.slot && item.imagePath);
     if (hit?.imagePath) {
-      map[def.key] = { src: `/api/media/${encodeURIComponent(hit.imagePath)}`, alt: hit.subtitle || hit.title || def.label };
+      map[def.key] = { src: mediaSrc(hit.imagePath), alt: hit.subtitle || hit.title || def.label };
     }
   }
   // Legacy unordered printing-design uploads fill empty slots left → right → front
@@ -59,7 +65,7 @@ export function designAdMap(
   for (const key of keys) {
     if (map[key] || !legacy[i]) continue;
     const hit = legacy[i++];
-    map[key] = { src: `/api/media/${encodeURIComponent(hit.imagePath!)}`, alt: hit.subtitle || hit.title || key };
+    map[key] = { src: mediaSrc(hit.imagePath!), alt: hit.subtitle || hit.title || key };
   }
   return map;
 }
@@ -147,7 +153,7 @@ export function heroPieceMap(
   for (const def of HERO_PIECE_SLOTS) {
     const hit = items.find((item) => item.meta.slot === def.slot && item.imagePath);
     if (hit?.imagePath) {
-      map[def.key] = { src: `/api/media/${encodeURIComponent(hit.imagePath)}`, alt: hit.subtitle || hit.title || def.label };
+      map[def.key] = { src: mediaSrc(hit.imagePath), alt: hit.subtitle || hit.title || def.label };
     }
   }
   // Legacy: ordered printing-hero uploads fill empty piece slots
@@ -157,7 +163,7 @@ export function heroPieceMap(
   for (const key of keys) {
     if (map[key] || !legacy[legacyIndex]) continue;
     const hit = legacy[legacyIndex++];
-    map[key] = { src: `/api/media/${encodeURIComponent(hit.imagePath!)}`, alt: hit.subtitle || hit.title || key };
+    map[key] = { src: mediaSrc(hit.imagePath!), alt: hit.subtitle || hit.title || key };
   }
   return map;
 }

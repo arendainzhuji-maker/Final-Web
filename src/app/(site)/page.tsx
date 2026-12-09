@@ -5,6 +5,7 @@ import { PriceList, ServiceCards } from "@/components/marketing";
 import { TrackedLink } from "@/components/TrackedLink";
 import { listContent } from "@/lib/content";
 import { loadPortfolioGallery } from "@/lib/load-portfolio";
+import { mediaPublicUrl } from "@/lib/storage";
 import { pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export default async function HomePage() {
   const serviceImages = Object.fromEntries(
     showcase
       .filter((item) => item.imagePath && item.meta.slot)
-      .map((item) => [`/${item.meta.slot === "community" ? "community-projects" : item.meta.slot}`, `/api/media/${encodeURIComponent(item.imagePath!)}`]),
+      .map((item) => [`/${item.meta.slot === "community" ? "community-projects" : item.meta.slot}`, mediaPublicUrl(item.imagePath!)]),
   );
 
   return (
@@ -112,7 +113,7 @@ export default async function HomePage() {
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {trust.map((item) => (
               <article key={item.id} className="rounded-[1.5rem] bg-[#dfe7da] p-6">
-                {item.imagePath ? <img src={`/api/media/${encodeURIComponent(item.imagePath)}`} alt={item.title} className="mb-4 h-16 w-auto object-contain" loading="lazy" /> : null}
+                {item.imagePath ? <img src={mediaPublicUrl(item.imagePath)} alt={item.title} className="mb-4 h-16 w-auto object-contain" loading="lazy" /> : null}
                 <h3 className="font-serif text-2xl">{item.title}</h3>
                 {item.body ? <p className="mt-3 text-sm leading-relaxed text-[#202820]/75">{item.body}</p> : null}
                 {item.subtitle ? <p className="mt-3 text-sm text-[#255b39]">{item.subtitle}</p> : null}
@@ -133,7 +134,7 @@ export default async function HomePage() {
             {people.slice(0, 3).map((person) => (
               <article key={person.id} className="watch">
                 {person.imagePath ? (
-                  <img src={`/api/media/${encodeURIComponent(person.imagePath)}`} alt="" className="media-reveal mb-4 aspect-[4/5] w-full rounded-[1.25rem] object-cover" loading="lazy" />
+                  <img src={mediaPublicUrl(person.imagePath)} alt="" className="media-reveal mb-4 aspect-[4/5] w-full rounded-[1.25rem] object-cover" loading="lazy" />
                 ) : null}
                 <h3 className="font-serif text-2xl text-[#173d2b]">{person.title}</h3>
                 <p className="text-sm text-[#255b39]">{person.meta.role || person.subtitle}</p>

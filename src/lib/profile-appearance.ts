@@ -51,7 +51,8 @@ export function profileCtaOf(value: string | null | undefined): ProfileCta {
 
 export function mediaUrl(path: string | null | undefined) {
   if (!path) return "";
-  return path.startsWith("/") || path.startsWith("http") ? path : `/api/media/${encodeURIComponent(path)}`;
+  if (path.startsWith("/") && !path.startsWith("/api/")) return path;
+  return `/api/media/${encodeURIComponent(path)}`;
 }
 
 export function isPlaceholderArtwork(originalFilename: string | null | undefined, explicit?: boolean | null) {
