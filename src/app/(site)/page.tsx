@@ -85,7 +85,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-[#ddd2bc] bg-[#f7f4ec] pb-10 md:pb-12">
+      <section className="border-y border-[#ddd2bc] bg-[#f7f4ec] pb-8 md:pb-10">
         <ProjectGallery showAllLink />
       </section>
 
@@ -114,14 +114,16 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="shell px-4 pb-16">
-        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#255b39]">The people behind Last Stop Mail</p>
-        <h2 className="mt-3 max-w-3xl font-serif text-4xl text-[#202820] md:text-5xl">Meet Our Team.</h2>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#202820]/70">
+      <section className="home-team shell px-4">
+        <p className="home-team-eyebrow watch text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#255b39]">
+          The people behind Last Stop Mail
+        </p>
+        <h2 className="home-team-title watch font-serif text-4xl leading-tight text-[#202820] md:text-5xl">Meet Our Team.</h2>
+        <p className="home-team-copy watch text-base leading-relaxed text-[#202820]/70">
           A growing Alberta team helping local businesses connect with their communities.
         </p>
         {people.length > 0 ? (
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          <div className="mx-auto mt-10 grid max-w-5xl gap-4 text-left sm:grid-cols-2 md:grid-cols-3">
             {people.slice(0, 3).map((person) => (
               <article key={person.id} className="watch">
                 {person.imagePath ? (
@@ -133,7 +135,7 @@ export default async function HomePage() {
             ))}
           </div>
         ) : null}
-        <Link href="/about" className="btn mt-8 gap-2">
+        <Link href="/about" className="home-team-cta btn watch gap-2">
           Meet Our Team <span className="nudge" aria-hidden="true">→</span>
         </Link>
       </section>

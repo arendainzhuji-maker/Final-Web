@@ -1823,26 +1823,39 @@ details[open] .faq-panel {
   height: 100%;
   min-height: 100%;
   padding: 1.35rem 1.3rem 1.4rem;
-  background: #fff;
-  border: 1px solid rgb(215 228 219 / 0.9);
+  background: #173d2b;
+  border: 1px solid rgb(223 231 218 / 0.28);
   border-radius: 0.55rem;
-  box-shadow: 0 1px 2px rgb(23 61 43 / 0.04);
-  color: #173d2b;
+  box-shadow: 0 1px 2px rgb(23 61 43 / 0.06);
+  color: #fff;
   user-select: none;
   cursor: default;
   transition:
-    background-color 420ms var(--motion-ease),
-    border-color 420ms var(--motion-ease),
-    box-shadow 420ms var(--motion-ease),
-    transform 420ms var(--motion-ease),
-    color 420ms var(--motion-ease);
+    background-color 360ms var(--motion-ease),
+    border-color 360ms var(--motion-ease),
+    box-shadow 360ms var(--motion-ease),
+    transform 360ms var(--motion-ease);
 }
 .cp-portfolio-title {
+  position: relative;
   margin: 0;
+  width: fit-content;
+  max-width: 100%;
   font-size: 1.45rem;
   line-height: 1.15;
-  color: #173d2b;
-  transition: color 420ms var(--motion-ease);
+  color: #fff;
+}
+.cp-portfolio-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.2rem;
+  width: 100%;
+  height: 1px;
+  background: rgb(244 241 234 / 0.75);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 360ms var(--motion-ease);
 }
 @media (min-width: 1100px) {
   .cp-portfolio-title {
@@ -1850,27 +1863,25 @@ details[open] .faq-panel {
   }
 }
 .cp-portfolio-place {
-  margin-top: 0.55rem;
+  margin-top: 0.65rem;
   flex: 1;
   font-size: 0.9rem;
   line-height: 1.45;
-  color: rgb(32 40 32 / 0.62);
-  transition: color 420ms var(--motion-ease);
+  color: #f4f1ea;
 }
 .cp-portfolio-soon {
   margin-top: 1.15rem;
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #255b39;
-  transition: color 420ms var(--motion-ease);
+  color: rgb(223 231 218 / 0.92);
 }
 .cp-gallery-more {
-  margin-top: 1.25rem;
+  margin-top: 0.85rem;
 }
 .cp-gallery-more-link {
-  transition: color 280ms var(--motion-ease);
+  transition: color 300ms var(--motion-ease);
 }
 .cp-gallery-more-arrow {
   display: inline-block;
@@ -1879,19 +1890,13 @@ details[open] .faq-panel {
 }
 @media (hover: hover) and (pointer: fine) {
   .cp-portfolio-card:hover {
-    background: #173d2b;
-    border-color: #173d2b;
-    box-shadow: 0 14px 28px rgb(23 61 43 / 0.18);
-    transform: translateY(-4px);
+    background: #255b39;
+    border-color: rgb(223 231 218 / 0.55);
+    box-shadow: 0 16px 30px rgb(23 61 43 / 0.2);
+    transform: translateY(-6px);
   }
-  .cp-portfolio-card:hover .cp-portfolio-title {
-    color: #fff;
-  }
-  .cp-portfolio-card:hover .cp-portfolio-place {
-    color: #f4f1ea;
-  }
-  .cp-portfolio-card:hover .cp-portfolio-soon {
-    color: #dfe7da;
+  .cp-portfolio-card:hover .cp-portfolio-title::after {
+    transform: scaleX(1);
   }
   .cp-gallery-more-link:hover .cp-gallery-more-arrow {
     transform: translateX(4px);
@@ -1901,28 +1906,64 @@ details[open] .faq-panel {
   .cp-portfolio-card.watch.shown {
     animation-delay: var(--cp-stagger, 0ms);
   }
-  .cp-portfolio-card:hover .cp-portfolio-soon {
-    animation: cp-soon-pulse 1.6s var(--motion-ease) infinite;
-  }
-  @keyframes cp-soon-pulse {
-    0%,
-    100% { opacity: 1; }
-    50% { opacity: 0.72; }
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .cp-portfolio-card,
-  .cp-portfolio-title,
-  .cp-portfolio-place,
-  .cp-portfolio-soon,
+  .cp-portfolio-title::after,
   .cp-gallery-more-arrow {
     transition: none;
   }
   .cp-portfolio-card:hover {
     transform: none;
   }
-  .cp-portfolio-card:hover .cp-portfolio-soon {
-    animation: none;
+}
+
+/* Homepage team section */
+.home-team {
+  padding-block: 4.5rem;
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .home-team {
+    padding-block: 5.5rem;
+  }
+}
+.home-team-eyebrow,
+.home-team-title,
+.home-team-copy,
+.home-team-cta {
+  margin-inline: auto;
+}
+.home-team-eyebrow {
+  letter-spacing: 0.18em;
+}
+.home-team-title {
+  margin-top: 0.85rem;
+  max-width: 18ch;
+}
+.home-team-copy {
+  margin-top: 1rem;
+  max-width: 36rem;
+}
+.home-team-cta {
+  margin-top: 2rem;
+  transition:
+    transform 320ms var(--motion-ease),
+    background-color 320ms var(--motion-ease),
+    box-shadow 320ms var(--motion-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-team-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgb(23 61 43 / 0.16);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-team-cta {
+    transition: none;
+  }
+  .home-team-cta:hover {
+    transform: none;
   }
 }
 .cp-postcard-stage {

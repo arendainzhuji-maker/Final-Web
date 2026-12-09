@@ -29,7 +29,7 @@ export function ProjectGallery({
   showAllLink?: boolean;
 }) {
   return (
-    <section className="cp-gallery shell px-4 py-14 md:py-16">
+    <section className="cp-gallery shell px-4 py-12 md:py-14">
       {heading ? (
         <div className="cp-gallery-intro mx-auto max-w-3xl text-center md:mx-0 md:max-w-2xl md:text-left">
           <h2 className="cp-gallery-heading watch font-serif text-3xl leading-tight text-[#173d2b] md:text-[2.75rem]">
@@ -56,7 +56,7 @@ export function ProjectGallery({
       </ul>
 
       {showAllLink ? (
-        <div className="cp-gallery-more mt-6">
+        <div className="cp-gallery-more">
           <Link href="/community-projects" className="cp-gallery-more-link inline-flex min-h-11 items-center text-sm font-semibold text-[#255b39]">
             See Our Community Projects <span className="cp-gallery-more-arrow" aria-hidden="true">→</span>
           </Link>
