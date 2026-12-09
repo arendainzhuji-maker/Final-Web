@@ -50,6 +50,26 @@ export function formatMonth(value: string | null | undefined) {
   return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "America/Edmonton" }).format(date);
 }
 
+/** e.g. February–March 2027 */
+export function formatMonthRange(start: string | null | undefined, end: string | null | undefined) {
+  if (!start && !end) return "";
+  if (!end || !start) return formatMonth(start || end);
+  const startDate = new Date(start.length === 10 ? `${start}T12:00:00` : start);
+  const endDate = new Date(end.length === 10 ? `${end}T12:00:00` : end);
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) return formatMonth(start);
+  const monthFmt = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "America/Edmonton" });
+  const yearFmt = new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "America/Edmonton" });
+  const startMonth = monthFmt.format(startDate);
+  const endMonth = monthFmt.format(endDate);
+  const startYear = yearFmt.format(startDate);
+  const endYear = yearFmt.format(endDate);
+  if (startYear === endYear) {
+    if (startMonth === endMonth) return `${startMonth} ${startYear}`;
+    return `${startMonth}–${endMonth} ${startYear}`;
+  }
+  return `${startMonth} ${startYear} – ${endMonth} ${endYear}`;
+}
+
 export function editionIsCurrent(status: string, endsOn: string | null, today = todayInEdmonton()) {
   return status === "published" && (!endsOn || endsOn >= today);
 }

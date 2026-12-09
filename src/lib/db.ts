@@ -891,6 +891,8 @@ async function migrate(db: SqlDatabase) {
     }
     if (changed) await update.run(headline, summary, meta, row.id);
   }
+  // Safe draft upserts for public upcoming opportunity cards (does not alter published editions).
+  await ensureUpcomingOpportunityCampaigns(db);
   if (!process.env.VERCEL || process.env.ALLOW_DB_SEED === "1") {
     await ensureCalgaryEdition01(db);
   }
@@ -899,9 +901,78 @@ async function migrate(db: SqlDatabase) {
 const CALGARY_EDITION_SLUG = "calgary-edition-01";
 const CALGARY_PROJECT_CONTENT_ID = "calgary-edition-01-portfolio";
 
+const EDMONTON_UPCOMING_SLUG = "edmonton-spring-2027";
+
+/** Keep upcoming opportunity cards editable via admin; never mutates published editions. */
+async function ensureUpcomingOpportunityCampaigns(db: SqlDatabase) {
+  const stamp = now();
+  const calgary = await db.prepare("SELECT id, status FROM campaigns WHERE slug = ?").get(CALGARY_EDITION_SLUG) as
+    | { id: string; status: string }
+    | undefined;
+  if (calgary?.status === "draft") {
+    // Only fill blanks / strip edition numbers — admin edits stick after that.
+    await db.prepare(`
+      UPDATE campaigns SET
+        name = CASE WHEN name LIKE '%Edition%' OR TRIM(name) = '' THEN 'Calgary' ELSE name END,
+        neighbourhood = COALESCE(NULLIF(TRIM(neighbourhood), ''), 'Calgary'),
+        city = COALESCE(NULLIF(TRIM(city), ''), 'Calgary'),
+        communities = COALESCE(NULLIF(TRIM(communities), ''), 'Upper Mount Royal, Elbow Park & Britannia'),
+        distribution_qty = COALESCE(NULLIF(TRIM(distribution_qty), ''), '5,000 homes'),
+        industries = COALESCE(NULLIF(TRIM(industries), ''), 'Accepting Businesses'),
+        starts_on = COALESCE(starts_on, '2027-02-01'),
+        ends_on = COALESCE(ends_on, '2027-03-31'),
+        show_upcoming = 1,
+        updated_at = ?
+      WHERE slug = ? AND status = 'draft'
+    `).run(stamp, CALGARY_EDITION_SLUG);
+  }
+
+  const edmonton = await db.prepare("SELECT id, status FROM campaigns WHERE slug = ?").get(EDMONTON_UPCOMING_SLUG) as
+    | { id: string; status: string }
+    | undefined;
+  if (!edmonton) {
+    await db.prepare(`
+      INSERT INTO campaigns (
+        id, slug, name, neighbourhood, eyebrow, headline, summary, communities,
+        status, starts_on, ends_on, city, distribution_qty, industries, show_upcoming,
+        published_meta, dirty, created_at, updated_at, published_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, NULL, ?, 1, NULL, 1, ?, ?, NULL)
+    `).run(
+      crypto.randomUUID(),
+      EDMONTON_UPCOMING_SLUG,
+      "Edmonton",
+      "Edmonton",
+      "THE EDMONTON NEIGHBOURHOOD EDITION",
+      "Your Neighbourhood Has Something Special for You.",
+      "An upcoming Local Business Awareness Project for Edmonton neighbourhoods.",
+      "To be announced",
+      "2027-02-01",
+      "2027-03-31",
+      "Edmonton",
+      "Accepting Businesses",
+      stamp,
+      stamp,
+    );
+  } else if (edmonton.status === "draft") {
+    await db.prepare(`
+      UPDATE campaigns SET
+        name = CASE WHEN name LIKE '%Edition%' OR TRIM(name) = '' THEN 'Edmonton' ELSE name END,
+        neighbourhood = COALESCE(NULLIF(TRIM(neighbourhood), ''), 'Edmonton'),
+        city = COALESCE(NULLIF(TRIM(city), ''), 'Edmonton'),
+        communities = COALESCE(NULLIF(TRIM(communities), ''), 'To be announced'),
+        industries = COALESCE(NULLIF(TRIM(industries), ''), 'Accepting Businesses'),
+        starts_on = COALESCE(starts_on, '2027-02-01'),
+        ends_on = COALESCE(ends_on, '2027-03-31'),
+        show_upcoming = 1,
+        updated_at = ?
+      WHERE slug = ? AND status = 'draft'
+    `).run(stamp, EDMONTON_UPCOMING_SLUG);
+  }
+}
+
 async function ensureCalgaryEdition01(db: SqlDatabase) {
   const stamp = now();
-  const name = "Calgary — Edition 01";
+  const name = "Calgary";
   const neighbourhood = "Calgary";
   const city = "Calgary";
   const communities = "Upper Mount Royal, Elbow Park & Britannia";
@@ -918,9 +989,9 @@ async function ensureCalgaryEdition01(db: SqlDatabase) {
     await db.prepare(`
       INSERT INTO campaigns (
         id, slug, name, neighbourhood, eyebrow, headline, summary, communities,
-        status, starts_on, ends_on, city, distribution_qty, show_upcoming,
+        status, starts_on, ends_on, city, distribution_qty, industries, show_upcoming,
         published_meta, dirty, created_at, updated_at, published_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft', NULL, NULL, ?, ?, 1, NULL, 1, ?, ?, NULL)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, 1, NULL, 1, ?, ?, NULL)
     `).run(
       campaignId,
       CALGARY_EDITION_SLUG,
@@ -930,8 +1001,11 @@ async function ensureCalgaryEdition01(db: SqlDatabase) {
       headline,
       summary,
       communities,
+      "2027-02-01",
+      "2027-03-31",
       city,
       distributionQty,
+      "Accepting Businesses",
       stamp,
       stamp,
     );
@@ -2609,6 +2683,7 @@ export async function listUpcomingProjects(): Promise<UpcomingProject[]> {
     slug: row.slug,
     neighbourhood: row.neighbourhood,
     city: row.city || "",
+    communities: row.communities || "",
     summary: row.summary,
     startsOn: row.starts_on,
     endsOn: row.ends_on,

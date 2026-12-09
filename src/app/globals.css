@@ -2187,9 +2187,98 @@ details[open] .faq-panel {
 /* Landscape community edition covers */
 .edition-land-stack {
   display: grid;
-  gap: 1.35rem;
+  gap: 1rem;
   max-width: 980px;
   margin-inline: auto;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 800px) {
+  .edition-land-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+}
+
+/* Find an Opportunity cards */
+.cp-opportunity {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+@media (min-width: 768px) {
+  .cp-opportunity {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.cp-opportunity-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.35rem 1.4rem 1.4rem;
+  background: #fff;
+  border: 1px solid #d7e4db;
+  border-radius: 0.65rem;
+}
+.cp-opportunity-status {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #255b39;
+}
+.cp-opportunity-title {
+  margin-top: 0.55rem;
+  font-size: 1.85rem;
+  line-height: 1.15;
+}
+.cp-opportunity-meta {
+  margin-top: 0.85rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: rgb(32 40 32 / 0.78);
+}
+.cp-opportunity-label {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(32 40 32 / 0.45);
+}
+.cp-opportunity-actions {
+  margin-top: auto;
+  padding-top: 1.25rem;
+}
+.cp-opportunity-actions .btn {
+  width: fit-content;
+}
+
+.local-page .local-intro {
+  padding-top: 2.25rem;
+  padding-bottom: 1rem;
+}
+@media (min-width: 768px) {
+  .local-page .local-intro {
+    padding-top: 2.75rem;
+    padding-bottom: 1.25rem;
+  }
+}
+.local-page .local-editions {
+  padding-top: 0.25rem;
+  padding-bottom: 1.5rem;
+}
+.local-page .edition-land-body {
+  min-height: 0;
+}
+.local-page .edition-land-visual {
+  min-height: 9.5rem;
+}
+@media (max-width: 760px) {
+  .local-page .edition-land-visual {
+    min-height: 8.5rem;
+  }
 }
 .edition-land-link {
   display: block;

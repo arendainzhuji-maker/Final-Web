@@ -284,6 +284,7 @@ export type UpcomingProject = {
   slug: string;
   neighbourhood: string;
   city: string;
+  communities: string;
   summary: string;
   startsOn: string | null;
   endsOn: string | null;

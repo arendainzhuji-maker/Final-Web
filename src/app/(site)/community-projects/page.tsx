@@ -9,9 +9,8 @@ import { TrackView } from "@/components/TrackView";
 import { TrackedLink } from "@/components/TrackedLink";
 import { communityFaqItems } from "@/lib/community-faq";
 import { site } from "@/lib/config";
-import { listContent } from "@/lib/content";
 import { listUpcomingProjects } from "@/lib/db";
-import { formatDate } from "@/lib/format";
+import { formatMonthRange } from "@/lib/format";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta, serviceJsonLd } from "@/lib/seo";
 
 const title = "Shared Postcard Advertising & Community Projects | Last Stop Mail";
@@ -22,8 +21,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMeta({ title, description, path: "/community-projects" });
 
 export default async function CommunityProjectsPage() {
-  const upcoming = (await listUpcomingProjects());
-  const prices = (await listContent("price", true)).filter((item) => item.meta.service === "community");
+  const upcoming = await listUpcomingProjects();
 
   const benefits = [
     ["Shared Marketing Investment", "Reach local households while sharing the cost of printing and distribution with other participating businesses."],
@@ -121,14 +119,14 @@ export default async function CommunityProjectsPage() {
           Community projects currently preparing to welcome participating businesses.
         </p>
         {upcoming.length === 0 ? (
-          <div className="mt-8 rounded-[1.5rem] bg-[#e7eee4] px-6 py-8">
+          <div className="mt-8 rounded-[0.75rem] bg-[#e7eee4] px-6 py-8">
             <h3 className="font-serif text-2xl text-[#173d2b]">Interested in bringing your business closer to your community?</h3>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#202820]/80">
               Get in touch to learn about our upcoming projects in your area.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <TrackedLink href="/quote?service=Local%20business%20awareness%20project" event="quote_click" label="future-interest" className="btn">
-                Check Availability in Your City →
+                Check Availability
               </TrackedLink>
               <a href={`mailto:${site.inquiriesEmail}`} className="btn-line">
                 Get in Touch
@@ -136,64 +134,48 @@ export default async function CommunityProjectsPage() {
             </div>
           </div>
         ) : (
-          <ul className="mt-8 grid gap-4 md:grid-cols-2">
-            {upcoming.map((project) => (
-              <li key={project.id} className="watch rounded-[1.5rem] border border-[#d7e4db] bg-white p-6">
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#255b39]">
-                  {[project.city || project.neighbourhood, project.status === "draft" ? "Preparing" : "Open"].filter(Boolean).join(" · ")}
-                </p>
-                <h3 className="mt-2 font-serif text-2xl text-[#202820]">{project.name}</h3>
-                <p className="mt-1 text-sm text-[#202820]/70">{project.neighbourhood}</p>
-                {project.summary ? <p className="mt-3 text-sm leading-relaxed text-[#202820]/80">{project.summary}</p> : null}
-                <dl className="mt-4 space-y-1 text-sm text-[#202820]">
+          <ul className="cp-opportunity mt-8">
+            {upcoming.map((project) => {
+              const city = project.city || project.neighbourhood || project.name;
+              const communityLine = project.communities.trim();
+              const window = formatMonthRange(project.startsOn, project.endsOn);
+              const availability = project.industries.trim() || "Accepting Businesses";
+
+              return (
+                <li key={project.id} className="cp-opportunity-card">
+                  <p className="cp-opportunity-status">{availability}</p>
+                  <h3 className="cp-opportunity-title font-serif text-[#202820]">{city}</h3>
+                  {communityLine ? (
+                    <p className="cp-opportunity-meta">
+                      <span className="cp-opportunity-label">Communities</span>
+                      {communityLine}
+                    </p>
+                  ) : null}
+                  {window ? (
+                    <p className="cp-opportunity-meta">
+                      <span className="cp-opportunity-label">Estimated distribution</span>
+                      {window}
+                    </p>
+                  ) : null}
                   {project.distributionQty ? (
-                    <div>
-                      <dt className="inline font-semibold">Planned household coverage: </dt>
-                      <dd className="inline">{project.distributionQty}</dd>
-                    </div>
+                    <p className="cp-opportunity-meta">
+                      <span className="cp-opportunity-label">Planned household coverage</span>
+                      {project.distributionQty}
+                    </p>
                   ) : null}
-                  {project.startsOn ? (
-                    <div>
-                      <dt className="inline font-semibold">Campaign date: </dt>
-                      <dd className="inline">
-                        {formatDate(project.startsOn)}
-                        {project.endsOn ? ` – ${formatDate(project.endsOn)}` : ""}
-                      </dd>
-                    </div>
-                  ) : null}
-                  {project.industries ? (
-                    <div>
-                      <dt className="inline font-semibold">Available industries: </dt>
-                      <dd className="inline">{project.industries}</dd>
-                    </div>
-                  ) : null}
-                  {project.participationFee ? (
-                    <div>
-                      <dt className="inline font-semibold">Participation: </dt>
-                      <dd className="inline">{project.participationFee}</dd>
-                    </div>
-                  ) : null}
-                </dl>
-                {prices.length > 0 ? (
-                  <ul className="mt-3 space-y-1 text-sm text-[#202820]/75">
-                    {prices.slice(0, 3).map((price) => (
-                      <li key={price.id}>
-                        {price.title}
-                        {price.meta.inclusions ? ` — ${price.meta.inclusions}` : ""}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <TrackedLink
-                  href="/quote?service=Local%20business%20awareness%20project"
-                  event="quote_click"
-                  label={`availability-${project.slug}`}
-                  className="btn mt-5"
-                >
-                  {project.status === "draft" ? "Check Availability →" : "Have Your Business Featured →"}
-                </TrackedLink>
-              </li>
-            ))}
+                  <div className="cp-opportunity-actions">
+                    <TrackedLink
+                      href="/quote?service=Local%20business%20awareness%20project"
+                      event="quote_click"
+                      label={`availability-${project.slug}`}
+                      className="btn"
+                    >
+                      Check Availability
+                    </TrackedLink>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

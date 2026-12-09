@@ -36,7 +36,7 @@ export default async function LocalIndexPage({
         );
 
   return (
-    <main>
+    <main className="local-page">
       <JsonLd
         data={[
           breadcrumbJsonLd([
@@ -50,8 +50,8 @@ export default async function LocalIndexPage({
           }),
         ]}
       />
-      <section className="hero-wash shell px-4 pb-8 pt-10 text-center md:pb-10 md:pt-14">
-        <p className="hero-line text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#255b39]">Good Things Grow Locally.</p>
+      <section className="local-intro hero-wash shell px-4 text-center">
+        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#255b39]">Good Things Grow Locally.</p>
         <h1 className="mx-auto mt-3 max-w-4xl font-serif text-[clamp(2.1rem,1rem+4.5vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[#202820]">
           Local Businesses Proudly Serving
           <span className="block text-[#255b39]">Your Community.</span>
@@ -61,12 +61,12 @@ export default async function LocalIndexPage({
         </p>
       </section>
 
-      <section className="shell px-4 pb-6">
+      <section className="local-editions shell px-4">
         <EditionCoverGrid covers={covers} />
       </section>
 
-      <p className="shell px-4 pb-4 text-center font-serif text-2xl text-[#255b39]">Good Things Grow Locally.</p>
-      <p className="shell px-4 pb-10 text-center text-sm text-[#202820]/60">Proudly serving Edmonton & Calgary. Alberta focused.</p>
+      <p className="shell px-4 pb-3 pt-2 text-center font-serif text-2xl text-[#255b39]">Good Things Grow Locally.</p>
+      <p className="shell px-4 pb-8 text-center text-sm text-[#202820]/60">Proudly serving Edmonton & Calgary. Alberta focused.</p>
 
       <div className="shell px-4 pb-16">
         <LocalNewsletter sourcePath="/local" initialSuccess={params.subscribed === "1"} initialError={params.subError || ""} />

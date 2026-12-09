@@ -221,16 +221,18 @@ export function CampaignEditor({ initial }: { initial: EditorState }) {
           <Field label="URL slug" name="slug" defaultValue={campaign.slug} readOnly={campaign.status !== "draft"} />
           <Field label="Neighbourhood" name="neighbourhood" defaultValue={campaign.neighbourhood} />
           <Field label="City" name="city" defaultValue={campaign.city} />
-          <Field label="Planned distribution" name="distributionQty" defaultValue={campaign.distributionQty} />
+          <Field label="Planned household coverage" name="distributionQty" defaultValue={campaign.distributionQty} />
           <label className="block text-sm text-navy sm:col-span-2">
-            Available industries
-            <input name="industries" defaultValue={campaign.industries} className="field mt-1.5" />
-            <span className="mt-1 block text-xs leading-relaxed text-muted">Shown on the community projects page only when you list this campaign as upcoming.</span>
+            Availability status
+            <input name="industries" defaultValue={campaign.industries} className="field mt-1.5" placeholder="Accepting Businesses" />
+            <span className="mt-1 block text-xs leading-relaxed text-muted">
+              Shown on “Find an Opportunity” cards when this campaign is listed as upcoming (for example: Accepting Businesses).
+            </span>
           </label>
           <Field label="Participation fee" name="participationFee" defaultValue={campaign.participationFee} />
           <label className="flex items-center gap-2 text-sm text-navy sm:col-span-2">
             <input name="showUpcoming" type="checkbox" defaultChecked={campaign.showUpcoming} className="h-4 w-4" />
-            List on the public upcoming projects page
+            List on Find an Opportunity (community projects page)
           </label>
           <p className="text-xs leading-relaxed text-muted sm:col-span-2">Leave the fee blank to hide a price. Only list a fee you want households and businesses to see.</p>
           <Field label="Eyebrow" name="eyebrow" defaultValue={campaign.eyebrow} className="sm:col-span-2" />
@@ -246,9 +248,9 @@ export function CampaignEditor({ initial }: { initial: EditorState }) {
             Supporting text
             <textarea name="summary" required defaultValue={campaign.summary} className="field mt-1.5" rows={3} />
           </label>
-          <Field label="Neighbourhood note" name="communities" defaultValue={campaign.communities} className="sm:col-span-2" />
-          <Field label="Start date" name="startsOn" type="date" defaultValue={campaign.startsOn} />
-          <Field label="End date" name="endsOn" type="date" defaultValue={campaign.endsOn} />
+          <Field label="Communities / neighbourhoods" name="communities" defaultValue={campaign.communities} className="sm:col-span-2" />
+          <Field label="Estimated distribution start" name="startsOn" type="date" defaultValue={campaign.startsOn} />
+          <Field label="Estimated distribution end" name="endsOn" type="date" defaultValue={campaign.endsOn} />
           <div className="sm:col-span-2">
             <button className="btn" disabled={busy}>
               Save draft

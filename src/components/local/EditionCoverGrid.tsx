@@ -88,7 +88,7 @@ export function EditionCoverGrid({ covers }: { covers: BoundEditionCover[] }) {
   return (
     <ul className="edition-land-stack">
       {covers.map((cover) => (
-        <li key={cover.id} className="watch">
+        <li key={cover.id}>
           {cover.href ? (
             <Link href={cover.href} className="edition-land-link" aria-label={`Explore local offers in ${cover.title}`}>
               <CoverFace cover={cover} />
