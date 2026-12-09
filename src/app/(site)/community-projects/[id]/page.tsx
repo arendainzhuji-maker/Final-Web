@@ -84,7 +84,7 @@ export default async function CommunityProjectPage({ params }: { params: Promise
               project.description ||
               `Local Business Awareness Project for ${location || "Alberta"} households.`,
             eventStatus:
-              project.status === "Completed"
+              project.status === "Past Project"
                 ? "https://schema.org/EventScheduled"
                 : "https://schema.org/EventScheduled",
             eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
@@ -140,10 +140,10 @@ export default async function CommunityProjectPage({ params }: { params: Promise
                 <dd className="inline">{project.households}</dd>
               </div>
             ) : null}
-            {project.businesses ? (
+            {project.businessCount != null ? (
               <div>
                 <dt className="inline font-medium">Participating businesses: </dt>
-                <dd className="inline">{project.businesses}</dd>
+                <dd className="inline">{project.businessCount}</dd>
               </div>
             ) : null}
             {project.deliveryMethod ? (

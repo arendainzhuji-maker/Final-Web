@@ -1797,45 +1797,84 @@ details[open] .faq-panel {
   }
 }
 
-/* Community projects portfolio cards */
+/* Community projects portfolio cards — compact text portfolio */
 .cp-portfolio {
   display: grid;
-  gap: 1.25rem;
+  gap: 1rem;
   grid-template-columns: 1fr;
   justify-items: stretch;
+  align-items: stretch;
 }
 @media (min-width: 700px) {
   .cp-portfolio {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
   }
 }
 @media (min-width: 1100px) {
   .cp-portfolio {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.1rem;
   }
 }
 .cp-portfolio-card {
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
-  border-radius: 1.35rem;
-  background: #f7f4ec;
-  border: 1px solid rgb(215 228 219 / 0.7);
-  box-shadow: 0 14px 30px rgb(23 61 43 / 0.07);
-}
-.cp-portfolio-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 1.15rem 1.2rem 1.35rem;
+  min-height: 100%;
+  padding: 1.25rem 1.3rem 1.3rem;
+  background: #fff;
+  border: 1px solid rgb(215 228 219 / 0.9);
+  border-radius: 0.55rem;
+  box-shadow: 0 1px 2px rgb(23 61 43 / 0.04);
 }
 .cp-portfolio-status {
   font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #255b39;
+  color: rgb(32 40 32 / 0.45);
+}
+.cp-portfolio-title {
+  margin-top: 0.55rem;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+@media (min-width: 1100px) {
+  .cp-portfolio-title {
+    font-size: 1.22rem;
+  }
+}
+.cp-portfolio-place {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: rgb(32 40 32 / 0.62);
+}
+.cp-portfolio-date {
+  margin-top: 0.15rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: rgb(32 40 32 / 0.55);
+}
+.cp-portfolio-rule {
+  margin: 0.9rem 0 0;
+  border: 0;
+  border-top: 1px solid rgb(215 228 219 / 0.95);
+}
+.cp-portfolio-copy {
+  margin-top: 0.85rem;
+  flex: 1;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: rgb(32 40 32 / 0.72);
+}
+.cp-portfolio-actions {
+  margin-top: auto;
+  padding-top: 1.15rem;
+}
+.cp-portfolio-actions .btn {
+  width: fit-content;
 }
 .cp-postcard-stage {
   position: relative;
@@ -1889,88 +1928,6 @@ details[open] .faq-panel {
   height: 100%;
   object-fit: contain;
   background: #f4f1ea;
-}
-.cp-portfolio-body .btn {
-  width: fit-content;
-}
-.cp-portfolio-actions {
-  margin-top: auto;
-  padding-top: 1.25rem;
-}
-.cp-postcard-stage-empty {
-  min-height: 13.5rem;
-}
-.cp-postcard-placeholder {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 6.5rem;
-  width: min(100%, 15.5rem);
-  padding: 1rem 1.25rem;
-  border-radius: 0.35rem;
-  border: 1px dashed rgb(37 91 57 / 0.35);
-  background: rgb(255 255 255 / 0.55);
-  color: #255b39;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-align: center;
-}
-.cp-coming-soon {
-  display: flex;
-  width: min(100%, 15.5rem);
-  aspect-ratio: 1.6 / 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 1.1rem 1.25rem;
-  border-radius: 0.35rem;
-  border: 1px solid rgb(37 91 57 / 0.18);
-  background:
-    linear-gradient(145deg, rgb(255 255 255 / 0.82), rgb(223 231 218 / 0.55)),
-    repeating-linear-gradient(
-      -18deg,
-      transparent,
-      transparent 10px,
-      rgb(37 91 57 / 0.035) 10px,
-      rgb(37 91 57 / 0.035) 11px
-    );
-  box-shadow: 0 10px 22px rgb(23 61 43 / 0.08);
-  text-align: center;
-}
-.cp-coming-soon-mark {
-  width: 2.25rem;
-  height: 2px;
-  border-radius: 999px;
-  background: #255b39;
-  opacity: 0.55;
-}
-.cp-coming-soon-label {
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: 1.15rem;
-  line-height: 1.2;
-  color: #173d2b;
-  letter-spacing: 0.02em;
-}
-.cp-coming-soon-sub {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #255b39;
-  opacity: 0.85;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .cp-portfolio-card:hover .cp-postcard-front:not(.is-solo) {
-    transform: translate(7%, 4%) rotate(2.5deg);
-  }
-  .cp-portfolio-card:hover .cp-postcard-back {
-    transform: translate(-9%, -7%) rotate(-6deg);
-  }
-  .cp-postcard {
-    transition: transform 480ms var(--motion-ease);
-  }
 }
 
 /* Community edition postcard covers + interactive digital postcard */

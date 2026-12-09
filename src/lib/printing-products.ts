@@ -1,4 +1,4 @@
-import { mediaPublicUrl } from "@/lib/storage";
+import { mediaPublicUrl } from "@/lib/media-url";
 
 export type PrintingProduct = {
   name: string;

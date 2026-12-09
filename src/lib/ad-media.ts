@@ -1,6 +1,6 @@
 /** Helpers for advertisement artwork that must never be cropped or distorted. */
 
-import { mediaPublicUrl } from "@/lib/storage";
+import { mediaPublicUrl } from "@/lib/media-url";
 
 export type AdShape = "portrait" | "landscape" | "square" | "wide" | "unknown";
 

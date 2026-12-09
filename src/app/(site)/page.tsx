@@ -5,7 +5,7 @@ import { PriceList, ServiceCards } from "@/components/marketing";
 import { TrackedLink } from "@/components/TrackedLink";
 import { listContent } from "@/lib/content";
 import { loadPortfolioGallery } from "@/lib/load-portfolio";
-import { mediaPublicUrl } from "@/lib/storage";
+import { mediaPublicUrl } from "@/lib/media-url";
 import { pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";

@@ -1,5 +1,5 @@
 import { communitySlugFor, editionHref } from "@/lib/communities";
-import { mediaPublicUrl } from "@/lib/storage";
+import { mediaPublicUrl } from "@/lib/media-url";
 import type { PublicCampaign } from "@/lib/types";
 
 export type EditionCoverTheme = "rosenthal" | "glastonbury" | "st-albert" | "calgary";

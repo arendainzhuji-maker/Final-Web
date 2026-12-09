@@ -1,4 +1,4 @@
-import { mediaPublicUrl } from "@/lib/storage";
+import { mediaPublicUrl } from "@/lib/media-url";
 
 export const DELIVERY_IMAGE_HINT = "1600 × 1000 px (16:10). Keep important content inside the frame.";
 

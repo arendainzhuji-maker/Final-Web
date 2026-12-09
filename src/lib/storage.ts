@@ -2,6 +2,8 @@ import fs from "fs/promises";
 import path from "path";
 import { get, put } from "@vercel/blob";
 
+export { isVercelBlobUrl, mediaPublicUrl } from "@/lib/media-url";
+
 export function uploadDir() {
   const configured = process.env.DATA_DIR?.trim();
   const dataDir = configured ? path.resolve(configured) : path.join(process.cwd(), "data");
@@ -10,15 +12,6 @@ export function uploadDir() {
 
 export function blobToken() {
   return process.env.BLOB_READ_WRITE_TOKEN?.trim() || undefined;
-}
-
-export function isVercelBlobUrl(value: string) {
-  try {
-    const host = new URL(value).hostname;
-    return host.endsWith(".blob.vercel-storage.com") || host.endsWith(".public.blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
 }
 
 function blobAccess(): "public" | "private" {
@@ -52,15 +45,6 @@ export function resolveMediaPath(filename: string) {
   const full = path.resolve(root, filename);
   if (full !== root && !full.startsWith(`${root}${path.sep}`)) return null;
   return full;
-}
-
-/** Browser-facing URL. Private Blob objects are proxied through /api/media. */
-export function mediaPublicUrl(filename: string) {
-  if (/^https?:\/\//i.test(filename)) {
-    if (isVercelBlobUrl(filename)) return `/api/media/${encodeURIComponent(filename)}`;
-    return filename;
-  }
-  return `/api/media/${encodeURIComponent(filename)}`;
 }
 
 /** Stream a private (or public) Blob object for the media API. */

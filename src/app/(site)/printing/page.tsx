@@ -10,7 +10,7 @@ import { TrackView } from "@/components/TrackView";
 import { TrackedLink } from "@/components/TrackedLink";
 import { listContent } from "@/lib/content";
 import { designAdMap, heroPieceMap, mergePrintingProducts } from "@/lib/printing-products";
-import { mediaPublicUrl } from "@/lib/storage";
+import { mediaPublicUrl } from "@/lib/media-url";
 import { breadcrumbJsonLd, pageMeta, serviceJsonLd } from "@/lib/seo";
 
 const title = "Printing & Graphic Design Edmonton & Calgary | Last Stop Mail";

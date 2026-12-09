@@ -967,7 +967,7 @@ async function ensureCalgaryEdition01(db: SqlDatabase) {
     quantity: distributionQty,
     businesses: "",
     deliveryMethod: "",
-    campaignStatus: "In Progress",
+    campaignStatus: "In Development",
     quantityKind: "planned",
     editionSlug: CALGARY_EDITION_SLUG,
     campaignId,
