@@ -26,7 +26,7 @@ export default async function LocalIndexPage({
   const session = params.preview === "1" ? await getSession() : null;
   const previewOpen = canPreviewLocalGuide(params.preview, session);
 
-  // Public visitors see curated Coming Soon cards. Admin/dev ?preview=1 keeps live covers.
+  // Public visitors see curated stacked Coming Soon rows. Admin/dev ?preview=1 keeps live covers.
   const covers =
     isLocalGuideComingSoon() && !previewOpen
       ? comingSoonEditionCovers()
