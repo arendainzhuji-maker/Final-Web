@@ -1,13 +1,12 @@
 import { randomUUID } from "crypto";
-import fs from "fs";
-import path from "path";
 import { NextResponse } from "next/server";
 import { assertAdmin, errorResponse } from "@/lib/api";
-import { attachContentImage, attachContentMetaImage, contentUploadDir, deleteContent, saveContent } from "@/lib/content";
+import { attachContentImage, attachContentMetaImage, deleteContent, saveContent } from "@/lib/content";
 import { contentMeta, contentSchema } from "@/lib/content-schema";
 import { AppError } from "@/lib/errors";
 import { detectImage } from "@/lib/images";
 import { firstZodError } from "@/lib/validators";
+import { saveUploadBytes } from "@/lib/storage";
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
@@ -16,7 +15,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const body = await request.json().catch(() => null);
     const parsed = contentSchema.safeParse({ ...(body || {}), id });
     if (!parsed.success) return NextResponse.json({ error: firstZodError(parsed.error) }, { status: 400 });
-    saveContent({ ...parsed.data, id, meta: contentMeta(parsed.data) });
+    await saveContent({ ...parsed.data, id, meta: contentMeta(parsed.data) });
     return NextResponse.json({ ok: true });
   } catch (error) {
     return errorResponse(error);
@@ -27,7 +26,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   try {
     await assertAdmin(request);
     const { id } = await context.params;
-    deleteContent(id);
+    await deleteContent(id);
     return NextResponse.json({ ok: true });
   } catch (error) {
     return errorResponse(error);
@@ -47,19 +46,17 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const detected = detectImage(bytes);
     if (!detected || detected.mime === "application/pdf") throw new AppError("Upload a PNG, JPG, or WEBP image.");
     const filename = `${randomUUID()}.${detected.ext}`;
-    fs.mkdirSync(contentUploadDir(), { recursive: true });
-    fs.writeFileSync(path.join(contentUploadDir(), filename), bytes);
+    const { urlOrPath } = await saveUploadBytes(bytes, filename, detected.mime);
     try {
       if (role === "back" || role === "photo") {
-        attachContentMetaImage(id, role, filename);
+        await attachContentMetaImage(id, role, urlOrPath);
       } else {
-        attachContentImage(id, filename, detected.mime);
+        await attachContentImage(id, urlOrPath, detected.mime);
       }
     } catch (error) {
-      fs.rmSync(path.join(contentUploadDir(), filename), { force: true });
       throw error;
     }
-    return NextResponse.json({ ok: true, filename });
+    return NextResponse.json({ ok: true, filename: urlOrPath });
   } catch (error) {
     return errorResponse(error);
   }

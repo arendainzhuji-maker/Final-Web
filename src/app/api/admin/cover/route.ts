@@ -1,11 +1,10 @@
 import { randomUUID } from "crypto";
-import fs from "fs";
-import path from "path";
 import { NextResponse } from "next/server";
 import { assertAdmin, errorResponse } from "@/lib/api";
-import { attachCover, uploadDir } from "@/lib/db";
+import { attachCover } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { detectImage, imageSize } from "@/lib/images";
+import { saveUploadBytes } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -24,21 +23,19 @@ export async function POST(request: Request) {
     const detected = detectImage(bytes);
     if (!detected || detected.mime === "application/pdf") throw new AppError("Upload a PNG, JPG, or WEBP cover.");
     const filename = `${randomUUID()}.${detected.ext}`;
-    fs.mkdirSync(uploadDir(), { recursive: true });
-    fs.writeFileSync(path.join(uploadDir(), filename), bytes);
+    const { urlOrPath } = await saveUploadBytes(bytes, filename, detected.mime);
     const size = imageSize(bytes, detected.mime);
     try {
       return NextResponse.json(
-        attachCover({
+        await attachCover({
           campaignId,
-          filename,
+          filename: urlOrPath,
           mime: detected.mime,
           width: size?.width ?? null,
           height: size?.height ?? null,
         }),
       );
     } catch (error) {
-      fs.rmSync(path.join(uploadDir(), filename), { force: true });
       throw error;
     }
   } catch (error) {

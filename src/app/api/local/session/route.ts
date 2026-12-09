@@ -14,12 +14,12 @@ export async function GET(request: Request) {
   const next = url.searchParams.get("next") || "";
   const simulate = url.searchParams.get("simulate") === "1";
 
-  const slug = resolveCampaignSlug(community, edition);
+  const slug = (await resolveCampaignSlug(community, edition));
   if (!slug || !next.startsWith("/local/")) {
     return NextResponse.redirect(new URL("/local", request.url));
   }
 
-  const result = getPublicBySlug(slug, false);
+  const result = (await getPublicBySlug(slug, false));
   if (!result || result.unavailable) {
     return NextResponse.redirect(new URL(next, request.url));
   }
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   const liveAds = result.ads.filter((ad) => !ad.placeholder && !isExampleDestination(ad.destinationUrl));
   const ids = liveAds.map((ad) => ad.id);
   const unitsById = Object.fromEntries(liveAds.map((ad) => [ad.id, ad.adUnits === 2 ? 2 : 1]));
-  const assigned = nextRotatedOrder(result.campaign.id, ids, simulate, unitsById);
+  const assigned = (await nextRotatedOrder(result.campaign.id, ids, simulate, unitsById));
   const destination = new URL(next, request.url);
   const response = NextResponse.redirect(destination);
   if (!simulate) {

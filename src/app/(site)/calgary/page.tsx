@@ -16,10 +16,10 @@ export const metadata: Metadata = pageMeta({
   path: "/calgary",
 });
 
-export default function CalgaryPage() {
-  const editions = listDirectory("calgary");
+export default async function CalgaryPage() {
+  const editions = (await listDirectory("calgary"));
   const current = editions.filter((edition) => editionIsCurrent(edition.campaign.status, edition.campaign.endsOn));
-  const upcoming = listUpcomingProjects().filter((project) => `${project.city} ${project.neighbourhood}`.toLowerCase().includes("calgary"));
+  const upcoming = (await listUpcomingProjects()).filter((project) => `${project.city} ${project.neighbourhood}`.toLowerCase().includes("calgary"));
 
   return (
     <main className="shell px-4 py-12 md:py-16">

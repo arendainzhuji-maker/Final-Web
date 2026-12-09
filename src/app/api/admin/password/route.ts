@@ -10,11 +10,11 @@ export async function POST(request: Request) {
     const current = String(body?.current || "");
     const next = String(body?.next || "");
     if (next.length < 10) return NextResponse.json({ error: "Use at least 10 characters." }, { status: 400 });
-    const admin = getAdminByEmail(session.email);
+    const admin = (await getAdminByEmail(session.email));
     if (!admin || !verifyPassword(current, admin.password_hash)) {
       return NextResponse.json({ error: "The current password is incorrect." }, { status: 400 });
     }
-    updateAdminPassword(session.email, hashPassword(next));
+    (await updateAdminPassword(session.email, hashPassword(next)));
     return NextResponse.json({ ok: true });
   } catch (error) {
     return errorResponse(error);

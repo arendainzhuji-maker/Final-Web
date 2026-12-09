@@ -12,7 +12,7 @@ export default async function LegacyEditionRedirect({
 }) {
   const { community, edition } = await params;
   const query = await searchParams;
-  if (!resolveCampaignSlug(community, edition)) notFound();
+  if (!(await resolveCampaignSlug(community, edition))) notFound();
   const destination = new URL(`/local/${community}/${edition}`, "http://localhost");
   for (const [key, value] of Object.entries(query)) {
     if (typeof value === "string") destination.searchParams.set(key, value);

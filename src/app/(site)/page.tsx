@@ -15,16 +15,16 @@ export const metadata: Metadata = pageMeta({
   path: "/",
 });
 
-export default function HomePage() {
-  const showcase = listContent("showcase", true);
-  const projects = listContent("project", true);
-  const trust = listContent("trust", true);
-  const people = listContent("team", true);
-  const prices = listContent("price", true);
+export default async function HomePage() {
+  const showcase = (await listContent("showcase", true));
+  const projects = (await listContent("project", true));
+  const trust = (await listContent("trust", true));
+  const people = (await listContent("team", true));
+  const prices = (await listContent("price", true));
   const serviceImages = Object.fromEntries(
     showcase
       .filter((item) => item.imagePath && item.meta.slot)
-      .map((item) => [`/${item.meta.slot === "community" ? "community-projects" : item.meta.slot}`, `/api/media/${item.imagePath}`]),
+      .map((item) => [`/${item.meta.slot === "community" ? "community-projects" : item.meta.slot}`, `/api/media/${encodeURIComponent(item.imagePath!)}`]),
   );
 
   return (
@@ -94,7 +94,7 @@ export default function HomePage() {
                 items={projects.map((project) => ({
                   id: project.id,
                   title: project.title,
-                  image: project.imagePath ? `/api/media/${project.imagePath}` : null,
+                  image: project.imagePath ? `/api/media/${encodeURIComponent(project.imagePath)}` : null,
                   detail: [project.meta.community, project.meta.date, project.meta.services].filter(Boolean).join(" · "),
                 }))}
               />
@@ -121,7 +121,7 @@ export default function HomePage() {
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {trust.map((item) => (
               <article key={item.id} className="rounded-[1.5rem] bg-[#dfe7da] p-6">
-                {item.imagePath ? <img src={`/api/media/${item.imagePath}`} alt={item.title} className="mb-4 h-16 w-auto object-contain" loading="lazy" /> : null}
+                {item.imagePath ? <img src={`/api/media/${encodeURIComponent(item.imagePath)}`} alt={item.title} className="mb-4 h-16 w-auto object-contain" loading="lazy" /> : null}
                 <h3 className="font-serif text-2xl">{item.title}</h3>
                 {item.body ? <p className="mt-3 text-sm leading-relaxed text-[#202820]/75">{item.body}</p> : null}
                 {item.subtitle ? <p className="mt-3 text-sm text-[#255b39]">{item.subtitle}</p> : null}
@@ -142,7 +142,7 @@ export default function HomePage() {
             {people.slice(0, 3).map((person) => (
               <article key={person.id} className="watch">
                 {person.imagePath ? (
-                  <img src={`/api/media/${person.imagePath}`} alt="" className="media-reveal mb-4 aspect-[4/5] w-full rounded-[1.25rem] object-cover" loading="lazy" />
+                  <img src={`/api/media/${encodeURIComponent(person.imagePath)}`} alt="" className="media-reveal mb-4 aspect-[4/5] w-full rounded-[1.25rem] object-cover" loading="lazy" />
                 ) : null}
                 <h3 className="font-serif text-2xl text-[#173d2b]">{person.title}</h3>
                 <p className="text-sm text-[#255b39]">{person.meta.role || person.subtitle}</p>

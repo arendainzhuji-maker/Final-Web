@@ -111,7 +111,7 @@ export function TeamManager({ initial }: { initial: ContentItem[] }) {
           sorted.map((person, index) => (
             <article key={person.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-navy/10 bg-white p-4 shadow-card">
               {person.imagePath ? (
-                <img src={`/api/media/${person.imagePath}`} alt="" className="h-20 w-20 rounded-2xl object-cover" />
+                <img src={`/api/media/${encodeURIComponent(person.imagePath)}`} alt="" className="h-20 w-20 rounded-2xl object-cover" />
               ) : (
                 <div className="grid h-20 w-20 place-items-center rounded-2xl bg-[#e7eee4] text-xs text-ink/45">No photo</div>
               )}

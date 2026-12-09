@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       noindex: true,
     });
   }
-  const result = getPublicPlacement(id, false);
+  const result = (await getPublicPlacement(id, false));
   if (!result || result.unavailable || !result.ad || result.ad.placeholder) {
     return pageMeta({
       title: "Local offer | Last Stop Mail",
@@ -90,7 +90,7 @@ export default async function OfferPage({
     );
   }
 
-  const result = getPublicPlacement(id, Boolean(session));
+  const result = (await getPublicPlacement(id, Boolean(session)));
   if (!result || result.unavailable || !result.ad || result.ad.placeholder) notFound();
   const ad = result.ad;
   const community = communitySlugFor(result.campaign.slug, result.campaign.neighbourhood);
@@ -158,7 +158,7 @@ function DemoOfferView({
   const image = promoImage
     ? { src: promoImage, width, height, postcard: false, alt: `${ad.name} offer` }
     : ad.imagePath
-      ? { src: `/api/media/${ad.imagePath}`, width: width || 1200, height: height || 800, postcard, alt: `${ad.name} advertisement` }
+      ? { src: `/api/media/${encodeURIComponent(ad.imagePath)}`, width: width || 1200, height: height || 800, postcard, alt: `${ad.name} advertisement` }
       : null;
 
   return (
@@ -183,7 +183,7 @@ function DemoOfferView({
       expired={expired}
       ended={expired ? `${ad.offerExpiresOn ? `This offer ended ${formatDate(ad.offerExpiresOn)}.` : "This offer is no longer active."} It stays at this address so a saved or shared link still opens.` : null}
       image={image}
-      logo={ad.logoPath ? `/api/media/${ad.logoPath}` : null}
+      logo={ad.logoPath ? `/api/media/${encodeURIComponent(ad.logoPath)}` : null}
       host={presentation.host}
       primary={presentation.primary}
       secondary={presentation.secondary}

@@ -1,5 +1,6 @@
-import { getDb, uploadDir } from "./db";
+import { getDb } from "./db";
 import { AppError } from "./errors";
+import { uploadDir } from "./storage";
 
 export type ContentKind = "price" | "project" | "showcase" | "team" | "trust";
 
@@ -29,9 +30,9 @@ type Row = {
   sort_order: number;
 };
 
-function db() {
-  const database = getDb();
-  database.exec(`
+async function db() {
+  const database = await getDb();
+  await database.exec(`
     CREATE TABLE IF NOT EXISTS content_items (
       id TEXT PRIMARY KEY,
       kind TEXT NOT NULL,
@@ -74,7 +75,7 @@ function toItem(row: Row): ContentItem {
   };
 }
 
-export function listContent(kind?: ContentKind, publishedOnly = false) {
+export async function listContent(kind?: ContentKind, publishedOnly = false) {
   const clauses = [];
   const args: string[] = [];
   if (kind) {
@@ -83,11 +84,11 @@ export function listContent(kind?: ContentKind, publishedOnly = false) {
   }
   if (publishedOnly) clauses.push("published = 1");
   const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
-  const rows = db().prepare(`SELECT * FROM content_items ${where} ORDER BY sort_order, title`).all(...args) as Row[];
+  const rows = await (await db()).prepare(`SELECT * FROM content_items ${where} ORDER BY sort_order, title`).all<Row>(...args);
   return rows.map(toItem);
 }
 
-export function saveContent(input: {
+export async function saveContent(input: {
   id?: string;
   kind: ContentKind;
   title: string;
@@ -97,13 +98,13 @@ export function saveContent(input: {
   published: boolean;
   sortOrder: number;
 }) {
-  const database = db();
+  const database = await db();
   const stamp = new Date().toISOString();
   const meta = JSON.stringify(input.meta);
   if (input.id) {
-    const current = database.prepare("SELECT id FROM content_items WHERE id = ?").get(input.id);
+    const current = await database.prepare("SELECT id FROM content_items WHERE id = ?").get(input.id);
     if (!current) throw new AppError("That item was not found.", 404);
-    database
+    await database
       .prepare(
         `UPDATE content_items
          SET kind = ?, title = ?, subtitle = ?, body = ?, meta = ?, published = ?, sort_order = ?, updated_at = ?
@@ -113,7 +114,7 @@ export function saveContent(input: {
     return input.id;
   }
   const id = crypto.randomUUID();
-  database
+  await database
     .prepare(
       `INSERT INTO content_items
         (id, kind, title, subtitle, body, meta, published, sort_order, created_at, updated_at)
@@ -123,21 +124,24 @@ export function saveContent(input: {
   return id;
 }
 
-export function deleteContent(id: string) {
-  const row = db().prepare("SELECT image_path FROM content_items WHERE id = ?").get(id) as { image_path: string | null } | undefined;
+export async function deleteContent(id: string) {
+  const database = await db();
+  const row = await database.prepare("SELECT image_path FROM content_items WHERE id = ?").get<{ image_path: string | null }>(id);
   if (!row) throw new AppError("That item was not found.", 404);
-  db().prepare("DELETE FROM content_items WHERE id = ?").run(id);
+  await database.prepare("DELETE FROM content_items WHERE id = ?").run(id);
   return row.image_path;
 }
 
-export function attachContentImage(id: string, filename: string, mime: string) {
-  const current = db().prepare("SELECT id FROM content_items WHERE id = ?").get(id);
+export async function attachContentImage(id: string, filename: string, mime: string) {
+  const database = await db();
+  const current = await database.prepare("SELECT id FROM content_items WHERE id = ?").get(id);
   if (!current) throw new AppError("That item was not found.", 404);
-  db().prepare("UPDATE content_items SET image_path = ?, image_mime = ?, updated_at = ? WHERE id = ?").run(filename, mime, new Date().toISOString(), id);
+  await database.prepare("UPDATE content_items SET image_path = ?, image_mime = ?, updated_at = ? WHERE id = ?").run(filename, mime, new Date().toISOString(), id);
 }
 
-export function attachContentMetaImage(id: string, role: "back" | "photo", filename: string) {
-  const row = db().prepare("SELECT id, meta FROM content_items WHERE id = ?").get(id) as { id: string; meta: string } | undefined;
+export async function attachContentMetaImage(id: string, role: "back" | "photo", filename: string) {
+  const database = await db();
+  const row = await database.prepare("SELECT id, meta FROM content_items WHERE id = ?").get<{ id: string; meta: string }>(id);
   if (!row) throw new AppError("That item was not found.", 404);
   let meta: Record<string, string> = {};
   try {
@@ -155,7 +159,7 @@ export function attachContentMetaImage(id: string, role: "back" | "photo", filen
     photos.push(filename);
     meta.photos = photos.join(",");
   }
-  db()
+  await database
     .prepare("UPDATE content_items SET meta = ?, updated_at = ? WHERE id = ?")
     .run(JSON.stringify(meta), new Date().toISOString(), id);
 }

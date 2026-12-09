@@ -3,6 +3,6 @@ import { listContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-export default function StudioPage() {
-  return <Studio items={listContent()} />;
+export default async function StudioPage() {
+  return <Studio items={(await listContent())} />;
 }

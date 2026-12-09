@@ -1,11 +1,10 @@
 import { randomUUID } from "crypto";
-import fs from "fs";
-import path from "path";
 import { NextResponse } from "next/server";
 import { assertAdmin, errorResponse } from "@/lib/api";
-import { attachImage, uploadDir } from "@/lib/db";
+import { attachImage } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { detectImage, imageSize, safeFilename } from "@/lib/images";
+import { saveUploadBytes } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -27,15 +26,14 @@ export async function POST(request: Request) {
     const detected = detectImage(bytes);
     if (!detected) throw new AppError("Upload a PNG, JPG, WEBP, or PDF advertisement.");
     const filename = `${randomUUID()}.${detected.ext}`;
-    fs.mkdirSync(uploadDir(), { recursive: true });
-    fs.writeFileSync(path.join(uploadDir(), filename), bytes);
+    const { urlOrPath } = await saveUploadBytes(bytes, filename, detected.mime);
     const size = imageSize(bytes, detected.mime);
     try {
-      const editor = attachImage({
+      const editor = await attachImage({
         campaignId,
         position,
         placementId: /^[0-9a-f-]{36}$/i.test(placementId) ? placementId : undefined,
-        filename,
+        filename: urlOrPath,
         mime: detected.mime,
         width: size?.width ?? null,
         height: size?.height ?? null,
@@ -43,7 +41,6 @@ export async function POST(request: Request) {
       });
       return NextResponse.json(editor);
     } catch (error) {
-      fs.rmSync(path.join(uploadDir(), filename), { force: true });
       throw error;
     }
   } catch (error) {

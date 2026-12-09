@@ -30,12 +30,12 @@ export async function POST(request: Request) {
   });
   if (!parsed.success) return finish(request, firstZodError(parsed.error), 400);
   if (parsed.data.company || submittedTooFast(parsed.data.started)) return finish(request, null, 200, { ok: true, emailed: false });
-  const campaignId = parsed.data.campaignId && campaignExists(parsed.data.campaignId) ? parsed.data.campaignId : null;
-  const id = saveInquiry({ ...parsed.data, campaignId });
-  recordEvent("inquiry_submit", campaignId, null, visitorFrom(request), null, "advertiser", parsed.data.service || parsed.data.sourcePath, parsed.data.city || null);
+  const campaignId = parsed.data.campaignId && (await campaignExists(parsed.data.campaignId)) ? parsed.data.campaignId : null;
+  const id = (await saveInquiry({ ...parsed.data, campaignId }));
+  (await recordEvent("inquiry_submit", campaignId, null, visitorFrom(request), null, "advertiser", parsed.data.service || parsed.data.sourcePath, parsed.data.city || null));
   const delivery = await notifyInquiry(parsed.data);
   const notice = delivery.sent ? "sent" : delivery.reason === "smtp_not_configured" ? "pending" : "failed";
-  setInquiryNotice(id, notice);
+  (await setInquiryNotice(id, notice));
   return finish(request, null, 200, { ok: true, emailed: delivery.sent });
 }
 

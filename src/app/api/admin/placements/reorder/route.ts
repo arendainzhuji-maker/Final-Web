@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     await assertAdmin(request);
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: firstZodError(parsed.error) }, { status: 400 });
-    return NextResponse.json(reorderPlacements(parsed.data.campaignId, parsed.data.slots));
+    return NextResponse.json((await reorderPlacements(parsed.data.campaignId, parsed.data.slots)));
   } catch (error) {
     return errorResponse(error);
   }

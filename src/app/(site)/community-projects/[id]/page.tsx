@@ -21,7 +21,7 @@ const featureHref = "/quote?service=Local%20business%20awareness%20project";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const project = resolveProject(id);
+  const project = await resolveProject(id);
   if (!project) {
     return pageMeta({
       title: "Community Project | Last Stop Mail",
@@ -44,10 +44,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   });
 }
 
-function resolveProject(id: string) {
-  const studio = studioPortfolioProjects(listContent("project", true));
+async function resolveProject(id: string) {
+  const studio = studioPortfolioProjects((await listContent("project", true)));
   const editions = editionPortfolioProjects(
-    listPublicCampaigns(),
+    (await listPublicCampaigns()),
     new Set(studio.map((item) => item.slug).filter(Boolean)),
   );
   return findPortfolioProject(id, studio, editions);
@@ -55,7 +55,7 @@ function resolveProject(id: string) {
 
 export default async function CommunityProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const project = resolveProject(id);
+  const project = await resolveProject(id);
   if (!project) notFound();
 
   const hasArt = Boolean(project.frontImage || project.backImage);

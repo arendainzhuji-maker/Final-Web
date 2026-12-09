@@ -12,3 +12,14 @@ data/uploads/*
 !data/uploads/.gitkeep
 data/variants/
 data/admin-password.txt
+
+.vercel
+.env*
+.env.migrate
+.env.vercel
+.env.oidc
+.env*.local
+data/
+backups/
+node_modules/
+.next/

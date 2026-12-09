@@ -8,13 +8,19 @@
     "start": "next start",
     "test": "npx tsx --test src/lib/offer-action.test.ts src/lib/rsc-boundaries.test.ts src/lib/rotation.test.ts src/lib/ad-media.test.ts src/lib/image-standards.test.ts",
     "verify:profiles": "node scripts/verify-business-profiles.mjs",
-    "verify:workflow": "npx tsx scripts/verify-admin-workflow.ts"
+    "verify:workflow": "npx tsx scripts/verify-admin-workflow.ts",
+    "verify:compat": "node scripts/verify-production-compat.mjs",
+    "db:checkpoint": "node scripts/checkpoint-sqlite-backup.mjs",
+    "db:migrate": "node scripts/migrate-sqlite-to-turso.mjs",
+    "db:verify": "node scripts/verify-migration-runtime.mjs",
+    "verify:http": "node scripts/verify-http-features.mjs"
   },
   "engines": {
     "node": "24.x"
   },
   "dependencies": {
-    "better-sqlite3": "^12.6.2",
+    "@libsql/client": "^0.18.0",
+    "@vercel/blob": "^2.9.0",
     "next": "^15.5.7",
     "nodemailer": "^7.0.11",
     "qrcode": "^1.5.4",
@@ -24,15 +30,26 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.13",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^24.10.1",
     "@types/nodemailer": "^7.0.4",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.4.22",
+    "better-sqlite3": "^13.2.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.18",
     "typescript": "^5.9.3"
+  },
+  "optionalDependencies": {
+    "@next/swc-darwin-arm64": "15.5.29",
+    "@next/swc-darwin-x64": "15.5.29",
+    "@next/swc-linux-arm64-gnu": "15.5.29",
+    "@next/swc-linux-arm64-musl": "15.5.29",
+    "@next/swc-linux-x64-gnu": "15.5.29",
+    "@next/swc-linux-x64-musl": "15.5.29",
+    "@next/swc-win32-arm64-msvc": "15.5.29",
+    "@next/swc-win32-x64-msvc": "15.5.29"
   }
 }

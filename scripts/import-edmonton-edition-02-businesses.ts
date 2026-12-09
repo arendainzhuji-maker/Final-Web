@@ -361,8 +361,8 @@ const businesses: BusinessSeed[] = [
   },
 ];
 
-function main() {
-  const existing = getEditor(CAMPAIGN_ID);
+async function main() {
+  const existing = (await getEditor(CAMPAIGN_ID));
   if (!existing) throw new Error("Edmonton Edition 02 campaign not found.");
   if (existing.campaign.slug !== "edmonton-edition-02") {
     throw new Error(`Unexpected campaign slug: ${existing.campaign.slug}`);
@@ -372,7 +372,7 @@ function main() {
   }
 
   for (const business of businesses) {
-    savePlacement({
+    (await savePlacement({
       campaignId: CAMPAIGN_ID,
       position: business.position,
       name: business.name,
@@ -409,10 +409,10 @@ function main() {
       profileSecondaryLabel: business.profileSecondaryLabel,
       tagline: business.tagline,
       adUnits: business.adUnits,
-    });
+    }));
   }
 
-  const editor = getEditor(CAMPAIGN_ID);
+  const editor = (await getEditor(CAMPAIGN_ID));
   if (!editor) throw new Error("Import finished but campaign could not be reloaded.");
   const named = editor.placements.filter((row) => row.name);
   const units = named.reduce((sum, row) => sum + (row.adUnits === 2 ? 2 : 1), 0);

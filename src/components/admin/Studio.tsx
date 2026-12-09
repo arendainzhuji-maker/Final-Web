@@ -259,14 +259,14 @@ export function Studio({ items }: { items: ContentItem[] }) {
                 {kind === "project" ? (
                   <div className="mt-3 flex flex-wrap gap-3">
                     {item.imagePath ? (
-                      <img src={`/api/media/${item.imagePath}`} alt="" className="h-20 w-auto rounded-md bg-[#f4f1ea] object-contain" />
+                      <img src={`/api/media/${encodeURIComponent(item.imagePath)}`} alt="" className="h-20 w-auto rounded-md bg-[#f4f1ea] object-contain" />
                     ) : null}
                     {item.meta.backImage ? (
-                      <img src={`/api/media/${item.meta.backImage}`} alt="" className="h-20 w-auto rounded-md bg-[#f4f1ea] object-contain" />
+                      <img src={`/api/media/${encodeURIComponent(item.meta.backImage)}`} alt="" className="h-20 w-auto rounded-md bg-[#f4f1ea] object-contain" />
                     ) : null}
                   </div>
                 ) : item.imagePath ? (
-                  <img src={`/api/media/${item.imagePath}`} alt="" className="mt-3 h-16 w-auto rounded-md object-contain" />
+                  <img src={`/api/media/${encodeURIComponent(item.imagePath)}`} alt="" className="mt-3 h-16 w-auto rounded-md object-contain" />
                 ) : null}
               </div>
               <button type="button" className="text-[#255b39]" onClick={() => remove(item.id)}>

@@ -22,10 +22,10 @@ const description =
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMeta({ title, description, path: "/community-projects" });
 
-export default function CommunityProjectsPage() {
-  const upcoming = listUpcomingProjects();
-  const prices = listContent("price", true).filter((item) => item.meta.service === "community");
-  const studioItems = listContent("project", true);
+export default async function CommunityProjectsPage() {
+  const upcoming = (await listUpcomingProjects());
+  const prices = (await listContent("price", true)).filter((item) => item.meta.service === "community");
+  const studioItems = (await listContent("project", true));
   const studioProjects = studioPortfolioProjects(studioItems);
   const linkedSlugs = new Set(
     studioItems
@@ -34,7 +34,7 @@ export default function CommunityProjectsPage() {
   );
   const gallery = sortPortfolioProjects([
     ...studioProjects,
-    ...editionPortfolioProjects(listPublicCampaigns(), linkedSlugs),
+    ...editionPortfolioProjects((await listPublicCampaigns()), linkedSlugs),
   ]);
 
   const benefits = [

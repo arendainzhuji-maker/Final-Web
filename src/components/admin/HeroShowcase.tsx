@@ -122,7 +122,7 @@ export function HeroShowcase({ items }: { items: ContentItem[] }) {
         {cards.map((item, index) => (
           <li key={item.id} className="flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4">
             {item.imagePath ? (
-              <img src={`/api/media/${item.imagePath}`} alt="" className="h-24 w-auto rounded-md bg-[#f4f1ea] object-contain" />
+              <img src={`/api/media/${encodeURIComponent(item.imagePath)}`} alt="" className="h-24 w-auto rounded-md bg-[#f4f1ea] object-contain" />
             ) : (
               <p className="text-sm text-muted">No image yet</p>
             )}

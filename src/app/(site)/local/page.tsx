@@ -38,8 +38,8 @@ export default async function LocalIndexPage({
     );
   }
 
-  const editions = listPublicCampaigns();
-  const communityNeighbourhoods = Object.fromEntries(listCommunities(true).map((item) => [item.slug, item.neighbourhoods]));
+  const editions = (await listPublicCampaigns());
+  const communityNeighbourhoods = Object.fromEntries((await listCommunities(true)).map((item) => [item.slug, item.neighbourhoods]));
   const covers = bindEditionCovers(editions, communityNeighbourhoods);
 
   return (

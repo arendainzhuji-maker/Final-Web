@@ -13,14 +13,14 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     const session = await getSession();
     if (!session) return new NextResponse("Not found", { status: 404 });
   }
-  const destination = destinationFor(id, preview);
+  const destination = (await destinationFor(id, preview));
   if (!destination || !isSafeHttpUrl(destination.url)) return new NextResponse("Not found", { status: 404 });
   const response = NextResponse.redirect(destination.url, 302);
   response.headers.set("Cache-Control", "no-store");
   if (!preview) {
     const visitor = ensureVisitor(request, response);
-    recordEvent("ad_click", destination.campaignId, destination.placementId, visitor, null, "resident", null, destination.community);
-    recordEvent("outbound_click", destination.campaignId, destination.placementId, visitor, null, "resident", null, destination.community);
+    (await recordEvent("ad_click", destination.campaignId, destination.placementId, visitor, null, "resident", null, destination.community));
+    (await recordEvent("outbound_click", destination.campaignId, destination.placementId, visitor, null, "resident", null, destination.community));
   }
   return response;
 }

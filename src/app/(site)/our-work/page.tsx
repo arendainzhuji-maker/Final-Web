@@ -8,7 +8,7 @@ import { pageMeta } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const published = listContent("project", true).length > 0;
+  const published = (await listContent("project", true)).length > 0;
   return pageMeta({
     title: "Our Work | Last Stop Mail",
     description: "Direct mail projects Last Stop Mail has published for communities in Edmonton, Calgary, and nearby Alberta.",
@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function OurWorkPage() {
-  const projects = listContent("project", true);
+export default async function OurWorkPage() {
+  const projects = (await listContent("project", true));
   return (
     <main className="shell px-4 py-12 md:py-16">
       <Crumbs items={[{ name: "Home", href: "/" }, { name: "Our work" }]} />
@@ -29,7 +29,7 @@ export default function OurWorkPage() {
             items={projects.map((project) => ({
               id: project.id,
               title: project.title,
-              image: project.imagePath ? `/api/media/${project.imagePath}` : null,
+              image: project.imagePath ? `/api/media/${encodeURIComponent(project.imagePath)}` : null,
               detail: [project.meta.community, project.meta.date].filter(Boolean).join(" · "),
             }))}
           />
@@ -46,7 +46,7 @@ export default function OurWorkPage() {
         {projects.map((project) => (
           <article key={project.id} className="grid items-start gap-6 md:grid-cols-[1.1fr_0.9fr]">
             {project.imagePath ? (
-              <img src={`/api/media/${project.imagePath}`} alt={project.title} className="w-full rounded-[1.75rem] object-cover" />
+              <img src={`/api/media/${encodeURIComponent(project.imagePath)}`} alt={project.title} className="w-full rounded-[1.75rem] object-cover" />
             ) : (
               <div className="min-h-48 rounded-[1.75rem] bg-[#dfe7da]" />
             )}

@@ -30,8 +30,8 @@ export async function POST(request: Request) {
   if (parsed.data.company) return finish(request, null, 200, { ok: true, emailSent: false });
 
   const campaignId =
-    parsed.data.campaignId && campaignExists(parsed.data.campaignId) ? parsed.data.campaignId : null;
-  const saved = saveSubscriber({
+    parsed.data.campaignId && (await campaignExists(parsed.data.campaignId)) ? parsed.data.campaignId : null;
+  const saved = (await saveSubscriber({
     email: parsed.data.email,
     neighbourhood: parsed.data.neighbourhood,
     consentText: CONSENT_TEXT,
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     userAgent: request.headers.get("user-agent") || "",
     campaignId,
     interests: parsed.data.interests,
-  });
+  }));
   const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
   const delivery = await notifySubscriber({
     email: parsed.data.email,
@@ -47,8 +47,8 @@ export async function POST(request: Request) {
     consentAt: saved.consentAt,
     unsubscribeUrl: `${origin}/unsubscribe/${saved.token}`,
   });
-  markWebhook(saved.id, delivery.webhook);
-  recordEvent(
+  (await markWebhook(saved.id, delivery.webhook));
+  (await recordEvent(
     "newsletter_signup",
     campaignId,
     null,
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     null,
     parsed.data.sourcePath || null,
     parsed.data.neighbourhood,
-  );
+  ));
   return finish(request, null, 200, { ok: true, emailSent: delivery.emailSent, sender: site.inquiriesEmail });
 }
 

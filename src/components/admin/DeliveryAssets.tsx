@@ -78,7 +78,7 @@ export function DeliveryAssets({ items }: { items: ContentItem[] }) {
               <li key={piece.slot} className="flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4">
                 {existing?.imagePath ? (
                   <img
-                    src={`/api/media/${existing.imagePath}`}
+                    src={`/api/media/${encodeURIComponent(existing.imagePath)}`}
                     alt=""
                     className="h-24 w-auto rounded-md bg-[#f4f1ea] object-contain"
                   />
@@ -127,7 +127,7 @@ export function DeliveryAssets({ items }: { items: ContentItem[] }) {
               <li className="flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4">
                 {existing?.imagePath ? (
                   <img
-                    src={`/api/media/${existing.imagePath}`}
+                    src={`/api/media/${encodeURIComponent(existing.imagePath)}`}
                     alt=""
                     className="h-24 w-auto rounded-md bg-[#f4f1ea] object-contain"
                   />

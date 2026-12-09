@@ -9,7 +9,7 @@ import { editionPortfolioProjects, studioPortfolioProjects } from "@/lib/portfol
 
 export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ensureIndexNowKeyFile();
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const now = new Date();
@@ -34,7 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Keep campaign data intact, but do not index deep local guide URLs while Coming Soon.
   const communities = guideComingSoon
     ? []
-    : residentGuide(false).communities.map((community) => ({
+    : (await residentGuide(false)).communities.map((community) => ({
         url: `${base}/local/${community.slug}`,
         lastModified: now,
         changeFrequency: "weekly" as const,
@@ -43,7 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const editions = guideComingSoon
     ? []
-    : listPublicCampaigns().flatMap((edition) => {
+    : (await listPublicCampaigns()).flatMap((edition) => {
         const current = editionIsCurrent(edition.campaign.status, edition.campaign.endsOn);
         const businesses = edition.ads.filter((ad) => !ad.placeholder && !ad.placeholderArt);
         const path = editionHref(edition.campaign.slug, edition.campaign.neighbourhood);
@@ -74,8 +74,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         return entries;
       });
 
-  const studio = studioPortfolioProjects(listContent("project", true));
-  const portfolio = [...studio, ...editionPortfolioProjects(listPublicCampaigns(), new Set())].map((project) => ({
+  const studio = studioPortfolioProjects((await listContent("project", true)));
+  const portfolio = [...studio, ...editionPortfolioProjects((await listPublicCampaigns()), new Set())].map((project) => ({
     url: `${base}/community-projects/${project.id}`,
     lastModified: now,
     changeFrequency: "monthly" as const,

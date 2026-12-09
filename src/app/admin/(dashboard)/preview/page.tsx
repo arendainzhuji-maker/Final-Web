@@ -11,13 +11,13 @@ export default async function PreviewPage({
   searchParams: Promise<{ campaign?: string }>;
 }) {
   const params = await searchParams;
-  const campaigns = listCampaignSummaries();
+  const campaigns = (await listCampaignSummaries());
   const selectedId = campaigns.some((campaign) => campaign.id === params.campaign)
     ? params.campaign!
     : campaigns.find((campaign) => /demo|demonstration/i.test(`${campaign.slug} ${campaign.name}`))?.id ||
       campaigns[0]?.id ||
       "";
-  const editor = selectedId ? getEditor(selectedId) : null;
+  const editor = selectedId ? (await getEditor(selectedId)) : null;
 
   return (
     <main className="space-y-6">

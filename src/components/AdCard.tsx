@@ -17,7 +17,7 @@ export function AdCard({
   lead?: boolean;
 }) {
   const href = preview ? `/go/${ad.id}?preview=1` : `/go/${ad.id}`;
-  const source = `/api/media/${ad.imagePath}`;
+  const source = `/api/media/${encodeURIComponent(ad.imagePath)}`;
   const label = `Visit ${ad.name}`;
   const ratio = ad.imageWidth && ad.imageHeight ? `${ad.imageWidth} / ${ad.imageHeight}` : undefined;
   const exclusive =

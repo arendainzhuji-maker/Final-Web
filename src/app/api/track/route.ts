@@ -44,28 +44,28 @@ export async function POST(request: Request) {
   const label = (body?.label || "").slice(0, 200) || null;
   const community = (body?.community || "").slice(0, 80) || null;
   if (type === "contact_click" && body?.campaignId && body.placementId) {
-    recordEvent(type, body.campaignId, body.placementId, visitor, null, "resident", label, community);
+    (await recordEvent(type, body.campaignId, body.placementId, visitor, null, "resident", label, community));
     return response;
   }
   if (siteEvents.has(type)) {
     const source = body?.source === "advertiser" || body?.source === "resident" ? body.source : null;
-    recordEvent(type, null, null, visitor, null, source, label, community);
+    (await recordEvent(type, null, null, visitor, null, source, label, community));
     return response;
   }
-  if (!body?.campaignId || !canTrack(body.campaignId)) return NextResponse.json({ ok: false }, { status: 404 });
+  if (!body?.campaignId || !(await canTrack(body.campaignId))) return NextResponse.json({ ok: false }, { status: 404 });
   if (type === "postcard_flip") {
     const source = body.source === "resident" || body.source === "advertiser" || body.source === "qr" ? body.source : "resident";
-    recordEvent(type, body.campaignId, null, visitor, null, source, label, community);
+    (await recordEvent(type, body.campaignId, null, visitor, null, source, label, community));
     return response;
   }
   if (placementEvents.has(type)) {
     if (!body.placementId) return NextResponse.json({ ok: false }, { status: 400 });
     const source = body.source === "resident" || body.source === "advertiser" ? body.source : null;
-    recordEvent(type, body.campaignId, body.placementId, visitor, null, source, label, community);
+    (await recordEvent(type, body.campaignId, body.placementId, visitor, null, source, label, community));
     return response;
   }
   const variant = body.variant === "a" || body.variant === "b" ? body.variant : null;
   const source = body.source === "qr" ? "qr" : body.source === "resident" || body.source === "advertiser" ? body.source : null;
-  recordEvent("page_view", body.campaignId, null, visitor, variant, source, label, community);
+  (await recordEvent("page_view", body.campaignId, null, visitor, variant, source, label, community));
   return response;
 }

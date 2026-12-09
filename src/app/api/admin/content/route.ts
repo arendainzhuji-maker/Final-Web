@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => null);
     const parsed = contentSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: firstZodError(parsed.error) }, { status: 400 });
-    const id = saveContent({ ...parsed.data, meta: contentMeta(parsed.data) });
+    const id = (await saveContent({ ...parsed.data, meta: contentMeta(parsed.data) }));
     return NextResponse.json({ id });
   } catch (error) {
     return errorResponse(error);

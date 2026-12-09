@@ -89,8 +89,8 @@ export default async function PrintingPage({
   searchParams: Promise<{ product?: string }>;
 }) {
   const params = await searchParams;
-  const prices = listContent("price", true).filter((item) => item.meta.service === "printing" || item.meta.service === "");
-  const showcases = listContent("showcase", true);
+  const prices = (await listContent("price", true)).filter((item) => item.meta.service === "printing" || item.meta.service === "");
+  const showcases = (await listContent("showcase", true));
   const heroPieces = heroPieceMap(showcases);
   const productPhotos = showcases.filter((item) => item.meta.slot === "printing" || item.meta.slot === "printing-product");
   const products = mergePrintingProducts(
@@ -163,7 +163,7 @@ export default async function PrintingPage({
         </div>
         <div className="pr-product-grid mt-8">
           {products.map((product) => {
-            const src = product.imagePath ? `/api/media/${product.imagePath}` : product.publicSrc || null;
+            const src = product.imagePath ? `/api/media/${encodeURIComponent(product.imagePath)}` : product.publicSrc || null;
             return (
               <article key={product.name} className="pr-product-card watch lift group flex flex-col overflow-hidden rounded-[1.75rem] bg-white">
                 {src ? (

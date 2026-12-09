@@ -131,8 +131,8 @@ export default async function DeliveryPage({
   searchParams: Promise<{ method?: string }>;
 }) {
   const params = await searchParams;
-  const prices = listContent("price", true).filter((item) => item.meta.service === "delivery" || item.meta.service === "");
-  const showcases = listContent("showcase", true);
+  const prices = (await listContent("price", true)).filter((item) => item.meta.service === "delivery" || item.meta.service === "");
+  const showcases = (await listContent("showcase", true));
   const optionPhotos = deliveryOptionPhotos(showcases);
   const transparencyPhoto = deliveryTransparencyPhoto(showcases);
   const selectedMethod = resolveDeliveryMethod(params.method);

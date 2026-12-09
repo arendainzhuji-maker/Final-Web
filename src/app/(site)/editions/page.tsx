@@ -13,9 +13,9 @@ export const metadata: Metadata = pageMeta({
   path: "/editions",
 });
 
-export default function EditionsPage() {
+export default async function EditionsPage() {
   const today = todayInEdmonton();
-  const editions = listPublicCampaigns();
+  const editions = (await listPublicCampaigns());
   const groups = communities.map((community) => ({
     ...community,
     editions: editions.filter(

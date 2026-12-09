@@ -9,7 +9,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   try {
     await assertAdmin(request);
     const { id } = await context.params;
-    const editor = publishCampaign(id);
+    const editor = (await publishCampaign(id));
     if (!editor) throw new Error("Campaign not found after publish.");
     const path = editionHref(editor.campaign.slug, editor.campaign.neighbourhood);
     const urls = [path, "/local", "/community-projects"];

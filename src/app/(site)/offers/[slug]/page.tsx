@@ -13,7 +13,7 @@ export default async function LegacyOfferRedirect({
 }) {
   const { slug } = await params;
   const query = await searchParams;
-  const edition = getPublicBySlug(slug, false);
+  const edition = (await getPublicBySlug(slug, false));
   if (!edition) notFound();
   const destination = new URL(editionHref(slug, edition.campaign.neighbourhood), "http://localhost");
   for (const [key, value] of Object.entries(query)) {

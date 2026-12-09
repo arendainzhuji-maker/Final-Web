@@ -4,7 +4,7 @@ export type AdShape = "portrait" | "landscape" | "square" | "wide" | "unknown";
 
 export function mediaUrl(path: string | null | undefined, width?: number) {
   if (!path) return "";
-  const base = path.startsWith("/") || path.startsWith("http") ? path : `/api/media/${path}`;
+  const base = path.startsWith("/") || path.startsWith("http") ? path : `/api/media/${encodeURIComponent(path)}`;
   if (!width || base.includes("?") || /\.svg($|\?)/i.test(base) || /\.pdf($|\?)/i.test(base)) return base;
   return `${base}?w=${width}`;
 }

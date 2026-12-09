@@ -14,7 +14,7 @@ export default async function SubscribersPage({
     ? params.neighbourhood || ""
     : "";
   const status = params.status === "subscribed" || params.status === "unsubscribed" ? params.status : "";
-  const rows = listSubscribers({ neighbourhood: neighbourhood || undefined, status: status || undefined });
+  const rows = (await listSubscribers({ neighbourhood: neighbourhood || undefined, status: status || undefined }));
   const exportHref = `/api/admin/subscribers/export?neighbourhood=${encodeURIComponent(neighbourhood || "")}&status=${encodeURIComponent(status)}`;
 
   return (

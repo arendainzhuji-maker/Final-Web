@@ -48,8 +48,8 @@ export async function generateMetadata({
       noindex: true,
     });
   }
-  const slug = resolveCampaignSlug(community, edition);
-  const result = slug ? getPublicBySlug(slug, false) : null;
+  const slug = (await resolveCampaignSlug(community, edition));
+  const result = slug ? (await getPublicBySlug(slug, false)) : null;
   if (!result || result.unavailable) {
     return pageMeta({
       title: "Community campaign | Last Stop Mail",
@@ -76,7 +76,7 @@ export default async function LocalEditionPage({
 }) {
   const { community, edition } = await params;
   const query = await searchParams;
-  const slug = resolveCampaignSlug(community, edition);
+  const slug = (await resolveCampaignSlug(community, edition));
   if (!slug) notFound();
   const previewRequested = query.preview === "1";
   const session = previewRequested ? await getSession() : null;
@@ -89,7 +89,7 @@ export default async function LocalEditionPage({
       />
     );
   }
-  const result = getPublicBySlug(slug, Boolean(session));
+  const result = (await getPublicBySlug(slug, Boolean(session)));
   if (!result) notFound();
   if (result.unavailable) {
     return (
@@ -130,7 +130,7 @@ export default async function LocalEditionPage({
       ? rosterIds
       : existingOrder ||
         (rosterIds.length > 0
-          ? nextRotatedOrder(result.campaign.id, rosterIds, true, unitsById).order
+          ? (await nextRotatedOrder(result.campaign.id, rosterIds, true, unitsById)).order
           : rosterIds);
   const byId = new Map(sourceAds.map((ad) => [ad.id, ad]));
   const ordered = savedOrder.map((id) => byId.get(id)).filter(Boolean) as typeof sourceAds;

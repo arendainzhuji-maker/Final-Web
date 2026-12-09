@@ -10,11 +10,11 @@ export async function POST(request: Request) {
     const parsed = placementSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: firstZodError(parsed.error) }, { status: 400 });
     return NextResponse.json(
-      savePlacement({
+      (await savePlacement({
         ...parsed.data,
         offerExpiresOn: parsed.data.offerExpiresOn,
         description: parsed.data.description || "",
-      }),
+      })),
     );
   } catch (error) {
     return errorResponse(error);

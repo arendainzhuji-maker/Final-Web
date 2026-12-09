@@ -2,7 +2,7 @@ import { getPublicBySlug } from "../src/lib/db";
 import { profileActions } from "../src/lib/profile-appearance";
 import { editionHref } from "../src/lib/communities";
 
-const pub = getPublicBySlug("edmonton-edition-02", false);
+const pub = (await getPublicBySlug("edmonton-edition-02", false));
 if (!pub || pub.unavailable) {
   console.error("Edition unavailable");
   process.exit(1);

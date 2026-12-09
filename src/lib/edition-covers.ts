@@ -135,7 +135,7 @@ export function bindEditionCovers(
       href: editionHref(match.campaign.slug, match.campaign.neighbourhood),
       status: archived ? ("archived" as const) : ("open" as const),
       campaign: match.campaign,
-      coverImage: match.campaign.coverPath ? `/api/media/${match.campaign.coverPath}` : null,
+      coverImage: match.campaign.coverPath ? `/api/media/${encodeURIComponent(match.campaign.coverPath)}` : null,
       featuredNeighbourhoods,
     };
   });

@@ -187,15 +187,24 @@ h3 {
 }
 
 .field {
-  @apply min-h-11 w-full rounded-xl border border-navy/15 bg-white px-3.5 py-2.5 text-base text-navy outline-none placeholder:text-[#5c6a7e] focus:border-blue focus:ring-4 focus:ring-blue/15;
+  @apply min-h-11 w-full rounded-xl border bg-white px-3.5 py-2.5 text-base outline-none focus:ring-4;
+  border-color: rgb(32 40 32 / 0.15);
+  color: #202820;
   transition:
     border-color var(--motion-hover) var(--motion-ease),
     box-shadow var(--motion-hover) var(--motion-ease),
     background-color var(--motion-hover) var(--motion-ease);
 }
+.field::placeholder {
+  color: #5c6a7e;
+}
+.field:focus {
+  border-color: #255b39;
+  --tw-ring-color: rgb(37 91 57 / 0.15);
+}
 
 .btn {
-  @apply inline-flex min-h-11 items-center justify-center rounded-full bg-blue px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60;
   background-color: #255b39;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 6px 16px rgba(23, 61, 43, 0.12);
   transition:
@@ -771,7 +780,9 @@ details[open] .faq-panel {
 }
 
 .btn-quiet {
-  @apply inline-flex min-h-11 items-center justify-center rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-medium text-navy disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center rounded-full border bg-white px-4 py-2 text-sm font-medium disabled:opacity-60;
+  border-color: rgb(32 40 32 / 0.15);
+  color: #202820;
   transition:
     background-color var(--motion-btn) var(--motion-ease),
     border-color var(--motion-btn) var(--motion-ease),

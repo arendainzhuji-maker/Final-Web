@@ -14,10 +14,10 @@ export default async function AnalyticsPage({
   searchParams: Promise<{ campaign?: string; community?: string; advertiser?: string; from?: string; to?: string }>;
 }) {
   const params = await searchParams;
-  const campaigns = listCampaignSummaries();
-  const advertisers = listPlacementOptions();
+  const campaigns = (await listCampaignSummaries());
+  const advertisers = (await listPlacementOptions());
   const selected = campaigns.some((campaign) => campaign.id === params.campaign) ? params.campaign : "";
-  const communityOptions = listCommunities();
+  const communityOptions = (await listCommunities());
   const community = communityOptions.some((item) => item.name === params.community) ? params.community || "" : "";
   const advertiser = advertisers.some((item) => item.id === params.advertiser) ? params.advertiser || "" : "";
   let from = cleanDate(params.from);
@@ -27,13 +27,13 @@ export default async function AnalyticsPage({
     from = to;
     to = swap;
   }
-  const stats = getAnalytics({
+  const stats = (await getAnalytics({
     campaignId: selected || undefined,
     neighbourhood: community || undefined,
     placementId: advertiser || undefined,
     from: from || undefined,
     to: to || undefined,
-  });
+  }));
   const cards = [
     ["Edition visits", String(stats.visits)],
     ["QR visits", String(stats.qrVisits)],

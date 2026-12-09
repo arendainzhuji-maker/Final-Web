@@ -21,7 +21,7 @@ export default async function UnsubscribePage({
 }) {
   const { token } = await params;
   const query = await searchParams;
-  const subscriber = subscriberByToken(token);
+  const subscriber = (await subscriberByToken(token));
   if (!subscriber) notFound();
   const done = query.done === "1" || subscriber.status === "unsubscribed";
 

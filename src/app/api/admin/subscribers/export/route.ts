@@ -12,10 +12,10 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const neighbourhood = url.searchParams.get("neighbourhood") || undefined;
     const status = url.searchParams.get("status") || undefined;
-    const rows = listSubscribers({
+    const rows = (await listSubscribers({
       neighbourhood: neighbourhood || undefined,
       status: status || undefined,
-    });
+    }));
     const header = ["email", "neighbourhood", "status", "interests", "consent_at", "consent_text", "source", "created_at"];
     const lines = [
       header.join(","),

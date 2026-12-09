@@ -3,8 +3,8 @@ import { listCommunities } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export default function CommunitiesPage() {
-  const communities = listCommunities();
+export default async function CommunitiesPage() {
+  const communities = (await listCommunities());
   return (
     <main>
       <h1 className="font-serif text-4xl text-navy">Communities</h1>

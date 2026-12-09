@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
-import Database from "better-sqlite3";
 import { hashPassword } from "./auth";
+import { getSqlDatabase, type SqlDatabase } from "./sql";
+import { resolveMediaPath, saveUploadBytes, uploadDir } from "./storage";
 import { communitySlugFor, editionHref, isExampleDestination } from "./communities";
 import { defaultEdition, POSITIONS } from "./config";
 import { AppError } from "./errors";
@@ -9,6 +10,7 @@ import { editionIsCurrent, edmontonInstant, todayInEdmonton } from "./format";
 import { isSafeHttpUrl } from "./http";
 import { assignRotatedOrder, ensureRotationTable, peekRotation } from "./db-rotation";
 import { placeholderSvg } from "./placeholders";
+import { logCaughtError } from "./server-log";
 import { clearVariantsFor } from "./variants";
 import {
   clampOverlay,
@@ -197,14 +199,12 @@ type Meta = {
   hotspotsJson: string | null;
 };
 
-const globalDb = globalThis as unknown as { lsmDb?: Database.Database };
+const globalDb = globalThis as unknown as { lsmDbInit?: Promise<void> };
 
 function dataDir() {
+  const configured = process.env.DATA_DIR?.trim();
+  if (configured) return path.resolve(configured);
   return path.join(process.cwd(), "data");
-}
-
-export function uploadDir() {
-  return path.join(dataDir(), "uploads");
 }
 
 function now() {
@@ -418,8 +418,8 @@ function splitBusinessName(name: string) {
 }
 
 /** Keep seeded placeholder SVGs aligned with the current business name; never leave another brand's art publicly visible. */
-function repairPlaceholderArtwork(db: Database.Database) {
-  const rows = db
+async function repairPlaceholderArtwork(db: SqlDatabase) {
+  const rows = await db
     .prepare(
       `SELECT id, name, category, position, image_path, original_filename, published_json
        FROM placements
@@ -447,14 +447,14 @@ function repairPlaceholderArtwork(db: Database.Database) {
       .replace(/^-|-$/g, "")
       .slice(0, 60);
     const nextName = `${slug || "business"}-placeholder.svg`;
-    db.prepare("UPDATE placements SET original_filename = ?, dirty = 1, updated_at = ? WHERE id = ?").run(nextName, now(), row.id);
+    await db.prepare("UPDATE placements SET original_filename = ?, dirty = 1, updated_at = ? WHERE id = ?").run(nextName, now(), row.id);
     if (row.published_json) {
       try {
         const published = JSON.parse(row.published_json) as Snapshot;
         published.originalFilename = nextName;
         published.name = row.name;
         published.category = row.category;
-        db.prepare("UPDATE placements SET published_json = ? WHERE id = ?").run(JSON.stringify(published), row.id);
+        await db.prepare("UPDATE placements SET published_json = ? WHERE id = ?").run(JSON.stringify(published), row.id);
       } catch {
         /* keep existing snapshot if unreadable */
       }
@@ -462,18 +462,20 @@ function repairPlaceholderArtwork(db: Database.Database) {
   }
 }
 
-function ensureAdmin(db: Database.Database) {
+async function ensureAdmin(db: SqlDatabase) {
   const email = (process.env.ADMIN_EMAIL || "admin@laststopmail.local").trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD || "";
-  const existing = db.prepare("SELECT id, email FROM admins WHERE email = ?").get(email) as { id: string } | undefined;
+  const existing = await db.prepare("SELECT id, email FROM admins WHERE email = ?").get(email) as { id: string } | undefined;
   const reset = process.env.ADMIN_RESET_PASSWORD === "true";
+  const count = await db.prepare("SELECT COUNT(*) AS c FROM admins").get<{ c: number }>();
+  if (!existing && (count?.c || 0) > 0) return;
   if (!existing || reset) {
     const chosen = password || `lsm-${crypto.randomUUID().slice(0, 12)}`;
     const passwordHash = hashPassword(chosen);
     if (existing && reset) {
-      db.prepare("UPDATE admins SET password_hash = ? WHERE id = ?").run(passwordHash, existing.id);
+      await db.prepare("UPDATE admins SET password_hash = ? WHERE id = ?").run(passwordHash, existing.id);
     } else if (!existing) {
-      db.prepare("INSERT INTO admins (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)").run(
+      await db.prepare("INSERT INTO admins (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)").run(
         crypto.randomUUID(),
         email,
         passwordHash,
@@ -486,8 +488,8 @@ function ensureAdmin(db: Database.Database) {
   }
 }
 
-function seedCampaign(db: Database.Database) {
-  const count = db.prepare("SELECT COUNT(*) AS c FROM campaigns").get() as { c: number };
+async function seedCampaign(db: SqlDatabase) {
+  const count = await db.prepare("SELECT COUNT(*) AS c FROM campaigns").get() as { c: number };
   if (count.c > 0) return;
   const stamp = now();
   const campaignId = crypto.randomUUID();
@@ -529,8 +531,8 @@ function seedCampaign(db: Database.Database) {
     )
   `);
 
-  const tx = db.transaction(() => {
-    db.prepare(`
+  const tx = db.transaction(async () => {
+    await db.prepare(`
       INSERT INTO campaigns (
         id, slug, name, neighbourhood, eyebrow, headline, summary, communities,
         status, starts_on, ends_on, published_meta, dirty, created_at, updated_at, published_at
@@ -552,11 +554,11 @@ function seedCampaign(db: Database.Database) {
       stamp,
     );
 
-    seedPlaceholders().forEach((business, index) => {
+    for (const [index, business] of seedPlaceholders().entries()) {
       const id = crypto.randomUUID();
       const filename = `${id}.svg`;
       const svg = placeholderSvg({ ...business, index });
-      fs.writeFileSync(path.join(uploadDir(), filename), svg);
+      const { urlOrPath } = await saveUploadBytes(Buffer.from(svg), filename, "image/svg+xml");
       const position = index + 1;
       const row: PlacementRow = {
         id,
@@ -566,7 +568,7 @@ function seedCampaign(db: Database.Database) {
         name: business.name,
         category: business.category,
         destination_url: `https://example.com/${business.slug}`,
-        image_path: filename,
+        image_path: urlOrPath,
         image_mime: "image/svg+xml",
         image_width: 750,
         image_height: 810,
@@ -611,26 +613,17 @@ function seedCampaign(db: Database.Database) {
         created_at: stamp,
         updated_at: stamp,
       };
-      insertPlacement.run({
+      await insertPlacement.run({
         ...row,
         published_json: JSON.stringify(snapshot(row)),
       });
-    });
+    }
   });
-  tx();
+  await tx();
 }
 
-export function getDb() {
-  if (globalDb.lsmDb) {
-    migrate(globalDb.lsmDb);
-    return globalDb.lsmDb;
-  }
-  fs.mkdirSync(uploadDir(), { recursive: true });
-  const db = new Database(path.join(dataDir(), "last-stop-mail.sqlite"));
-  db.pragma("journal_mode = WAL");
-  db.pragma("foreign_keys = ON");
-  db.pragma("busy_timeout = 5000");
-  db.exec(`
+async function initializeDatabase(db: SqlDatabase) {
+  await db.exec(`
     CREATE TABLE IF NOT EXISTS admins (
       id TEXT PRIMARY KEY,
       email TEXT NOT NULL UNIQUE,
@@ -719,22 +712,33 @@ export function getDb() {
     CREATE INDEX IF NOT EXISTS idx_events_placement ON events(type, placement_id);
     CREATE INDEX IF NOT EXISTS idx_placements_campaign ON placements(campaign_id);
   `);
-  ensureAdmin(db);
-  seedCampaign(db);
-  globalDb.lsmDb = db;
-  migrate(db);
+  if (!process.env.VERCEL || process.env.ALLOW_DB_SEED === "1") {
+    await ensureAdmin(db);
+    await seedCampaign(db);
+  }
+  await migrate(db);
+}
+
+export async function getDb() {
+  const db = getSqlDatabase();
+  globalDb.lsmDbInit ||= initializeDatabase(db).catch((error) => {
+    globalDb.lsmDbInit = undefined;
+    logCaughtError("db-init", error);
+    throw error;
+  });
+  await globalDb.lsmDbInit;
   return db;
 }
 
-function addColumn(db: Database.Database, table: string, column: string, definition: string) {
-  const columns = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+async function addColumn(db: SqlDatabase, table: string, column: string, definition: string) {
+  const columns = await db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
   if (!columns.some((item) => item.name === column)) {
-    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    await db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
   }
 }
 
-function seedCommunities(db: Database.Database) {
-  const count = db.prepare("SELECT COUNT(*) AS c FROM communities").get() as { c: number };
+async function seedCommunities(db: SqlDatabase) {
+  const count = await db.prepare("SELECT COUNT(*) AS c FROM communities").get() as { c: number };
   if (count.c > 0) return;
   const stamp = now();
   const rows = [
@@ -748,74 +752,74 @@ function seedCommunities(db: Database.Database) {
     VALUES (?, ?, ?, ?, '', ?, 1, ?, ?, ?)
   `);
   for (const [slug, name, city, neighbourhoods, sort] of rows) {
-    insert.run(crypto.randomUUID(), slug, name, city, neighbourhoods, sort, stamp, stamp);
+    await insert.run(crypto.randomUUID(), slug, name, city, neighbourhoods, sort, stamp, stamp);
   }
 }
 
-function migrate(db: Database.Database) {
-  addColumn(db, "events", "visitor_key", "TEXT");
-  addColumn(db, "events", "variant", "TEXT");
-  addColumn(db, "events", "source", "TEXT");
-  addColumn(db, "placements", "offer_headline", "TEXT");
-  addColumn(db, "placements", "offer_code", "TEXT");
-  addColumn(db, "placements", "offer_terms", "TEXT");
-  addColumn(db, "placements", "exclusive_kind", "TEXT");
-  addColumn(db, "campaigns", "headline_b", "TEXT");
-  addColumn(db, "campaigns", "cover_path", "TEXT");
-  addColumn(db, "campaigns", "cover_mime", "TEXT");
-  addColumn(db, "campaigns", "cover_width", "INTEGER");
-  addColumn(db, "campaigns", "cover_height", "INTEGER");
-  addColumn(db, "subscribers", "interests", "TEXT");
-  addColumn(db, "inquiries", "source_path", "TEXT");
-  addColumn(db, "inquiries", "notify_status", "TEXT");
-  addColumn(db, "inquiries", "service", "TEXT");
-  addColumn(db, "inquiries", "city", "TEXT");
-  addColumn(db, "inquiries", "quantity", "TEXT");
-  addColumn(db, "inquiries", "details", "TEXT");
-  addColumn(db, "events", "label", "TEXT");
-  addColumn(db, "events", "community", "TEXT");
-  addColumn(db, "campaigns", "city", "TEXT");
-  addColumn(db, "campaigns", "distribution_qty", "TEXT");
-  addColumn(db, "campaigns", "industries", "TEXT");
-  addColumn(db, "campaigns", "show_upcoming", "INTEGER NOT NULL DEFAULT 0");
-  addColumn(db, "campaigns", "participation_fee", "TEXT");
-  addColumn(db, "placements", "offer_starts_on", "TEXT");
-  addColumn(db, "placements", "logo_path", "TEXT");
-  addColumn(db, "placements", "logo_mime", "TEXT");
-  addColumn(db, "placements", "instagram", "TEXT");
-  addColumn(db, "placements", "facebook", "TEXT");
-  addColumn(db, "placements", "offer_details", "TEXT");
-  addColumn(db, "placements", "offer_instructions", "TEXT");
-  addColumn(db, "placements", "offer_cta", "TEXT");
-  addColumn(db, "placements", "offer_booking_url", "TEXT");
-  addColumn(db, "placements", "offer_redemption", "TEXT");
-  addColumn(db, "campaigns", "front_art_path", "TEXT");
-  addColumn(db, "campaigns", "front_art_mime", "TEXT");
-  addColumn(db, "campaigns", "front_art_width", "INTEGER");
-  addColumn(db, "campaigns", "front_art_height", "INTEGER");
-  addColumn(db, "campaigns", "back_art_path", "TEXT");
-  addColumn(db, "campaigns", "back_art_mime", "TEXT");
-  addColumn(db, "campaigns", "back_art_width", "INTEGER");
-  addColumn(db, "campaigns", "back_art_height", "INTEGER");
-  addColumn(db, "campaigns", "hotspots_json", "TEXT");
-  addColumn(db, "placements", "services", "TEXT");
-  addColumn(db, "placements", "hero_style", "TEXT");
-  addColumn(db, "placements", "hero_image_path", "TEXT");
-  addColumn(db, "placements", "hero_image_mime", "TEXT");
-  addColumn(db, "placements", "hero_focal_x", "REAL");
-  addColumn(db, "placements", "hero_focal_y", "REAL");
-  addColumn(db, "placements", "hero_overlay", "REAL");
-  addColumn(db, "placements", "brand_primary", "TEXT");
-  addColumn(db, "placements", "brand_secondary", "TEXT");
-  addColumn(db, "placements", "brand_text", "TEXT");
-  addColumn(db, "placements", "profile_primary_cta", "TEXT");
-  addColumn(db, "placements", "profile_secondary_cta", "TEXT");
-  addColumn(db, "placements", "profile_primary_label", "TEXT");
-  addColumn(db, "placements", "profile_secondary_label", "TEXT");
-  addColumn(db, "placements", "tagline", "TEXT");
-  addColumn(db, "placements", "ad_units", "INTEGER NOT NULL DEFAULT 1");
-  repairPlaceholderArtwork(db);
-  db.exec(`
+async function migrate(db: SqlDatabase) {
+  await addColumn(db, "events", "visitor_key", "TEXT");
+  await addColumn(db, "events", "variant", "TEXT");
+  await addColumn(db, "events", "source", "TEXT");
+  await addColumn(db, "placements", "offer_headline", "TEXT");
+  await addColumn(db, "placements", "offer_code", "TEXT");
+  await addColumn(db, "placements", "offer_terms", "TEXT");
+  await addColumn(db, "placements", "exclusive_kind", "TEXT");
+  await addColumn(db, "campaigns", "headline_b", "TEXT");
+  await addColumn(db, "campaigns", "cover_path", "TEXT");
+  await addColumn(db, "campaigns", "cover_mime", "TEXT");
+  await addColumn(db, "campaigns", "cover_width", "INTEGER");
+  await addColumn(db, "campaigns", "cover_height", "INTEGER");
+  await addColumn(db, "subscribers", "interests", "TEXT");
+  await addColumn(db, "inquiries", "source_path", "TEXT");
+  await addColumn(db, "inquiries", "notify_status", "TEXT");
+  await addColumn(db, "inquiries", "service", "TEXT");
+  await addColumn(db, "inquiries", "city", "TEXT");
+  await addColumn(db, "inquiries", "quantity", "TEXT");
+  await addColumn(db, "inquiries", "details", "TEXT");
+  await addColumn(db, "events", "label", "TEXT");
+  await addColumn(db, "events", "community", "TEXT");
+  await addColumn(db, "campaigns", "city", "TEXT");
+  await addColumn(db, "campaigns", "distribution_qty", "TEXT");
+  await addColumn(db, "campaigns", "industries", "TEXT");
+  await addColumn(db, "campaigns", "show_upcoming", "INTEGER NOT NULL DEFAULT 0");
+  await addColumn(db, "campaigns", "participation_fee", "TEXT");
+  await addColumn(db, "placements", "offer_starts_on", "TEXT");
+  await addColumn(db, "placements", "logo_path", "TEXT");
+  await addColumn(db, "placements", "logo_mime", "TEXT");
+  await addColumn(db, "placements", "instagram", "TEXT");
+  await addColumn(db, "placements", "facebook", "TEXT");
+  await addColumn(db, "placements", "offer_details", "TEXT");
+  await addColumn(db, "placements", "offer_instructions", "TEXT");
+  await addColumn(db, "placements", "offer_cta", "TEXT");
+  await addColumn(db, "placements", "offer_booking_url", "TEXT");
+  await addColumn(db, "placements", "offer_redemption", "TEXT");
+  await addColumn(db, "campaigns", "front_art_path", "TEXT");
+  await addColumn(db, "campaigns", "front_art_mime", "TEXT");
+  await addColumn(db, "campaigns", "front_art_width", "INTEGER");
+  await addColumn(db, "campaigns", "front_art_height", "INTEGER");
+  await addColumn(db, "campaigns", "back_art_path", "TEXT");
+  await addColumn(db, "campaigns", "back_art_mime", "TEXT");
+  await addColumn(db, "campaigns", "back_art_width", "INTEGER");
+  await addColumn(db, "campaigns", "back_art_height", "INTEGER");
+  await addColumn(db, "campaigns", "hotspots_json", "TEXT");
+  await addColumn(db, "placements", "services", "TEXT");
+  await addColumn(db, "placements", "hero_style", "TEXT");
+  await addColumn(db, "placements", "hero_image_path", "TEXT");
+  await addColumn(db, "placements", "hero_image_mime", "TEXT");
+  await addColumn(db, "placements", "hero_focal_x", "REAL");
+  await addColumn(db, "placements", "hero_focal_y", "REAL");
+  await addColumn(db, "placements", "hero_overlay", "REAL");
+  await addColumn(db, "placements", "brand_primary", "TEXT");
+  await addColumn(db, "placements", "brand_secondary", "TEXT");
+  await addColumn(db, "placements", "brand_text", "TEXT");
+  await addColumn(db, "placements", "profile_primary_cta", "TEXT");
+  await addColumn(db, "placements", "profile_secondary_cta", "TEXT");
+  await addColumn(db, "placements", "profile_primary_label", "TEXT");
+  await addColumn(db, "placements", "profile_secondary_label", "TEXT");
+  await addColumn(db, "placements", "tagline", "TEXT");
+  await addColumn(db, "placements", "ad_units", "INTEGER NOT NULL DEFAULT 1");
+  await repairPlaceholderArtwork(db);
+  await db.exec(`
     CREATE TABLE IF NOT EXISTS communities (
       id TEXT PRIMARY KEY,
       slug TEXT NOT NULL UNIQUE,
@@ -829,8 +833,10 @@ function migrate(db: Database.Database) {
       updated_at TEXT NOT NULL
     );
   `);
-  seedCommunities(db);
-  ensureRotationTable(db);
+  if (!process.env.VERCEL || process.env.ALLOW_DB_SEED === "1") {
+    await seedCommunities(db);
+  }
+  await ensureRotationTable(db);
   const neighbourhoodUpdates = [
     ["st-albert", "Deer Ridge, Erin Ridge, Oakmont, Woodlands"],
     ["west-edmonton", "Rosenthal, Secord, Webber Greens, Potter Greens, Glastonbury, The Grange, The Hamptons, Edgemont"],
@@ -839,13 +845,13 @@ function migrate(db: Database.Database) {
   ] as const;
   const neighbourhoodStmt = db.prepare("UPDATE communities SET neighbourhoods = ?, updated_at = ? WHERE slug = ?");
   for (const [slug, neighbourhoods] of neighbourhoodUpdates) {
-    neighbourhoodStmt.run(neighbourhoods, now(), slug);
+    await neighbourhoodStmt.run(neighbourhoods, now(), slug);
   }
-  db.exec("CREATE INDEX IF NOT EXISTS idx_events_visitor ON events(type, campaign_id, visitor_key)");
+  await db.exec("CREATE INDEX IF NOT EXISTS idx_events_visitor ON events(type, campaign_id, visitor_key)");
   const oldHeadline = "Your Neighbourhood. Your Local Offers.";
   const nextHeadline = "Your Neighbourhood Has Something Special for You.";
   const oldSummary = "Discover local businesses, explore neighbourhood offers, and connect with services right in your community.";
-  const rows = db.prepare("SELECT id, neighbourhood, headline, summary, published_meta FROM campaigns").all() as {
+  const rows = await db.prepare("SELECT id, neighbourhood, headline, summary, published_meta FROM campaigns").all() as {
     id: string;
     neighbourhood: string;
     headline: string;
@@ -883,15 +889,17 @@ function migrate(db: Database.Database) {
         meta = row.published_meta;
       }
     }
-    if (changed) update.run(headline, summary, meta, row.id);
+    if (changed) await update.run(headline, summary, meta, row.id);
   }
-  ensureCalgaryEdition01(db);
+  if (!process.env.VERCEL || process.env.ALLOW_DB_SEED === "1") {
+    await ensureCalgaryEdition01(db);
+  }
 }
 
 const CALGARY_EDITION_SLUG = "calgary-edition-01";
 const CALGARY_PROJECT_CONTENT_ID = "calgary-edition-01-portfolio";
 
-function ensureCalgaryEdition01(db: Database.Database) {
+async function ensureCalgaryEdition01(db: SqlDatabase) {
   const stamp = now();
   const name = "Calgary — Edition 01";
   const neighbourhood = "Calgary";
@@ -903,11 +911,11 @@ function ensureCalgaryEdition01(db: Database.Database) {
   const headline = "Your Neighbourhood Has Something Special for You.";
   const distributionQty = "5,000 homes";
 
-  const existing = db.prepare("SELECT id FROM campaigns WHERE slug = ?").get(CALGARY_EDITION_SLUG) as { id: string } | undefined;
+  const existing = await db.prepare("SELECT id FROM campaigns WHERE slug = ?").get(CALGARY_EDITION_SLUG) as { id: string } | undefined;
   let campaignId = existing?.id;
   if (!campaignId) {
     campaignId = crypto.randomUUID();
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO campaigns (
         id, slug, name, neighbourhood, eyebrow, headline, summary, communities,
         status, starts_on, ends_on, city, distribution_qty, show_upcoming,
@@ -928,7 +936,7 @@ function ensureCalgaryEdition01(db: Database.Database) {
       stamp,
     );
   } else {
-    db.prepare(`
+    await db.prepare(`
       UPDATE campaigns SET
         name = ?, neighbourhood = ?, eyebrow = ?, headline = ?, summary = ?, communities = ?,
         city = ?, distribution_qty = ?, show_upcoming = 1, updated_at = ?
@@ -936,7 +944,7 @@ function ensureCalgaryEdition01(db: Database.Database) {
     `).run(name, neighbourhood, eyebrow, headline, summary, communities, city, distributionQty, stamp, CALGARY_EDITION_SLUG);
   }
 
-  db.exec(`
+  await db.exec(`
     CREATE TABLE IF NOT EXISTS content_items (
       id TEXT PRIMARY KEY,
       kind TEXT NOT NULL,
@@ -965,17 +973,17 @@ function ensureCalgaryEdition01(db: Database.Database) {
     campaignId,
   });
 
-  const content = db.prepare("SELECT id FROM content_items WHERE id = ?").get(CALGARY_PROJECT_CONTENT_ID) as
+  const content = await db.prepare("SELECT id FROM content_items WHERE id = ?").get(CALGARY_PROJECT_CONTENT_ID) as
     | { id: string }
     | undefined;
   if (!content) {
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO content_items
         (id, kind, title, subtitle, body, meta, image_path, image_mime, published, sort_order, created_at, updated_at)
       VALUES (?, 'project', ?, ?, ?, ?, NULL, NULL, 1, 0, ?, ?)
     `).run(CALGARY_PROJECT_CONTENT_ID, name, communities, summary, meta, stamp, stamp);
   } else {
-    db.prepare(`
+    await db.prepare(`
       UPDATE content_items
       SET title = ?, subtitle = ?, body = ?, meta = ?, published = 1, sort_order = 0, updated_at = ?
       WHERE id = ?
@@ -983,50 +991,50 @@ function ensureCalgaryEdition01(db: Database.Database) {
   }
 }
 
-export function getAdminByEmail(email: string) {
-  return getDb()
+export async function getAdminByEmail(email: string) {
+  return await (await getDb())
     .prepare("SELECT id, email, password_hash FROM admins WHERE email = ?")
     .get(email.trim().toLowerCase()) as { id: string; email: string; password_hash: string } | undefined;
 }
 
-export function updateAdminPassword(email: string, passwordHash: string) {
-  getDb().prepare("UPDATE admins SET password_hash = ? WHERE email = ?").run(passwordHash, email.trim().toLowerCase());
+export async function updateAdminPassword(email: string, passwordHash: string) {
+  await (await getDb()).prepare("UPDATE admins SET password_hash = ? WHERE email = ?").run(passwordHash, email.trim().toLowerCase());
 }
 
-function campaignById(id: string) {
-  return getDb().prepare("SELECT * FROM campaigns WHERE id = ?").get(id) as CampaignRow | undefined;
+async function campaignById(id: string) {
+  return await (await getDb()).prepare("SELECT * FROM campaigns WHERE id = ?").get(id) as CampaignRow | undefined;
 }
 
-function campaignBySlug(slug: string) {
-  return getDb().prepare("SELECT * FROM campaigns WHERE slug = ?").get(slug) as CampaignRow | undefined;
+async function campaignBySlug(slug: string) {
+  return await (await getDb()).prepare("SELECT * FROM campaigns WHERE slug = ?").get(slug) as CampaignRow | undefined;
 }
 
-function placementsFor(campaignId: string) {
-  return getDb()
+async function placementsFor(campaignId: string) {
+  return await (await getDb())
     .prepare("SELECT * FROM placements WHERE campaign_id = ? ORDER BY position ASC")
     .all(campaignId) as PlacementRow[];
 }
 
-function uniqueSlug(base: string, exceptId?: string) {
-  const db = getDb();
+async function uniqueSlug(base: string, exceptId?: string) {
+  const db = (await getDb());
   let slug = slugify(base);
   let n = 2;
   while (true) {
-    const row = db.prepare("SELECT id FROM campaigns WHERE slug = ?").get(slug) as { id: string } | undefined;
+    const row = await db.prepare("SELECT id FROM campaigns WHERE slug = ?").get(slug) as { id: string } | undefined;
     if (!row || row.id === exceptId) return slug;
     slug = `${slugify(base).slice(0, 70)}-${n}`;
     n += 1;
   }
 }
 
-export function listCampaignSummaries(): CampaignSummary[] {
-  const db = getDb();
-  const campaigns = db.prepare("SELECT * FROM campaigns ORDER BY created_at DESC").all() as CampaignRow[];
-  const counts = db.prepare("SELECT campaign_id, COUNT(*) AS c FROM placements GROUP BY campaign_id").all() as {
+export async function listCampaignSummaries(): Promise<CampaignSummary[]> {
+  const db = (await getDb());
+  const campaigns = await db.prepare("SELECT * FROM campaigns ORDER BY created_at DESC").all() as CampaignRow[];
+  const counts = await db.prepare("SELECT campaign_id, COUNT(*) AS c FROM placements GROUP BY campaign_id").all() as {
     campaign_id: string;
     c: number;
   }[];
-  const dirtyPlacements = db
+  const dirtyPlacements = await db
     .prepare("SELECT DISTINCT campaign_id FROM placements WHERE dirty = 1")
     .all() as { campaign_id: string }[];
   const countMap = new Map(counts.map((row) => [row.campaign_id, row.c]));
@@ -1038,26 +1046,26 @@ export function listCampaignSummaries(): CampaignSummary[] {
   }));
 }
 
-export function getEditor(id: string) {
-  const campaign = campaignById(id);
+export async function getEditor(id: string) {
+  const campaign = await campaignById(id);
   if (!campaign) return null;
   return {
     campaign: toEditorCampaign(campaign),
-    placements: placementsFor(id).map(toEditorPlacement),
+    placements: (await placementsFor(id)).map(toEditorPlacement),
   };
 }
 
-export function createCampaign(input: {
+export async function createCampaign(input: {
   name: string;
   neighbourhood: string;
   startsOn: string;
   endsOn: string;
 }) {
-  const db = getDb();
+  const db = (await getDb());
   const id = crypto.randomUUID();
   const stamp = now();
-  const slug = uniqueSlug(input.name);
-  db.prepare(`
+  const slug = await uniqueSlug(input.name);
+  await db.prepare(`
     INSERT INTO campaigns (
       id, slug, name, neighbourhood, eyebrow, headline, summary, communities,
       status, starts_on, ends_on, published_meta, dirty, created_at, updated_at, published_at
@@ -1079,7 +1087,7 @@ export function createCampaign(input: {
   return id;
 }
 
-export function updateCampaign(
+export async function updateCampaign(
   id: string,
   input: {
     name: string;
@@ -1099,10 +1107,10 @@ export function updateCampaign(
     showUpcoming: boolean;
   },
 ) {
-  const current = campaignById(id);
+  const current = await campaignById(id);
   if (!current) throw new AppError("Campaign not found.", 404);
-  const slug = current.status === "draft" ? uniqueSlug(input.slug, id) : current.slug;
-  getDb()
+  const slug = current.status === "draft" ? await uniqueSlug(input.slug, id) : current.slug;
+  await (await getDb())
     .prepare(`
       UPDATE campaigns SET
         name = ?, slug = ?, neighbourhood = ?, eyebrow = ?, headline = ?, headline_b = ?, summary = ?,
@@ -1129,31 +1137,31 @@ export function updateCampaign(
       now(),
       id,
     );
-  return getEditor(id);
+  return await getEditor(id);
 }
 
-export function archiveCampaign(id: string) {
-  const current = campaignById(id);
+export async function archiveCampaign(id: string) {
+  const current = await campaignById(id);
   if (!current) throw new AppError("Campaign not found.", 404);
   if (!current.published_meta) throw new AppError("Publish the campaign before archiving it.");
-  getDb().prepare("UPDATE campaigns SET status = 'archived', updated_at = ? WHERE id = ?").run(now(), id);
-  return getEditor(id);
+  await (await getDb()).prepare("UPDATE campaigns SET status = 'archived', updated_at = ? WHERE id = ?").run(now(), id);
+  return await getEditor(id);
 }
 
-export function deleteCampaign(id: string) {
-  const current = campaignById(id);
+export async function deleteCampaign(id: string) {
+  const current = await campaignById(id);
   if (!current) throw new AppError("Campaign not found.", 404);
   if (current.status !== "draft") {
     throw new AppError("Published and archived editions stay available so old postcard links keep working.");
   }
-  const files = placementsFor(id).map((row) => row.image_path);
-  getDb().prepare("DELETE FROM campaigns WHERE id = ?").run(id);
-  for (const file of files) releaseFile(file, null);
+  const files = (await placementsFor(id)).map((row) => row.image_path);
+  await (await getDb()).prepare("DELETE FROM campaigns WHERE id = ?").run(id);
+  for (const file of files) await releaseFile(file, null);
 }
 
-function releaseFile(filename: string | null, keepIfUsedBy?: string | null) {
+async function releaseFile(filename: string | null, keepIfUsedBy?: string | null) {
   if (!filename) return;
-  const rows = getDb().prepare("SELECT id, image_path, published_json FROM placements").all() as {
+  const rows = await (await getDb()).prepare("SELECT id, image_path, published_json FROM placements").all() as {
     id: string;
     image_path: string | null;
     published_json: string | null;
@@ -1163,7 +1171,7 @@ function releaseFile(filename: string | null, keepIfUsedBy?: string | null) {
     if (row.image_path === filename) return true;
     return Boolean(row.published_json && row.published_json.includes(`"${filename}"`));
   });
-  const covers = getDb().prepare("SELECT cover_path, published_meta FROM campaigns").all() as {
+  const covers = await (await getDb()).prepare("SELECT cover_path, published_meta FROM campaigns").all() as {
     cover_path: string | null;
     published_meta: string | null;
   }[];
@@ -1172,14 +1180,14 @@ function releaseFile(filename: string | null, keepIfUsedBy?: string | null) {
   );
   const used = usedByPlacement || usedByCover;
   if (used) return;
-  const full = path.join(uploadDir(), filename);
-  if (fs.existsSync(full)) fs.rmSync(full);
+  const full = resolveMediaPath(filename);
+  if (full && fs.existsSync(full)) fs.rmSync(full);
 }
 
-export function publishCampaign(id: string) {
-  const current = campaignById(id);
+export async function publishCampaign(id: string) {
+  const current = await campaignById(id);
   if (!current) throw new AppError("Campaign not found.", 404);
-  const placements = placementsFor(id);
+  const placements = await placementsFor(id);
   const ready = placements.filter(
     (row) =>
       row.active === 1 &&
@@ -1190,38 +1198,40 @@ export function publishCampaign(id: string) {
     throw new AppError("Add at least one active business with a name before publishing.");
   }
   const stamp = now();
-  const db = getDb();
-  const tx = db.transaction(() => {
+  const db = (await getDb());
+  const tx = db.transaction(async () => {
     const update = db.prepare("UPDATE placements SET published_json = ?, dirty = 0, updated_at = ? WHERE id = ?");
-    for (const row of placements) update.run(JSON.stringify(snapshot(row)), stamp, row.id);
-    db.prepare(`
+    for (const row of placements) await update.run(JSON.stringify(snapshot(row)), stamp, row.id);
+    await db.prepare(`
       UPDATE campaigns
       SET status = 'published', published_meta = ?, dirty = 0, published_at = ?, updated_at = ?
       WHERE id = ?
     `).run(JSON.stringify(metaOf({ ...current, updated_at: stamp })), stamp, stamp, id);
   });
-  tx();
-  return getEditor(id);
+  await tx();
+  return await getEditor(id);
 }
 
 function copyUpload(filename: string | null) {
   if (!filename) return null;
-  const source = path.join(uploadDir(), filename);
+  if (/^https?:\/\//i.test(filename)) return filename;
+  const source = resolveMediaPath(filename);
+  if (!source) return null;
   if (!fs.existsSync(source)) return null;
   const next = `${crypto.randomUUID()}${path.extname(filename).toLowerCase()}`;
   fs.copyFileSync(source, path.join(uploadDir(), next));
   return next;
 }
 
-export function duplicateCampaign(id: string) {
-  const current = campaignById(id);
+export async function duplicateCampaign(id: string) {
+  const current = await campaignById(id);
   if (!current) throw new AppError("Campaign not found.", 404);
   const stamp = now();
   const nextId = crypto.randomUUID();
-  const db = getDb();
-  const placements = placementsFor(id);
-  const tx = db.transaction(() => {
-    db.prepare(`
+  const db = (await getDb());
+  const placements = await placementsFor(id);
+  const tx = db.transaction(async () => {
+    await db.prepare(`
       INSERT INTO campaigns (
         id, slug, name, neighbourhood, eyebrow, headline, headline_b, summary, communities,
         cover_path, cover_mime, cover_width, cover_height,
@@ -1229,7 +1239,7 @@ export function duplicateCampaign(id: string) {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, NULL, 1, ?, ?, NULL)
     `).run(
       nextId,
-      uniqueSlug(`${current.slug}-copy`),
+      await uniqueSlug(`${current.slug}-copy`),
       `${current.name} copy`,
       current.neighbourhood,
       current.eyebrow,
@@ -1264,7 +1274,7 @@ export function duplicateCampaign(id: string) {
       )
     `);
     for (const row of placements) {
-      insert.run({
+      await insert.run({
         ...row,
         id: crypto.randomUUID(),
         campaign_id: nextId,
@@ -1274,7 +1284,7 @@ export function duplicateCampaign(id: string) {
       });
     }
   });
-  tx();
+  await tx();
   return nextId;
 }
 
@@ -1319,25 +1329,25 @@ export type PlacementInput = {
   clearHeroImage?: boolean;
 };
 
-export function savePlacement(input: PlacementInput) {
-  const campaign = campaignById(input.campaignId);
+export async function savePlacement(input: PlacementInput) {
+  const campaign = await campaignById(input.campaignId);
   if (!campaign) throw new AppError("Campaign not found.", 404);
   if (input.position < 1 || input.position > POSITIONS) throw new AppError(`Choose a position from 1 to ${POSITIONS}.`);
-  const db = getDb();
+  const db = (await getDb());
   const stamp = now();
   const side = sideFor(input.position);
-  const tx = db.transaction(() => {
+  const tx = db.transaction(async () => {
     if (input.id) {
-      const current = db.prepare("SELECT * FROM placements WHERE id = ? AND campaign_id = ?").get(input.id, input.campaignId) as
+      const current = await db.prepare("SELECT * FROM placements WHERE id = ? AND campaign_id = ?").get(input.id, input.campaignId) as
         | PlacementRow
         | undefined;
       if (!current) throw new AppError("Advertisement not found.", 404);
-      const occupant = db
+      const occupant = await db
         .prepare("SELECT id, position FROM placements WHERE campaign_id = ? AND position = ? AND id != ?")
         .get(input.campaignId, input.position, input.id) as { id: string; position: number } | undefined;
       if (occupant) {
-        db.prepare("UPDATE placements SET position = -1 WHERE id = ?").run(occupant.id);
-        db.prepare("UPDATE placements SET position = ?, side = ?, dirty = 1, updated_at = ? WHERE id = ?").run(
+        await db.prepare("UPDATE placements SET position = -1 WHERE id = ?").run(occupant.id);
+        await db.prepare("UPDATE placements SET position = ?, side = ?, dirty = 1, updated_at = ? WHERE id = ?").run(
           current.position,
           sideFor(current.position),
           stamp,
@@ -1345,7 +1355,7 @@ export function savePlacement(input: PlacementInput) {
         );
       }
       const previousHero = current.hero_image_path;
-      db.prepare(`
+      await db.prepare(`
         UPDATE placements SET
           position = ?, side = ?, name = ?, category = ?, destination_url = ?, active = ?,
           offer_expires_on = ?, offer_starts_on = ?, description = ?, offer_headline = ?, offer_details = ?, offer_instructions = ?, offer_code = ?, offer_terms = ?, exclusive_kind = ?,
@@ -1402,17 +1412,17 @@ export function savePlacement(input: PlacementInput) {
         stamp,
         input.id,
       );
-      if (input.clearHeroImage && previousHero) releaseFile(previousHero, input.id);
+      if (input.clearHeroImage && previousHero) await releaseFile(previousHero, input.id);
       return input.id;
     }
-    const occupant = db
+    const occupant = await db
       .prepare("SELECT id FROM placements WHERE campaign_id = ? AND position = ?")
       .get(input.campaignId, input.position) as { id: string } | undefined;
     if (occupant) throw new AppError("That position already has an advertisement. Edit it, or choose an empty position.");
-    const filled = db.prepare("SELECT COUNT(*) AS c FROM placements WHERE campaign_id = ?").get(input.campaignId) as { c: number };
+    const filled = await db.prepare("SELECT COUNT(*) AS c FROM placements WHERE campaign_id = ?").get(input.campaignId) as { c: number };
     if (filled.c >= POSITIONS) throw new AppError(`This campaign already has ${POSITIONS} advertisements.`);
     const id = crypto.randomUUID();
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO placements (
         id, campaign_id, position, side, name, category, destination_url,
         image_path, image_mime, image_width, image_height, original_filename,
@@ -1465,14 +1475,14 @@ export function savePlacement(input: PlacementInput) {
       stamp,
       stamp,
     );
-    db.prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(stamp, input.campaignId);
+    await db.prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(stamp, input.campaignId);
     return id;
   });
-  tx();
-  return getEditor(input.campaignId);
+  await tx();
+  return await getEditor(input.campaignId);
 }
 
-export function attachImage(
+export async function attachImage(
   input: {
     campaignId: string;
     position: number;
@@ -1484,21 +1494,21 @@ export function attachImage(
     originalFilename: string;
   },
 ) {
-  const campaign = campaignById(input.campaignId);
+  const campaign = await campaignById(input.campaignId);
   if (!campaign) throw new AppError("Campaign not found.", 404);
-  const db = getDb();
+  const db = (await getDb());
   const stamp = now();
   let placementId = input.placementId;
-  const tx = db.transaction(() => {
+  const tx = db.transaction(async () => {
     if (!placementId) {
-      const occupant = db
+      const occupant = await db
         .prepare("SELECT id FROM placements WHERE campaign_id = ? AND position = ?")
         .get(input.campaignId, input.position) as { id: string } | undefined;
       if (occupant) placementId = occupant.id;
     }
     if (!placementId) {
       placementId = crypto.randomUUID();
-      db.prepare(`
+      await db.prepare(`
         INSERT INTO placements (
           id, campaign_id, position, side, name, category, destination_url,
           image_path, image_mime, image_width, image_height, original_filename,
@@ -1519,84 +1529,84 @@ export function attachImage(
       );
       return;
     }
-    const current = db.prepare("SELECT * FROM placements WHERE id = ? AND campaign_id = ?").get(placementId, input.campaignId) as
+    const current = await db.prepare("SELECT * FROM placements WHERE id = ? AND campaign_id = ?").get(placementId, input.campaignId) as
       | PlacementRow
       | undefined;
     if (!current) throw new AppError("Advertisement not found.", 404);
     const previous = current.image_path;
-    db.prepare(`
+    await db.prepare(`
       UPDATE placements
       SET image_path = ?, image_mime = ?, image_width = ?, image_height = ?, original_filename = ?, dirty = 1, updated_at = ?
       WHERE id = ?
     `).run(input.filename, input.mime, input.width, input.height, input.originalFilename, stamp, placementId);
     if (previous && previous !== input.filename) {
       const publishedStillUses = current.published_json?.includes(`"${previous}"`);
-      if (!publishedStillUses) releaseFile(previous, placementId);
+      if (!publishedStillUses) await releaseFile(previous, placementId);
       clearVariantsFor(previous);
     }
   });
-  tx();
+  await tx();
   clearVariantsFor(input.filename);
-  db.prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(stamp, input.campaignId);
-  return getEditor(input.campaignId);
+  await db.prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(stamp, input.campaignId);
+  return await getEditor(input.campaignId);
 }
 
-export function deletePlacement(id: string) {
-  const row = getDb().prepare("SELECT * FROM placements WHERE id = ?").get(id) as PlacementRow | undefined;
+export async function deletePlacement(id: string) {
+  const row = await (await getDb()).prepare("SELECT * FROM placements WHERE id = ?").get(id) as PlacementRow | undefined;
   if (!row) throw new AppError("Advertisement not found.", 404);
-  getDb().prepare("DELETE FROM placements WHERE id = ?").run(id);
-  getDb().prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(now(), row.campaign_id);
-  releaseFile(row.image_path, null);
+  await (await getDb()).prepare("DELETE FROM placements WHERE id = ?").run(id);
+  await (await getDb()).prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(now(), row.campaign_id);
+  await releaseFile(row.image_path, null);
   if (row.published_json) {
     try {
       const published = JSON.parse(row.published_json) as Snapshot;
-      if (published.imagePath && published.imagePath !== row.image_path) releaseFile(published.imagePath, null);
+      if (published.imagePath && published.imagePath !== row.image_path) await releaseFile(published.imagePath, null);
     } catch {
       /* ignore malformed snapshots */
     }
   }
-  return getEditor(row.campaign_id);
+  return await getEditor(row.campaign_id);
 }
 
-export function reorderPlacements(campaignId: string, slots: (string | null)[]) {
-  if (!campaignById(campaignId)) throw new AppError("Campaign not found.", 404);
+export async function reorderPlacements(campaignId: string, slots: (string | null)[]) {
+  if (!await campaignById(campaignId)) throw new AppError("Campaign not found.", 404);
   if (slots.length !== POSITIONS) throw new AppError(`Reorder all ${POSITIONS} positions together.`);
   const ids = slots.filter((id): id is string => Boolean(id));
   if (new Set(ids).size !== ids.length) throw new AppError("Each advertisement can only occupy one position.");
-  const db = getDb();
-  const existing = placementsFor(campaignId);
+  const db = (await getDb());
+  const existing = await placementsFor(campaignId);
   const known = new Set(existing.map((row) => row.id));
   if (ids.length !== existing.length || ids.some((id) => !known.has(id))) {
     throw new AppError("The order did not match this campaign.");
   }
   const stamp = now();
-  const tx = db.transaction(() => {
-    existing.forEach((row, index) => {
-      db.prepare("UPDATE placements SET position = ? WHERE id = ?").run(-(index + 1), row.id);
-    });
-    slots.forEach((id, index) => {
-      if (!id) return;
+  const tx = db.transaction(async () => {
+    for (const [index, row] of existing.entries()) {
+      await db.prepare("UPDATE placements SET position = ? WHERE id = ?").run(-(index + 1), row.id);
+    }
+    for (const [index, id] of slots.entries()) {
+      if (!id) continue;
       const position = index + 1;
-      db.prepare("UPDATE placements SET position = ?, side = ?, dirty = 1, updated_at = ? WHERE id = ?").run(
+      await db.prepare("UPDATE placements SET position = ?, side = ?, dirty = 1, updated_at = ? WHERE id = ?").run(
         position,
         sideFor(position),
         stamp,
         id,
       );
-    });
-    db.prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(stamp, campaignId);
+    }
+    await db.prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(stamp, campaignId);
   });
-  tx();
-  return getEditor(campaignId);
+  await tx();
+  return await getEditor(campaignId);
 }
 
-export function disableExpired(campaignId: string) {
-  if (!campaignById(campaignId)) throw new AppError("Campaign not found.", 404);
+export async function disableExpired(campaignId: string) {
+  if (!await campaignById(campaignId)) throw new AppError("Campaign not found.", 404);
   const today = todayInEdmonton();
-  const db = getDb();
-  const rows = placementsFor(campaignId).filter((row) => row.offer_expires_on && row.offer_expires_on < today);
+  const db = (await getDb());
+  const rows = (await placementsFor(campaignId)).filter((row) => row.offer_expires_on && row.offer_expires_on < today);
   const stamp = now();
-  const tx = db.transaction(() => {
+  const tx = db.transaction(async () => {
     for (const row of rows) {
       let published = row.published_json;
       if (published) {
@@ -1604,15 +1614,15 @@ export function disableExpired(campaignId: string) {
         snap.active = false;
         published = JSON.stringify(snap);
       }
-      db.prepare("UPDATE placements SET active = 0, published_json = ?, dirty = 0, updated_at = ? WHERE id = ?").run(
+      await db.prepare("UPDATE placements SET active = 0, published_json = ?, dirty = 0, updated_at = ? WHERE id = ?").run(
         published,
         stamp,
         row.id,
       );
     }
   });
-  tx();
-  return { editor: getEditor(campaignId), disabled: rows.length };
+  await tx();
+  return { editor: await getEditor(campaignId), disabled: rows.length };
 }
 
 const profileKeys = [
@@ -1664,7 +1674,7 @@ function publishedSnapshot(row: PlacementRow): Snapshot | null {
   }
 }
 
-function publicFrom(row: CampaignRow, preview: boolean) {
+async function publicFrom(row: CampaignRow, preview: boolean) {
   const meta = !preview && row.published_meta ? (JSON.parse(row.published_meta) as Meta) : null;
   const campaign: PublicCampaign = {
     id: row.id,
@@ -1699,7 +1709,7 @@ function publicFrom(row: CampaignRow, preview: boolean) {
   if (!preview && row.status === "draft") return { unavailable: true as const, campaign, ads: [] as PublicAd[] };
   const today = todayInEdmonton();
   const ads: PublicAd[] = [];
-  for (const placement of placementsFor(row.id)) {
+  for (const placement of await placementsFor(row.id)) {
     const source = preview ? snapshot(placement) : publishedSnapshot(placement);
     if (!source) continue;
     if (!source.active || !source.name) continue;
@@ -1763,14 +1773,14 @@ function publicFrom(row: CampaignRow, preview: boolean) {
   return { unavailable: false as const, campaign, ads };
 }
 
-export function getPublicBySlug(slug: string, preview: boolean) {
-  const row = campaignBySlug(slug);
+export async function getPublicBySlug(slug: string, preview: boolean) {
+  const row = await campaignBySlug(slug);
   if (!row) return null;
-  return publicFrom(row, preview);
+  return await publicFrom(row, preview);
 }
 
-export function getFeaturedPublic() {
-  const row = getDb()
+export async function getFeaturedPublic() {
+  const row = await (await getDb())
     .prepare(`
       SELECT * FROM campaigns
       WHERE status IN ('published', 'archived') AND published_meta IS NOT NULL
@@ -1779,26 +1789,26 @@ export function getFeaturedPublic() {
     `)
     .get() as CampaignRow | undefined;
   if (!row) return null;
-  const result = publicFrom(row, false);
+  const result = await publicFrom(row, false);
   if (result.unavailable) return null;
   return result;
 }
 
-export function listPublicCampaigns() {
-  const rows = getDb()
+export async function listPublicCampaigns() {
+  const rows = await (await getDb())
     .prepare(`
       SELECT * FROM campaigns
       WHERE status IN ('published', 'archived') AND published_meta IS NOT NULL
       ORDER BY COALESCE(starts_on, published_at) DESC
     `)
     .all() as CampaignRow[];
-  return rows.map((row) => publicFrom(row, false)).filter((row) => !row.unavailable);
+  return (await Promise.all(rows.map((row) => publicFrom(row, false)))).filter((row) => !row.unavailable);
 }
 
-export function destinationFor(placementId: string, preview: boolean) {
-  const row = getDb().prepare("SELECT * FROM placements WHERE id = ?").get(placementId) as PlacementRow | undefined;
+export async function destinationFor(placementId: string, preview: boolean) {
+  const row = await (await getDb()).prepare("SELECT * FROM placements WHERE id = ?").get(placementId) as PlacementRow | undefined;
   if (!row) return null;
-  const campaign = campaignById(row.campaign_id);
+  const campaign = await campaignById(row.campaign_id);
   if (!campaign) return null;
   const source = preview ? snapshot(row) : row.published_json ? (JSON.parse(row.published_json) as Snapshot) : null;
   if (!source || !preview && campaign.status === "draft") return null;
@@ -1829,7 +1839,7 @@ export type TrackEvent =
   | "postcard_flip"
   | "ad_impression";
 
-export function recordEvent(
+export async function recordEvent(
   type: TrackEvent,
   campaignId: string | null,
   placementId: string | null,
@@ -1839,23 +1849,23 @@ export function recordEvent(
   label: string | null = null,
   community: string | null = null,
 ) {
-  getDb()
+  await (await getDb())
     .prepare(
       "INSERT INTO events (type, campaign_id, placement_id, visitor_key, variant, source, label, community, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .run(type, campaignId, placementId, visitorKey, variant, source, label, community, now());
 }
 
-export function campaignExists(id: string) {
-  return Boolean(campaignById(id));
+export async function campaignExists(id: string) {
+  return Boolean(await campaignById(id));
 }
 
-export function canTrack(id: string) {
-  const row = campaignById(id);
+export async function canTrack(id: string) {
+  const row = await campaignById(id);
   return Boolean(row && row.status !== "draft");
 }
 
-export function saveSubscriber(input: {
+export async function saveSubscriber(input: {
   email: string;
   neighbourhood: string;
   consentText: string;
@@ -1864,14 +1874,14 @@ export function saveSubscriber(input: {
   campaignId: string | null;
   interests: string;
 }) {
-  const db = getDb();
+  const db = (await getDb());
   const email = input.email.trim().toLowerCase();
   const stamp = now();
-  const existing = db.prepare("SELECT id, status, unsubscribe_token FROM subscribers WHERE email = ?").get(email) as
+  const existing = await db.prepare("SELECT id, status, unsubscribe_token FROM subscribers WHERE email = ?").get(email) as
     | { id: string; status: string; unsubscribe_token: string }
     | undefined;
   if (existing) {
-    db.prepare(`
+    await db.prepare(`
       UPDATE subscribers
       SET neighbourhood = ?, status = 'subscribed', consent_text = ?, consent_at = ?, source_path = ?,
           user_agent = ?, campaign_id = ?, interests = ?, unsubscribed_at = NULL
@@ -1890,7 +1900,7 @@ export function saveSubscriber(input: {
   }
   const id = crypto.randomUUID();
   const token = crypto.randomUUID();
-  db.prepare(`
+  await db.prepare(`
     INSERT INTO subscribers (
       id, email, neighbourhood, status, consent_text, consent_at, source_path, user_agent,
       campaign_id, interests, unsubscribe_token, unsubscribed_at, webhook_status, created_at
@@ -1911,11 +1921,11 @@ export function saveSubscriber(input: {
   return { id, token, created: true, consentAt: stamp };
 }
 
-export function markWebhook(id: string, status: string) {
-  getDb().prepare("UPDATE subscribers SET webhook_status = ? WHERE id = ?").run(status, id);
+export async function markWebhook(id: string, status: string) {
+  await (await getDb()).prepare("UPDATE subscribers SET webhook_status = ? WHERE id = ?").run(status, id);
 }
 
-export function listSubscribers(filter: { neighbourhood?: string; status?: string }) {
+export async function listSubscribers(filter: { neighbourhood?: string; status?: string }) {
   const clauses: string[] = [];
   const args: string[] = [];
   if (filter.neighbourhood) {
@@ -1927,7 +1937,7 @@ export function listSubscribers(filter: { neighbourhood?: string; status?: strin
     args.push(filter.status);
   }
   const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
-  const rows = getDb()
+  const rows = await (await getDb())
     .prepare(`SELECT * FROM subscribers ${where} ORDER BY consent_at DESC`)
     .all(...args) as {
     id: string;
@@ -1955,22 +1965,22 @@ export function listSubscribers(filter: { neighbourhood?: string; status?: strin
   );
 }
 
-export function subscriberByToken(token: string) {
-  return getDb().prepare("SELECT email, status FROM subscribers WHERE unsubscribe_token = ?").get(token) as
+export async function subscriberByToken(token: string) {
+  return await (await getDb()).prepare("SELECT email, status FROM subscribers WHERE unsubscribe_token = ?").get(token) as
     | { email: string; status: string }
     | undefined;
 }
 
-export function unsubscribe(token: string) {
-  const row = subscriberByToken(token);
+export async function unsubscribe(token: string) {
+  const row = await subscriberByToken(token);
   if (!row) return false;
-  getDb()
+  await (await getDb())
     .prepare("UPDATE subscribers SET status = 'unsubscribed', unsubscribed_at = ? WHERE unsubscribe_token = ?")
     .run(now(), token);
   return true;
 }
 
-export function saveInquiry(input: {
+export async function saveInquiry(input: {
   businessName: string;
   contactName: string;
   email: string;
@@ -1986,7 +1996,7 @@ export function saveInquiry(input: {
   details: string;
 }) {
   const id = crypto.randomUUID();
-  getDb()
+  await (await getDb())
     .prepare(`
       INSERT INTO inquiries (
         id, business_name, contact_name, email, phone, industry, neighbourhood, message,
@@ -2013,16 +2023,16 @@ export function saveInquiry(input: {
   return id;
 }
 
-export function setInquiryNotice(id: string, status: "pending" | "sent" | "failed") {
-  getDb().prepare("UPDATE inquiries SET notify_status = ? WHERE id = ?").run(status, id);
+export async function setInquiryNotice(id: string, status: "pending" | "sent" | "failed") {
+  await (await getDb()).prepare("UPDATE inquiries SET notify_status = ? WHERE id = ?").run(status, id);
 }
 
-export function inquiryById(id: string) {
-  return listInquiries().find((row) => row.id === id) || null;
+export async function inquiryById(id: string) {
+  return (await listInquiries()).find((row) => row.id === id) || null;
 }
 
-export function listInquiries() {
-  const rows = getDb().prepare("SELECT * FROM inquiries ORDER BY created_at DESC").all() as {
+export async function listInquiries() {
+  const rows = await (await getDb()).prepare("SELECT * FROM inquiries ORDER BY created_at DESC").all() as {
     id: string;
     business_name: string;
     contact_name: string;
@@ -2068,8 +2078,8 @@ export type AnalyticsQuery = {
   to?: string;
 };
 
-export function listPlacementOptions() {
-  return getDb()
+export async function listPlacementOptions() {
+  return await (await getDb())
     .prepare(
       `SELECT placements.id AS id, placements.name AS name, campaigns.name AS campaign
        FROM placements JOIN campaigns ON campaigns.id = placements.campaign_id
@@ -2078,10 +2088,10 @@ export function listPlacementOptions() {
     .all() as { id: string; name: string; campaign: string }[];
 }
 
-export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
-  const db = getDb();
-  const count = (sql: string, args: unknown[] = []) => (db.prepare(sql).get(...args) as { c: number }).c;
-  const campaignRows = db.prepare("SELECT id, name, neighbourhood, slug FROM campaigns ORDER BY created_at DESC").all() as {
+export async function getAnalytics(query: AnalyticsQuery = {}): Promise<Analytics> {
+  const db = (await getDb());
+  const count = async (sql: string, args: unknown[] = []) => (await db.prepare(sql).get(...args) as { c: number }).c;
+  const campaignRows = await db.prepare("SELECT id, name, neighbourhood, slug FROM campaigns ORDER BY created_at DESC").all() as {
     id: string;
     name: string;
     neighbourhood: string;
@@ -2132,21 +2142,21 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
     return { sql: parts.length ? `AND ${parts.join(" AND ")}` : "", args };
   }
 
-  function traffic(ids?: string[]) {
+  async function traffic(ids?: string[]) {
     const view = scope({ ids, column: "created_at" });
     const click = scope({ ids, placement: true, column: "created_at" });
     return {
-      visits: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'page_view' ${view.sql}`, view.args),
-      uniqueVisitors: count(
+      visits: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'page_view' ${view.sql}`, view.args),
+      uniqueVisitors: await count(
         `SELECT COUNT(DISTINCT visitor_key) AS c FROM events WHERE type = 'page_view' AND visitor_key IS NOT NULL ${view.sql}`,
         view.args,
       ),
-      qrVisits: count(
+      qrVisits: await count(
         `SELECT COUNT(*) AS c FROM events WHERE type = 'page_view' AND source = 'qr' ${view.sql}`,
         view.args,
       ),
-      clicks: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'ad_click' ${click.sql}`, click.args),
-      uniqueClicks: count(
+      clicks: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'ad_click' ${click.sql}`, click.args),
+      uniqueClicks: await count(
         `SELECT COUNT(*) AS c FROM (
            SELECT placement_id, visitor_key FROM events
            WHERE type = 'ad_click' AND visitor_key IS NOT NULL ${click.sql}
@@ -2154,13 +2164,13 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
          )`,
         click.args,
       ),
-      engagedVisitors: count(
+      engagedVisitors: await count(
         `SELECT COUNT(DISTINCT visitor_key) AS c FROM events WHERE type = 'ad_click' AND visitor_key IS NOT NULL ${click.sql}`,
         click.args,
       ),
-      codeCopies: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'code_copy' ${click.sql}`, click.args),
-      impressions: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'ad_impression' ${click.sql}`, click.args),
-      uniqueImpressions: count(
+      codeCopies: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'code_copy' ${click.sql}`, click.args),
+      impressions: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'ad_impression' ${click.sql}`, click.args),
+      uniqueImpressions: await count(
         `SELECT COUNT(*) AS c FROM (
            SELECT placement_id, visitor_key FROM events
            WHERE type = 'ad_impression' AND visitor_key IS NOT NULL ${click.sql}
@@ -2168,22 +2178,22 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
          )`,
         click.args,
       ),
-      firstPostcardImpressions: count(
+      firstPostcardImpressions: await count(
         `SELECT COUNT(*) AS c FROM events WHERE type = 'ad_impression' AND label LIKE 'first-postcard-%' ${click.sql}`,
         click.args,
       ),
     };
   }
 
-  const totals = traffic();
+  const totals = await traffic();
   const people = scope({ column: "consent_at" });
   const asks = scope({ column: "created_at" });
-  const signups = count(`SELECT COUNT(*) AS c FROM subscribers WHERE status = 'subscribed' ${people.sql}`, people.args);
-  const inquiries = count(`SELECT COUNT(*) AS c FROM inquiries WHERE 1 = 1 ${asks.sql}`, asks.args);
+  const signups = await count(`SELECT COUNT(*) AS c FROM subscribers WHERE status = 'subscribed' ${people.sql}`, people.args);
+  const inquiries = await count(`SELECT COUNT(*) AS c FROM inquiries WHERE 1 = 1 ${asks.sql}`, asks.args);
   const viewScope = scope({ column: "created_at" });
   const clickScope = scope({ placement: true, column: "created_at" });
 
-  const visitorRows = db
+  const visitorRows = await db
     .prepare(
       `SELECT campaign_id AS id, COUNT(DISTINCT visitor_key) AS c
        FROM events
@@ -2193,7 +2203,7 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
     .all(...viewScope.args) as { id: string; c: number }[];
   const visitorsByCampaign = new Map(visitorRows.map((row) => [row.id, row.c]));
 
-  const clickRows = db
+  const clickRows = await db
     .prepare(
       `SELECT placement_id,
               COUNT(*) AS clicks,
@@ -2205,12 +2215,12 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
     )
     .all(...clickScope.args) as { placement_id: string; clicks: number; unique_clicks: number }[];
 
-  const businesses = clickRows.map((row) => {
-    const placement = db.prepare("SELECT name, campaign_id, published_json FROM placements WHERE id = ?").get(row.placement_id) as
+  const businesses = await Promise.all(clickRows.map(async (row) => {
+    const placement = await db.prepare("SELECT name, campaign_id, published_json FROM placements WHERE id = ?").get(row.placement_id) as
       | { name: string; campaign_id: string; published_json: string | null }
       | undefined;
     const campaign = placement
-      ? (db.prepare("SELECT name FROM campaigns WHERE id = ?").get(placement.campaign_id) as { name: string } | undefined)
+      ? (await db.prepare("SELECT name FROM campaigns WHERE id = ?").get(placement.campaign_id) as { name: string } | undefined)
       : undefined;
     let name = placement?.name || "Removed advertisement";
     if (placement?.published_json) {
@@ -2233,10 +2243,10 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
       uniqueImpressions: 0,
       firstPostcard: 0,
     };
-  });
+  }));
 
   const profileScope = scope({ placement: true, column: "created_at" });
-  const profileRows = db
+  const profileRows = await db
     .prepare(
       `SELECT placement_id, type, COUNT(*) AS c
        FROM events
@@ -2246,14 +2256,14 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
     .all(...profileScope.args) as { placement_id: string; type: string; c: number }[];
   const byPlacement = new Map(businesses.map((business) => [business.id, business]));
 
-  function ensureBusiness(placementId: string) {
+  async function ensureBusiness(placementId: string) {
     const existing = byPlacement.get(placementId);
     if (existing) return existing;
-    const placement = db.prepare("SELECT name, campaign_id, published_json FROM placements WHERE id = ?").get(placementId) as
+    const placement = await db.prepare("SELECT name, campaign_id, published_json FROM placements WHERE id = ?").get(placementId) as
       | { name: string; campaign_id: string; published_json: string | null }
       | undefined;
     if (!placement) return null;
-    const campaign = db.prepare("SELECT name FROM campaigns WHERE id = ?").get(placement.campaign_id) as { name: string } | undefined;
+    const campaign = await db.prepare("SELECT name FROM campaigns WHERE id = ?").get(placement.campaign_id) as { name: string } | undefined;
     let name = placement.name;
     if (placement.published_json) {
       try {
@@ -2281,13 +2291,13 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
   }
 
   for (const row of profileRows) {
-    const current = ensureBusiness(row.placement_id);
+    const current = await ensureBusiness(row.placement_id);
     if (!current) continue;
     if (row.type === "profile_view") current.profileViews = row.c;
     if (row.type === "offer_view") current.offerViews = row.c;
   }
 
-  const impressionRows = db
+  const impressionRows = await db
     .prepare(
       `SELECT placement_id,
               COUNT(*) AS impressions,
@@ -2304,39 +2314,39 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
     first_postcard: number;
   }[];
   for (const row of impressionRows) {
-    const current = ensureBusiness(row.placement_id);
+    const current = await ensureBusiness(row.placement_id);
     if (!current) continue;
     current.impressions = row.impressions;
     current.uniqueImpressions = row.unique_impressions;
     current.firstPostcard = row.first_postcard;
   }
 
-  const campaigns = campaignRows
+  const campaigns = await Promise.all(campaignRows
     .filter((row) => !scopedIds || scopedIds.includes(row.id))
-    .map((row) => {
-      const rowTraffic = traffic([row.id]);
+    .map(async (row) => {
+      const rowTraffic = await traffic([row.id]);
       const rowPeople = scope({ ids: [row.id], column: "consent_at" });
       const rowAsks = scope({ ids: [row.id], column: "created_at" });
       return {
         id: row.id,
         name: row.name,
         ...rowTraffic,
-        signups: count(
+        signups: await count(
           `SELECT COUNT(*) AS c FROM subscribers WHERE status = 'subscribed' ${rowPeople.sql}`,
           rowPeople.args,
         ),
-        inquiries: count(`SELECT COUNT(*) AS c FROM inquiries WHERE 1 = 1 ${rowAsks.sql}`, rowAsks.args),
+        inquiries: await count(`SELECT COUNT(*) AS c FROM inquiries WHERE 1 = 1 ${rowAsks.sql}`, rowAsks.args),
       };
-    });
+    }));
 
-  const tests = db.prepare("SELECT id, name, headline, headline_b, published_meta FROM campaigns").all() as {
+  const tests = await db.prepare("SELECT id, name, headline, headline_b, published_meta FROM campaigns").all() as {
     id: string;
     name: string;
     headline: string;
     headline_b: string | null;
     published_meta: string | null;
   }[];
-  const headlines = tests.flatMap((row) => {
+  const headlineGroups = await Promise.all(tests.map(async (row) => {
     if (scopedIds && !scopedIds.includes(row.id)) return [];
     let aLabel = row.headline;
     let bLabel = row.headline_b || "";
@@ -2351,7 +2361,7 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
     }
     if (!bLabel.trim()) return [];
     const variantScope = scope({ ids: [row.id], column: "created_at" });
-    const counts = db
+    const counts = await db
       .prepare(
         `SELECT variant, COUNT(*) AS c FROM events
          WHERE type = 'page_view' AND variant IN ('a', 'b') ${variantScope.sql}
@@ -2368,7 +2378,8 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
         bVisits: counts.find((item) => item.variant === "b")?.c || 0,
       },
     ];
-  });
+  }));
+  const headlines = headlineGroups.flat();
 
   const dateParts: string[] = [];
   const dateArgs: unknown[] = [];
@@ -2382,19 +2393,19 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
   }
   const dated = { sql: dateParts.length ? `AND ${dateParts.join(" AND ")}` : "", args: dateArgs };
   const website = {
-    quoteClicks: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'quote_click' ${dated.sql}`, dated.args),
-    formStarts: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'form_start' ${dated.sql}`, dated.args),
-    residentVisits: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'page_view' AND source = 'resident' ${dated.sql}`, dated.args),
-    serviceViews: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'service_view' ${dated.sql}`, dated.args),
-    contactClicks: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'contact_click' ${dated.sql}`, dated.args),
-    inquirySubmissions: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'inquiry_submit' ${dated.sql}`, dated.args),
-    newsletterSignups: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'newsletter_signup' ${dated.sql}`, dated.args),
-    profileViews: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'profile_view' ${dated.sql}`, dated.args),
-    offerViews: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'offer_view' ${dated.sql}`, dated.args),
-    outboundClicks: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'outbound_click' ${dated.sql}`, dated.args),
-    savedOffers: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'offer_save' ${dated.sql}`, dated.args),
-    offerShares: count(`SELECT COUNT(*) AS c FROM events WHERE type = 'offer_share' ${dated.sql}`, dated.args),
-    returningVisitors: count(
+    quoteClicks: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'quote_click' ${dated.sql}`, dated.args),
+    formStarts: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'form_start' ${dated.sql}`, dated.args),
+    residentVisits: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'page_view' AND source = 'resident' ${dated.sql}`, dated.args),
+    serviceViews: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'service_view' ${dated.sql}`, dated.args),
+    contactClicks: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'contact_click' ${dated.sql}`, dated.args),
+    inquirySubmissions: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'inquiry_submit' ${dated.sql}`, dated.args),
+    newsletterSignups: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'newsletter_signup' ${dated.sql}`, dated.args),
+    profileViews: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'profile_view' ${dated.sql}`, dated.args),
+    offerViews: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'offer_view' ${dated.sql}`, dated.args),
+    outboundClicks: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'outbound_click' ${dated.sql}`, dated.args),
+    savedOffers: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'offer_save' ${dated.sql}`, dated.args),
+    offerShares: await count(`SELECT COUNT(*) AS c FROM events WHERE type = 'offer_share' ${dated.sql}`, dated.args),
+    returningVisitors: await count(
       `SELECT COUNT(*) AS c FROM (
          SELECT visitor_key FROM events
          WHERE visitor_key IS NOT NULL ${dated.sql}
@@ -2416,17 +2427,17 @@ export function getAnalytics(query: AnalyticsQuery = {}): Analytics {
   return { ...totals, signups, inquiries, businesses, campaigns, headlines, website };
 }
 
-export function attachCover(input: {
+export async function attachCover(input: {
   campaignId: string;
   filename: string;
   mime: string;
   width: number | null;
   height: number | null;
 }) {
-  const current = campaignById(input.campaignId);
+  const current = await campaignById(input.campaignId);
   if (!current) throw new AppError("Campaign not found.", 404);
   const previous = current.cover_path;
-  getDb()
+  await (await getDb())
     .prepare(
       `UPDATE campaigns
        SET cover_path = ?, cover_mime = ?, cover_width = ?, cover_height = ?, dirty = 1, updated_at = ?
@@ -2434,12 +2445,12 @@ export function attachCover(input: {
     )
     .run(input.filename, input.mime, input.width, input.height, now(), input.campaignId);
   if (previous && previous !== input.filename && !current.published_meta?.includes(`"${previous}"`)) {
-    releaseFile(previous, null);
+    await releaseFile(previous, null);
   }
-  return getEditor(input.campaignId);
+  return await getEditor(input.campaignId);
 }
 
-export function attachPostcardArt(input: {
+export async function attachPostcardArt(input: {
   campaignId: string;
   side: "front" | "back";
   filename: string;
@@ -2447,11 +2458,11 @@ export function attachPostcardArt(input: {
   width: number | null;
   height: number | null;
 }) {
-  const current = campaignById(input.campaignId);
+  const current = await campaignById(input.campaignId);
   if (!current) throw new AppError("Campaign not found.", 404);
   const previous = input.side === "front" ? current.front_art_path : current.back_art_path;
   if (input.side === "front") {
-    getDb()
+    await (await getDb())
       .prepare(
         `UPDATE campaigns
          SET front_art_path = ?, front_art_mime = ?, front_art_width = ?, front_art_height = ?, dirty = 1, updated_at = ?
@@ -2459,7 +2470,7 @@ export function attachPostcardArt(input: {
       )
       .run(input.filename, input.mime, input.width, input.height, now(), input.campaignId);
   } else {
-    getDb()
+    await (await getDb())
       .prepare(
         `UPDATE campaigns
          SET back_art_path = ?, back_art_mime = ?, back_art_width = ?, back_art_height = ?, dirty = 1, updated_at = ?
@@ -2468,46 +2479,46 @@ export function attachPostcardArt(input: {
       .run(input.filename, input.mime, input.width, input.height, now(), input.campaignId);
   }
   if (previous && previous !== input.filename && !current.published_meta?.includes(`"${previous}"`)) {
-    releaseFile(previous, null);
+    await releaseFile(previous, null);
   }
-  return getEditor(input.campaignId);
+  return await getEditor(input.campaignId);
 }
 
-export function saveHotspots(campaignId: string, hotspotsJson: string) {
-  const current = campaignById(campaignId);
+export async function saveHotspots(campaignId: string, hotspotsJson: string) {
+  const current = await campaignById(campaignId);
   if (!current) throw new AppError("Campaign not found.", 404);
-  getDb()
+  await (await getDb())
     .prepare("UPDATE campaigns SET hotspots_json = ?, dirty = 1, updated_at = ? WHERE id = ?")
     .run(hotspotsJson, now(), campaignId);
-  return getEditor(campaignId);
+  return await getEditor(campaignId);
 }
 
-export function attachLogo(placementId: string, filename: string, mime: string) {
-  const row = getDb().prepare("SELECT * FROM placements WHERE id = ?").get(placementId) as PlacementRow | undefined;
+export async function attachLogo(placementId: string, filename: string, mime: string) {
+  const row = await (await getDb()).prepare("SELECT * FROM placements WHERE id = ?").get(placementId) as PlacementRow | undefined;
   if (!row) throw new AppError("Advertisement not found.", 404);
   const previous = row.logo_path;
-  getDb()
+  await (await getDb())
     .prepare("UPDATE placements SET logo_path = ?, logo_mime = ?, dirty = 1, updated_at = ? WHERE id = ?")
     .run(filename, mime, now(), placementId);
-  getDb().prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(now(), row.campaign_id);
-  if (previous && previous !== filename && !row.published_json?.includes(`"${previous}"`)) releaseFile(previous, placementId);
-  return getEditor(row.campaign_id);
+  await (await getDb()).prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(now(), row.campaign_id);
+  if (previous && previous !== filename && !row.published_json?.includes(`"${previous}"`)) await releaseFile(previous, placementId);
+  return await getEditor(row.campaign_id);
 }
 
-export function attachHeroImage(placementId: string, filename: string, mime: string) {
-  const row = getDb().prepare("SELECT * FROM placements WHERE id = ?").get(placementId) as PlacementRow | undefined;
+export async function attachHeroImage(placementId: string, filename: string, mime: string) {
+  const row = await (await getDb()).prepare("SELECT * FROM placements WHERE id = ?").get(placementId) as PlacementRow | undefined;
   if (!row) throw new AppError("Advertisement not found.", 404);
   const previous = row.hero_image_path;
-  getDb()
+  await (await getDb())
     .prepare(
       `UPDATE placements
        SET hero_image_path = ?, hero_image_mime = ?, hero_style = 'photo', dirty = 1, updated_at = ?
        WHERE id = ?`,
     )
     .run(filename, mime, now(), placementId);
-  getDb().prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(now(), row.campaign_id);
-  if (previous && previous !== filename && !row.published_json?.includes(`"${previous}"`)) releaseFile(previous, placementId);
-  return getEditor(row.campaign_id);
+  await (await getDb()).prepare("UPDATE campaigns SET dirty = 1, updated_at = ? WHERE id = ?").run(now(), row.campaign_id);
+  if (previous && previous !== filename && !row.published_json?.includes(`"${previous}"`)) await releaseFile(previous, placementId);
+  return await getEditor(row.campaign_id);
 }
 
 type CommunityRow = {
@@ -2534,19 +2545,19 @@ function toCommunity(row: CommunityRow): CommunityRecord {
   };
 }
 
-export function listCommunities(activeOnly = false): CommunityRecord[] {
+export async function listCommunities(activeOnly = false): Promise<CommunityRecord[]> {
   const sql = activeOnly
     ? "SELECT * FROM communities WHERE active = 1 ORDER BY sort_order, name"
     : "SELECT * FROM communities ORDER BY sort_order, name";
-  return (getDb().prepare(sql).all() as CommunityRow[]).map(toCommunity);
+  return (await (await getDb()).prepare(sql).all() as CommunityRow[]).map(toCommunity);
 }
 
-export function getCommunityBySlug(slug: string) {
-  const row = getDb().prepare("SELECT * FROM communities WHERE slug = ?").get(slug) as CommunityRow | undefined;
+export async function getCommunityBySlug(slug: string) {
+  const row = await (await getDb()).prepare("SELECT * FROM communities WHERE slug = ?").get(slug) as CommunityRow | undefined;
   return row ? toCommunity(row) : null;
 }
 
-export function saveCommunity(input: {
+export async function saveCommunity(input: {
   id?: string;
   name: string;
   slug: string;
@@ -2555,15 +2566,15 @@ export function saveCommunity(input: {
   neighbourhoods: string;
   active: boolean;
 }) {
-  const db = getDb();
+  const db = (await getDb());
   const stamp = now();
   const slug = input.slug.trim();
-  const existing = db.prepare("SELECT id FROM communities WHERE slug = ?").get(slug) as { id: string } | undefined;
+  const existing = await db.prepare("SELECT id FROM communities WHERE slug = ?").get(slug) as { id: string } | undefined;
   if (existing && existing.id !== input.id) throw new AppError("That community URL is already in use.");
   if (input.id) {
-    const current = db.prepare("SELECT id FROM communities WHERE id = ?").get(input.id);
+    const current = await db.prepare("SELECT id FROM communities WHERE id = ?").get(input.id);
     if (!current) throw new AppError("Community not found.", 404);
-    db.prepare(`
+    await db.prepare(`
       UPDATE communities
       SET name = ?, slug = ?, city = ?, summary = ?, neighbourhoods = ?, active = ?, updated_at = ?
       WHERE id = ?
@@ -2571,21 +2582,21 @@ export function saveCommunity(input: {
     return input.id;
   }
   const id = crypto.randomUUID();
-  const sort = (db.prepare("SELECT COALESCE(MAX(sort_order), -1) AS n FROM communities").get() as { n: number }).n + 1;
-  db.prepare(`
+  const sort = (await db.prepare("SELECT COALESCE(MAX(sort_order), -1) AS n FROM communities").get() as { n: number }).n + 1;
+  await db.prepare(`
     INSERT INTO communities (id, slug, name, city, summary, neighbourhoods, active, sort_order, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(id, slug, input.name.trim(), input.city.trim(), input.summary.trim(), input.neighbourhoods.trim(), input.active ? 1 : 0, sort, stamp, stamp);
   return id;
 }
 
-export function deleteCommunity(id: string) {
-  const result = getDb().prepare("DELETE FROM communities WHERE id = ?").run(id);
-  if (result.changes === 0) throw new AppError("Community not found.", 404);
+export async function deleteCommunity(id: string) {
+  const result = await (await getDb()).prepare("DELETE FROM communities WHERE id = ?").run(id);
+  if (result.rowsAffected === 0) throw new AppError("Community not found.", 404);
 }
 
-export function listUpcomingProjects(): UpcomingProject[] {
-  const rows = getDb()
+export async function listUpcomingProjects(): Promise<UpcomingProject[]> {
+  const rows = await (await getDb())
     .prepare(`
       SELECT * FROM campaigns
       WHERE show_upcoming = 1 AND status != 'archived'
@@ -2609,25 +2620,25 @@ export function listUpcomingProjects(): UpcomingProject[] {
   }));
 }
 
-export function getPublicPlacement(id: string, preview: boolean) {
-  const row = getDb().prepare("SELECT campaign_id FROM placements WHERE id = ?").get(id) as { campaign_id: string } | undefined;
+export async function getPublicPlacement(id: string, preview: boolean) {
+  const row = await (await getDb()).prepare("SELECT campaign_id FROM placements WHERE id = ?").get(id) as { campaign_id: string } | undefined;
   if (!row) return null;
-  const campaign = campaignById(row.campaign_id);
+  const campaign = await campaignById(row.campaign_id);
   if (!campaign) return null;
-  const result = publicFrom(campaign, preview);
+  const result = await publicFrom(campaign, preview);
   return { ...result, ad: result.ads.find((item) => item.id === id) || null };
 }
 
-export function resolveCampaignSlug(community: string, edition: string) {
+export async function resolveCampaignSlug(community: string, edition: string) {
   for (const slug of [`${community}-${edition}`, edition]) {
-    const row = campaignBySlug(slug);
+    const row = await campaignBySlug(slug);
     if (row && communitySlugFor(row.slug, row.neighbourhood) === community) return row.slug;
   }
   return null;
 }
 
-export function listDirectory(community: string) {
-  return listPublicCampaigns().filter(
+export async function listDirectory(community: string) {
+  return (await listPublicCampaigns()).filter(
     (edition) => communitySlugFor(edition.campaign.slug, edition.campaign.neighbourhood) === community,
   );
 }
@@ -2640,9 +2651,9 @@ export type ResidentAd = PublicAd & {
   area: string;
 };
 
-export function residentGuide(currentOnly = true) {
-  const records = listCommunities(true);
-  const editions = listPublicCampaigns();
+export async function residentGuide(currentOnly = true) {
+  const records = await listCommunities(true);
+  const editions = await listPublicCampaigns();
   const listings: ResidentAd[] = [];
   const communities: { slug: string; name: string; city: string }[] = [];
   for (const community of records) {
@@ -2670,35 +2681,31 @@ export function residentGuide(currentOnly = true) {
   return { listings, communities };
 }
 
-export function getResidentAds(ids: string[]) {
+export async function getResidentAds(ids: string[]) {
   const wanted = [...new Set(ids.filter((id) => /^[a-zA-Z0-9_-]+$/.test(id)))].slice(0, 40);
   if (wanted.length === 0) return [];
-  const found = new Map(residentGuide(false).listings.map((ad) => [ad.id, ad]));
+  const found = new Map((await residentGuide(false)).listings.map((ad) => [ad.id, ad]));
   return wanted.flatMap((id) => found.get(id) || []);
 }
 
 export function mediaFile(filename: string) {
-  if (!/^[a-zA-Z0-9_-]+\.(png|jpe?g|webp|pdf|svg)$/.test(filename)) return null;
-  const root = path.resolve(uploadDir());
-  const full = path.resolve(root, filename);
-  if (!full.startsWith(root + path.sep)) return null;
-  if (!fs.existsSync(full)) return null;
-  return full;
+  const full = resolveMediaPath(filename);
+  return full && fs.existsSync(full) ? full : null;
 }
 
-export function nextRotatedOrder(
+export async function nextRotatedOrder(
   campaignId: string,
   placementIds: string[],
   simulate = false,
   unitsById?: Record<string, number> | Map<string, number>,
 ) {
-  return assignRotatedOrder(getDb(), campaignId, placementIds, { simulate, unitsById });
+  return assignRotatedOrder((await getDb()), campaignId, placementIds, { simulate, unitsById });
 }
 
-export function previewRotatedOrder(
+export async function previewRotatedOrder(
   campaignId: string,
   placementIds: string[],
   unitsById?: Record<string, number> | Map<string, number>,
 ) {
-  return peekRotation(getDb(), campaignId, placementIds, unitsById);
+  return peekRotation((await getDb()), campaignId, placementIds, unitsById);
 }

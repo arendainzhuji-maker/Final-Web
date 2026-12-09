@@ -6,7 +6,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   try {
     await assertAdmin(request);
     const { id } = await context.params;
-    const result = disableExpired(id);
+    const result = (await disableExpired(id));
     if (!result.editor) return NextResponse.json({ error: "Campaign not found." }, { status: 404 });
     return NextResponse.json({ ...result.editor, disabled: result.disabled });
   } catch (error) {

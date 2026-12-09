@@ -1,20 +1,15 @@
-import Database from "better-sqlite3";
-import fs from "node:fs";
+import { createClient } from "@libsql/client";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dbPath = path.join(root, "data", "last-stop-mail.sqlite");
+const dbPath = path.join(root, "data", "turso-local.db");
 const base = process.env.VERIFY_BASE_URL || "http://127.0.0.1:3000";
-
-if (!fs.existsSync(dbPath)) {
-  console.error(`Database not found at ${dbPath}`);
-  process.exit(1);
-}
-
-const db = new Database(dbPath, { readonly: true });
-const rows = db
-  .prepare(
+const url = process.env.TURSO_DATABASE_URL || process.env.LIBSQL_URL || pathToFileURL(dbPath).href;
+const db = createClient({ url, authToken: url.startsWith("file:") ? undefined : process.env.TURSO_AUTH_TOKEN });
+const rows = (
+  await db.execute(
     `SELECT p.id, p.name, c.slug, c.neighbourhood, c.status
      FROM placements p
      JOIN campaigns c ON c.id = p.campaign_id
@@ -22,7 +17,7 @@ const rows = db
      ORDER BY c.slug, p.position
      LIMIT 40`,
   )
-  .all();
+).rows;
 
 if (rows.length === 0) {
   console.log("No published placements found to verify.");
@@ -53,14 +48,14 @@ for (const row of rows) {
   }
 }
 
-const unpublished = db
-  .prepare(
+const unpublished = (
+  await db.execute(
     `SELECT p.id FROM placements p
      JOIN campaigns c ON c.id = p.campaign_id
      WHERE c.status != 'published'
      LIMIT 5`,
   )
-  .all();
+).rows;
 
 for (const row of unpublished) {
   const res = await fetch(`${base}/local/business/${row.id}`, { redirect: "manual" });

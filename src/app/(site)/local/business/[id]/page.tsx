@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       noindex: true,
     });
   }
-  const result = getPublicPlacement(id, false);
+  const result = (await getPublicPlacement(id, false));
   if (!result || result.unavailable || !result.ad || result.ad.placeholder) {
     return pageMeta({
       title: "Local business | Last Stop Mail",
@@ -86,7 +86,7 @@ export default async function BusinessProfilePage({
       </main>
     );
   }
-  const result = getPublicPlacement(id, Boolean(session));
+  const result = (await getPublicPlacement(id, Boolean(session)));
   if (!result || result.unavailable || !result.ad) notFound();
   if (result.ad.placeholder && !(previewRequested && session)) notFound();
   const ad = result.ad;
@@ -95,7 +95,7 @@ export default async function BusinessProfilePage({
   const viewAd = past && ad.offerHeadline ? { ...ad, offerExpired: true } : ad;
 
   const profilePath = `/local/business/${ad.id}`;
-  const image = ad.imagePath ? (ad.imagePath.startsWith("/") ? ad.imagePath : `/api/media/${ad.imagePath}`) : null;
+  const image = ad.imagePath ? (ad.imagePath.startsWith("/") ? ad.imagePath : `/api/media/${encodeURIComponent(ad.imagePath)}`) : null;
   const activeOffer =
     ad.offerHeadline && !ad.offerExpired && !past
       ? {

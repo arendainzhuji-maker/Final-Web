@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { email?: string; password?: string } | null;
   const email = String(body?.email || "");
   const password = String(body?.password || "");
-  const admin = getAdminByEmail(email);
+  const admin = (await getAdminByEmail(email));
   if (!admin || !verifyPassword(password, admin.password_hash)) {
     return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
   }

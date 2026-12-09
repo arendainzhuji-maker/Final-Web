@@ -6,7 +6,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   try {
     await assertAdmin(request);
     const { id } = await context.params;
-    return NextResponse.json(deletePlacement(id));
+    return NextResponse.json((await deletePlacement(id)));
   } catch (error) {
     return errorResponse(error);
   }

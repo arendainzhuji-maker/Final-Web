@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     await assertAdmin(request);
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: firstZodError(parsed.error) }, { status: 400 });
-    const id = createCampaign(parsed.data);
+    const id = (await createCampaign(parsed.data));
     return NextResponse.json({ id });
   } catch (error) {
     return errorResponse(error);

@@ -1,11 +1,10 @@
 import { randomUUID } from "crypto";
-import fs from "fs";
-import path from "path";
 import { NextResponse } from "next/server";
 import { assertAdmin, errorResponse } from "@/lib/api";
-import { attachHeroImage, uploadDir } from "@/lib/db";
+import { attachHeroImage } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { detectImage } from "@/lib/images";
+import { saveUploadBytes } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -26,13 +25,11 @@ export async function POST(request: Request) {
       throw new AppError("Upload a PNG, JPG, or WEBP photograph.");
     }
     const filename = `${randomUUID()}.${detected.ext}`;
-    fs.mkdirSync(uploadDir(), { recursive: true });
-    fs.writeFileSync(path.join(uploadDir(), filename), bytes);
+    const { urlOrPath } = await saveUploadBytes(bytes, filename, detected.mime);
     try {
-      const editor = attachHeroImage(placementId, filename, detected.mime);
+      const editor = await attachHeroImage(placementId, urlOrPath, detected.mime);
       return NextResponse.json(editor);
     } catch (error) {
-      fs.rmSync(path.join(uploadDir(), filename), { force: true });
       throw error;
     }
   } catch (error) {

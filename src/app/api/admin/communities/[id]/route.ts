@@ -10,7 +10,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const body = await request.json().catch(() => null);
     const parsed = communitySchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: firstZodError(parsed.error) }, { status: 400 });
-    saveCommunity({ ...parsed.data, id });
+    (await saveCommunity({ ...parsed.data, id }));
     return NextResponse.json({ ok: true });
   } catch (error) {
     return errorResponse(error);
@@ -21,7 +21,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   try {
     await assertAdmin(request);
     const { id } = await context.params;
-    deleteCommunity(id);
+    (await deleteCommunity(id));
     return NextResponse.json({ ok: true });
   } catch (error) {
     return errorResponse(error);

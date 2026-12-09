@@ -273,7 +273,7 @@ export function CampaignEditor({ initial }: { initial: EditorState }) {
           <p className="mt-1 text-xs leading-relaxed text-muted">Optional edition cover for the community selection page. Publish before it appears publicly.</p>
           {campaign.coverPath ? (
             <img
-              src={`/api/media/${campaign.coverPath}`}
+              src={`/api/media/${encodeURIComponent(campaign.coverPath)}`}
               alt=""
               width={campaign.coverWidth || undefined}
               height={campaign.coverHeight || undefined}
@@ -297,7 +297,7 @@ export function CampaignEditor({ initial }: { initial: EditorState }) {
               Upload the full physical front. Shown in the community projects portfolio after publish. Clickable regions use the default 2×3 grid unless you save custom hotspots.
             </p>
             {campaign.frontArtPath ? (
-              <img src={`/api/media/${campaign.frontArtPath}`} alt="" className="mt-3 block h-auto max-h-40 w-auto rounded-xl" />
+              <img src={`/api/media/${encodeURIComponent(campaign.frontArtPath)}`} alt="" className="mt-3 block h-auto max-h-40 w-auto rounded-xl" />
             ) : null}
             <input
               type="file"
@@ -315,7 +315,7 @@ export function CampaignEditor({ initial }: { initial: EditorState }) {
               Upload the full physical back for the overlapping portfolio composition. Without artwork, the resident page builds a 2×3 grid from individual advertisements.
             </p>
             {campaign.backArtPath ? (
-              <img src={`/api/media/${campaign.backArtPath}`} alt="" className="mt-3 block h-auto max-h-40 w-auto rounded-xl" />
+              <img src={`/api/media/${encodeURIComponent(campaign.backArtPath)}`} alt="" className="mt-3 block h-auto max-h-40 w-auto rounded-xl" />
             ) : null}
             <input
               type="file"
@@ -493,7 +493,7 @@ function SlotGroup({
                   {slot?.dirty ? <span className="text-blue">Draft</span> : null}
                 </span>
                 {slot?.imagePath ? (
-                  <img src={`/api/media/${slot.imagePath}`} alt="" draggable={false} className="block h-auto w-full rounded-xl" />
+                  <img src={`/api/media/${encodeURIComponent(slot.imagePath)}`} alt="" draggable={false} className="block h-auto w-full rounded-xl" />
                 ) : (
                   <span className="flex aspect-[25/27] items-center justify-center rounded-xl border border-dashed border-navy/15 px-4 text-center text-sm text-ink/45">
                     Drop an advertisement here
@@ -625,7 +625,7 @@ function PlacementForm({
         }}
       >
         {placement?.imagePath ? (
-          <img src={`/api/media/${placement.imagePath}`} alt="Advertisement preview" className="mx-auto mb-3 block h-auto w-full rounded-xl object-contain" />
+          <img src={`/api/media/${encodeURIComponent(placement.imagePath)}`} alt="Advertisement preview" className="mx-auto mb-3 block h-auto w-full rounded-xl object-contain" />
         ) : null}
         <span className="block">{placement?.imagePath ? "Replace the advertisement" : "Drag an image here"}</span>
         <ImageUploadHint kind="postcardAd" />
@@ -795,7 +795,7 @@ function PlacementForm({
         <label className="block text-sm text-navy">
           Logo <span className="text-ink/40">(optional)</span>
           <ImageUploadHint kind="logo" />
-          {placement.logoPath ? <img src={`/api/media/${placement.logoPath}`} alt="" className="mt-2 h-16 w-16 rounded-xl object-contain bg-mist p-2" /> : null}
+          {placement.logoPath ? <img src={`/api/media/${encodeURIComponent(placement.logoPath)}`} alt="" className="mt-2 h-16 w-16 rounded-xl object-contain bg-mist p-2" /> : null}
           <ProportionWarning message={logoCheck.warning} />
           <input
             type="file"
@@ -850,7 +850,7 @@ function PlacementForm({
             <ImageUploadHint kind="businessCover" />
             <p className="mt-1 text-xs text-muted">Profile banners prefer 1800 × 600px (3:1). Controlled cropping uses the focal point below — artwork is never stretched.</p>
             {placement.heroImagePath ? (
-              <img src={`/api/media/${placement.heroImagePath}`} alt="" className="mt-2 h-28 w-full rounded-xl object-cover" />
+              <img src={`/api/media/${encodeURIComponent(placement.heroImagePath)}`} alt="" className="mt-2 h-28 w-full rounded-xl object-cover" />
             ) : null}
             <ProportionWarning message={coverCheck.warning} />
             <input

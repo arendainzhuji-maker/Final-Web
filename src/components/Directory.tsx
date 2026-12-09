@@ -414,7 +414,7 @@ function OfferCard({
           <DemoArt kind={ad.illustration || "clean"} />
         ) : (
           <img
-            src={`/api/media/${ad.imagePath}`}
+            src={`/api/media/${encodeURIComponent(ad.imagePath)}`}
             alt={`${ad.name} advertisement`}
             width={ad.imageWidth || undefined}
             height={ad.imageHeight || undefined}
@@ -442,7 +442,7 @@ function OfferCard({
       <div className="flex flex-1 flex-col px-4 py-4">
         <div className="flex items-center gap-3">
           {ad.logoPath ? (
-            <img src={`/api/media/${ad.logoPath}`} alt="" className="h-10 w-10 object-contain" />
+            <img src={`/api/media/${encodeURIComponent(ad.logoPath)}`} alt="" className="h-10 w-10 object-contain" />
           ) : null}
           <div className="min-w-0">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#255b39]">{ad.category}</p>

@@ -41,7 +41,7 @@ export function deliveryOptionPhotos(
     const hit = items.find((item) => item.meta.slot === def.slot && item.imagePath);
     if (hit?.imagePath) {
       map[def.key] = {
-        src: `/api/media/${hit.imagePath}`,
+        src: `/api/media/${encodeURIComponent(hit.imagePath)}`,
         alt: hit.subtitle || hit.title || def.label,
       };
     }
@@ -55,7 +55,7 @@ export function deliveryTransparencyPhoto(
   const hit = items.find((item) => item.meta.slot === DELIVERY_TRANSPARENCY_SLOT.slot && item.imagePath);
   if (!hit?.imagePath) return null;
   return {
-    src: `/api/media/${hit.imagePath}`,
+    src: `/api/media/${encodeURIComponent(hit.imagePath)}`,
     alt: hit.subtitle || hit.title || DELIVERY_TRANSPARENCY_SLOT.label,
   };
 }

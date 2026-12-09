@@ -6,7 +6,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   try {
     await assertAdmin(request);
     const { id } = await context.params;
-    return NextResponse.json({ id: duplicateCampaign(id) });
+    return NextResponse.json({ id: (await duplicateCampaign(id)) });
   } catch (error) {
     return errorResponse(error);
   }

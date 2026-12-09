@@ -1,7 +1,7 @@
 import { editionHref, isExampleDestination } from "@/lib/communities";
 import type { ContentItem } from "@/lib/content";
-import { mediaFile } from "@/lib/db";
 import { formatMonth } from "@/lib/format";
+import { mediaPublicUrl } from "@/lib/storage";
 import type { PublicAd, PublicCampaign } from "@/lib/types";
 
 export type PortfolioStatus = "Upcoming" | "In Progress" | "Completed";
@@ -28,8 +28,7 @@ export type PortfolioProject = {
 };
 
 function mediaUrl(filename: string | null | undefined) {
-  if (!filename || !mediaFile(filename)) return null;
-  return `/api/media/${filename}`;
+  return filename ? mediaPublicUrl(filename) : null;
 }
 
 function parsePhotos(value: string | undefined) {
@@ -106,7 +105,7 @@ export function editionPortfolioProjects(
     .filter((edition) => !excludeSlugs.has(edition.campaign.slug))
     .map((edition) => {
       const ads = participatingAds(edition.ads);
-      const withArt = ads.filter((ad) => Boolean(ad.imagePath && mediaFile(ad.imagePath)));
+      const withArt = ads.filter((ad) => Boolean(ad.imagePath));
       const front =
         mediaUrl(edition.campaign.frontArtPath) ||
         mediaUrl(edition.campaign.coverPath) ||

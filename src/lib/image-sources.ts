@@ -13,7 +13,7 @@ export function responsiveSources(imagePath: string, imageWidth: number | null) 
   widths.add(cap ?? 1200);
   return [...widths]
     .sort((a, b) => a - b)
-    .map((width) => `/api/media/${imagePath}?w=${width} ${width}w`)
+    .map((width) => `/api/media/${encodeURIComponent(imagePath)}?w=${width} ${width}w`)
     .join(", ");
 }
 

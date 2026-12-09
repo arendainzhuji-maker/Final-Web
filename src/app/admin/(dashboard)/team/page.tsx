@@ -4,8 +4,8 @@ import { listContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-export default function TeamAdminPage() {
-  const people = listContent("team", false);
+export default async function TeamAdminPage() {
+  const people = (await listContent("team", false));
   return (
     <main className="space-y-6">
       <div>

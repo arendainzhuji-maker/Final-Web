@@ -290,8 +290,8 @@ const offerPatches: { match: RegExp; patch: Partial<PlacementInput> }[] = [
   },
 ];
 
-function main() {
-  const editor = getEditor(CAMPAIGN_ID);
+async function main() {
+  const editor = (await getEditor(CAMPAIGN_ID));
   if (!editor) throw new Error("Edmonton Edition 02 not found.");
   if (editor.campaign.slug !== "edmonton-edition-02") throw new Error("Unexpected campaign.");
 
@@ -303,19 +303,19 @@ function main() {
     if (editor.placements.some((row) => row.position === business.position && row.name)) {
       throw new Error(`Position ${business.position} is already filled.`);
     }
-    savePlacement(business);
+    (await savePlacement(business));
   }
 
-  const afterCreate = getEditor(CAMPAIGN_ID);
+  const afterCreate = (await getEditor(CAMPAIGN_ID));
   if (!afterCreate) throw new Error("Could not reload campaign.");
 
   for (const placement of afterCreate.placements) {
     const patch = offerPatches.find((item) => item.match.test(placement.name));
     if (!patch) continue;
-    savePlacement(fromExisting(placement, patch.patch));
+    (await savePlacement(fromExisting(placement, patch.patch)));
   }
 
-  const published = publishCampaign(CAMPAIGN_ID);
+  const published = (await publishCampaign(CAMPAIGN_ID));
   if (!published) throw new Error("Publish failed.");
 
   console.log(

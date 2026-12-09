@@ -16,11 +16,11 @@ export const metadata: Metadata = pageMeta({
   path: "/edmonton",
 });
 
-export default function EdmontonPage() {
+export default async function EdmontonPage() {
   const slugs = ["edmonton", "st-albert", "west-edmonton"];
-  const editions = slugs.flatMap((slug) => listDirectory(slug));
+  const editions = (await Promise.all(slugs.map((slug) => listDirectory(slug)))).flat();
   const current = editions.filter((edition) => editionIsCurrent(edition.campaign.status, edition.campaign.endsOn));
-  const upcoming = listUpcomingProjects().filter((project) => {
+  const upcoming = (await listUpcomingProjects()).filter((project) => {
     const city = `${project.city} ${project.neighbourhood}`.toLowerCase();
     return city.includes("edmonton") || city.includes("st. albert") || city.includes("st albert");
   });

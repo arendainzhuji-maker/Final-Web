@@ -9,11 +9,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const { id } = await context.params;
     const body = await request.json().catch(() => null);
     if (body && typeof body === "object" && "action" in body && body.action === "archive") {
-      return NextResponse.json(archiveCampaign(id));
+      return NextResponse.json((await archiveCampaign(id)));
     }
     const parsed = campaignSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: firstZodError(parsed.error) }, { status: 400 });
-    return NextResponse.json(updateCampaign(id, parsed.data));
+    return NextResponse.json((await updateCampaign(id, parsed.data)));
   } catch (error) {
     return errorResponse(error);
   }
@@ -23,7 +23,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   try {
     await assertAdmin(request);
     const { id } = await context.params;
-    deleteCampaign(id);
+    (await deleteCampaign(id));
     return NextResponse.json({ ok: true });
   } catch (error) {
     return errorResponse(error);

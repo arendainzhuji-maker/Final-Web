@@ -10,8 +10,8 @@ const noticeLabel = {
   failed: "Notification failed",
 };
 
-export default function InquiriesPage() {
-  const inquiries = listInquiries();
+export default async function InquiriesPage() {
+  const inquiries = (await listInquiries());
   return (
     <main>
       <h1 className="font-serif text-4xl text-navy">Inquiries</h1>

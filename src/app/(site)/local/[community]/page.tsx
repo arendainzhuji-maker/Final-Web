@@ -28,9 +28,9 @@ export async function generateMetadata({
       noindex: true,
     });
   }
-  const record = getCommunityBySlug(community);
+  const record = (await getCommunityBySlug(community));
   const name = record?.name || community;
-  const editions = listDirectory(community);
+  const editions = (await listDirectory(community));
   const hasBusinesses = editions.some((edition) => edition.ads.some((ad) => !ad.placeholder));
   return pageMeta({
     title: `${name} Community Editions | Last Stop Mail`,
@@ -59,11 +59,11 @@ export default async function CommunityDirectoryPage({
       />
     );
   }
-  const record = getCommunityBySlug(community);
-  const editions = listDirectory(community);
+  const record = (await getCommunityBySlug(community));
+  const editions = (await listDirectory(community));
   if ((!record || !record.active) && editions.length === 0) notFound();
   const name = record?.name || editions[0]?.campaign.neighbourhood || community;
-  const communityNeighbourhoods = Object.fromEntries(listCommunities(true).map((item) => [item.slug, item.neighbourhoods]));
+  const communityNeighbourhoods = Object.fromEntries((await listCommunities(true)).map((item) => [item.slug, item.neighbourhoods]));
   const covers = bindEditionCovers(editions, communityNeighbourhoods).filter((cover) => cover.communitySlug === community);
   const fallback =
     covers.length > 0
@@ -79,7 +79,7 @@ export default async function CommunityDirectoryPage({
           href: editionHref(edition.campaign.slug, edition.campaign.neighbourhood),
           status: edition.campaign.status === "archived" ? ("archived" as const) : ("open" as const),
           campaign: edition.campaign,
-          coverImage: edition.campaign.coverPath ? `/api/media/${edition.campaign.coverPath}` : null,
+          coverImage: edition.campaign.coverPath ? `/api/media/${encodeURIComponent(edition.campaign.coverPath)}` : null,
           featuredNeighbourhoods: (edition.campaign.communities || "")
             .split(/[,&]/)
             .map((part) => part.trim())

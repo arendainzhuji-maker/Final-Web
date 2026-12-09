@@ -17,11 +17,11 @@ export const metadata: Metadata = pageMeta({
   path: "/about",
 });
 
-export default function AboutPage() {
-  const people = listContent("team", true);
+export default async function AboutPage() {
+  const people = (await listContent("team", true));
   const founder = people.filter((person) => person.meta.group === "founder");
   const team = people.filter((person) => person.meta.group !== "founder");
-  const communities = listCommunities(true);
+  const communities = (await listCommunities(true));
 
   return (
     <main>
@@ -72,7 +72,7 @@ export default function AboutPage() {
               <article key={person.id} className="grid gap-8 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:items-center">
                 {person.imagePath ? (
                   <img
-                    src={`/api/media/${person.imagePath}`}
+                    src={`/api/media/${encodeURIComponent(person.imagePath)}`}
                     alt={person.title}
                     className="media-reveal aspect-[4/5] w-full rounded-[1.25rem] object-cover shadow-[0_18px_40px_rgba(23,61,43,0.12)]"
                   />
@@ -101,7 +101,7 @@ export default function AboutPage() {
               <article key={person.id}>
                 {person.imagePath ? (
                   <img
-                    src={`/api/media/${person.imagePath}`}
+                    src={`/api/media/${encodeURIComponent(person.imagePath)}`}
                     alt=""
                     className="media-reveal aspect-[4/5] w-full rounded-[1.25rem] object-cover"
                     loading="lazy"

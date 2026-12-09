@@ -7,8 +7,8 @@ import { campaignStatusLabel, formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export default function CampaignsPage() {
-  const campaigns = listCampaignSummaries();
+export default async function CampaignsPage() {
+  const campaigns = (await listCampaignSummaries());
   return (
     <main className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section>
