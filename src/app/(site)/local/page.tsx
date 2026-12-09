@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { LocalNewsletter } from "@/components/Directory";
 import { JsonLd } from "@/components/JsonLd";
 import { EditionCoverGrid } from "@/components/local/EditionCoverGrid";
-import { LocalComingSoon } from "@/components/local/LocalComingSoon";
-import { bindEditionCovers } from "@/lib/edition-covers";
+import { bindEditionCovers, comingSoonEditionCovers } from "@/lib/edition-covers";
 import { listCommunities, listPublicCampaigns } from "@/lib/db";
 import { canPreviewLocalGuide, isLocalGuideComingSoon } from "@/lib/local-guide";
 import { breadcrumbJsonLd, itemListJsonLd, pageMeta } from "@/lib/seo";
@@ -12,12 +11,9 @@ import { getSession } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMeta({
-  title: isLocalGuideComingSoon()
-    ? "Community Editions Coming Soon | Last Stop Mail"
-    : "Community Editions | Last Stop Mail",
-  description: isLocalGuideComingSoon()
-    ? "Neighbourhood business guides from Last Stop Mail are coming soon across Edmonton, St. Albert, and Calgary."
-    : "Discover local favourites, explore special offers and support the businesses in your neighbourhood across Edmonton, St. Albert, and Calgary.",
+  title: "Community Editions | Last Stop Mail",
+  description:
+    "Discover local favourites, explore special offers and support the businesses in your neighbourhood across Edmonton, St. Albert, and Calgary.",
   path: "/local",
 });
 
@@ -28,19 +24,16 @@ export default async function LocalIndexPage({
 }) {
   const params = await searchParams;
   const session = params.preview === "1" ? await getSession() : null;
-  if (isLocalGuideComingSoon() && !canPreviewLocalGuide(params.preview, session)) {
-    return (
-      <LocalComingSoon
-        sourcePath="/local"
-        subscribed={params.subscribed === "1"}
-        subError={params.subError || ""}
-      />
-    );
-  }
+  const previewOpen = canPreviewLocalGuide(params.preview, session);
 
-  const editions = (await listPublicCampaigns());
-  const communityNeighbourhoods = Object.fromEntries((await listCommunities(true)).map((item) => [item.slug, item.neighbourhoods]));
-  const covers = bindEditionCovers(editions, communityNeighbourhoods);
+  // Public visitors see curated Coming Soon cards. Admin/dev ?preview=1 keeps live covers.
+  const covers =
+    isLocalGuideComingSoon() && !previewOpen
+      ? comingSoonEditionCovers()
+      : bindEditionCovers(
+          await listPublicCampaigns(),
+          Object.fromEntries((await listCommunities(true)).map((item) => [item.slug, item.neighbourhoods])),
+        );
 
   return (
     <main>
@@ -53,9 +46,7 @@ export default async function LocalIndexPage({
           itemListJsonLd({
             name: "Community editions",
             path: "/local",
-            items: covers
-              .filter((cover): cover is typeof cover & { href: string } => Boolean(cover.href))
-              .map((cover) => ({ name: cover.title, path: cover.href })),
+            items: covers.map((cover) => ({ name: `${cover.title} — ${cover.featuredNeighbourhoods.join(", ")}`, path: "/local" })),
           }),
         ]}
       />

@@ -59,14 +59,13 @@ function placesLine(places: string[]) {
   return `${places.slice(0, -1).join(", ")} & ${places[places.length - 1]}`;
 }
 
-function CoverFace({ cover, index }: { cover: BoundEditionCover; index: number }) {
-  const editionNo = String(index + 1).padStart(2, "0");
-  const coming = cover.status === "coming-soon";
+function CoverFace({ cover }: { cover: BoundEditionCover }) {
+  const coming = cover.status === "coming-soon" || !cover.href;
   return (
     <article className={`edition-land edition-land-${cover.theme}`}>
       <header className="edition-land-bar">
         <span>Last Stop Mail</span>
-        <span>Community Edition — {editionNo}</span>
+        <span>Community Edition</span>
       </header>
       <div className="edition-land-body">
         <div className="edition-land-copy">
@@ -74,7 +73,7 @@ function CoverFace({ cover, index }: { cover: BoundEditionCover; index: number }
           <h2 className="edition-land-title">{cover.title}</h2>
           <p className="edition-land-places">{placesLine(cover.featuredNeighbourhoods)}</p>
           <span className={`edition-land-cta ${coming ? "is-soon" : ""}`}>
-            {coming ? "Coming soon" : "Explore Local Offers →"}
+            {coming ? "Coming Soon" : "Explore Local Offers →"}
           </span>
         </div>
         <div className="edition-land-visual">
@@ -88,15 +87,15 @@ function CoverFace({ cover, index }: { cover: BoundEditionCover; index: number }
 export function EditionCoverGrid({ covers }: { covers: BoundEditionCover[] }) {
   return (
     <ul className="edition-land-stack">
-      {covers.map((cover, index) => (
+      {covers.map((cover) => (
         <li key={cover.id} className="watch">
           {cover.href ? (
             <Link href={cover.href} className="edition-land-link" aria-label={`Explore local offers in ${cover.title}`}>
-              <CoverFace cover={cover} index={index} />
+              <CoverFace cover={cover} />
             </Link>
           ) : (
             <div className="edition-land-link is-soon" aria-label={`${cover.title} coming soon`}>
-              <CoverFace cover={cover} index={index} />
+              <CoverFace cover={cover} />
             </div>
           )}
         </li>

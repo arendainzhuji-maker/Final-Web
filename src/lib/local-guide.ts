@@ -1,8 +1,9 @@
 /**
  * Public resident guide gate.
  *
- * While coming soon, /local stays on the site with a Coming Soon message.
- * Campaign records, admin editing, and ?preview=1 (admin/dev) keep working.
+ * While coming soon, /local shows curated community cards (not deep directories).
+ * Individual /local/* routes stay gated. Campaign records, admin editing, and
+ * ?preview=1 (admin/dev) keep working.
  *
  * To reopen the public guide later, set LOCAL_GUIDE_LIVE=1 in the environment
  * (or remove this gate).

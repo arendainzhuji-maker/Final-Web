@@ -17,11 +17,20 @@ export type EditionCoverDef = {
 /** Curated community edition covers shown on /local. Neighbourhood lists are planned coverage, not claimed businesses. */
 export const editionCoverDefs: EditionCoverDef[] = [
   {
+    id: "calgary",
+    communitySlug: "calgary",
+    title: "Calgary",
+    editionLabel: "Community Edition",
+    neighbourhoods: ["Upper Mount Royal", "Elbow Park", "Britannia"],
+    theme: "calgary",
+    city: "Calgary",
+  },
+  {
     id: "edmonton-01",
     communitySlug: "edmonton",
     title: "Edmonton",
-    editionLabel: "Edition 01",
-    neighbourhoods: ["Rosenthal", "Secord", "Webber Greens", "Potter Greens"],
+    editionLabel: "Community Edition",
+    neighbourhoods: ["Rosenthal", "Secord", "Webber Greens"],
     theme: "rosenthal",
     city: "Edmonton",
   },
@@ -29,8 +38,8 @@ export const editionCoverDefs: EditionCoverDef[] = [
     id: "edmonton-02",
     communitySlug: "edmonton",
     title: "Edmonton",
-    editionLabel: "Edition 02",
-    neighbourhoods: ["Glastonbury", "The Grange", "The Hamptons", "Edgemont"],
+    editionLabel: "Community Edition",
+    neighbourhoods: ["Edgemont", "The Hamptons", "Grandview"],
     theme: "glastonbury",
     city: "Edmonton",
   },
@@ -39,18 +48,9 @@ export const editionCoverDefs: EditionCoverDef[] = [
     communitySlug: "st-albert",
     title: "St. Albert",
     editionLabel: "Community Edition",
-    neighbourhoods: ["Deer Ridge", "Erin Ridge", "Oakmont", "Woodlands"],
+    neighbourhoods: ["Erin Ridge", "Deer Ridge", "Oakmont"],
     theme: "st-albert",
     city: "St. Albert",
-  },
-  {
-    id: "calgary",
-    communitySlug: "calgary",
-    title: "Calgary",
-    editionLabel: "Community Edition",
-    neighbourhoods: [],
-    theme: "calgary",
-    city: "Calgary",
   },
 ];
 
@@ -61,6 +61,18 @@ export type BoundEditionCover = EditionCoverDef & {
   coverImage: string | null;
   featuredNeighbourhoods: string[];
 };
+
+/** Public /local showcase while directories stay gated — no campaign mutation. */
+export function comingSoonEditionCovers(): BoundEditionCover[] {
+  return editionCoverDefs.map((def) => ({
+    ...def,
+    href: null,
+    status: "coming-soon" as const,
+    campaign: null,
+    coverImage: null,
+    featuredNeighbourhoods: def.neighbourhoods,
+  }));
+}
 
 function haystack(campaign: PublicCampaign) {
   return `${campaign.slug} ${campaign.name} ${campaign.neighbourhood} ${campaign.communities}`.toLowerCase();
@@ -75,11 +87,14 @@ function scoreMatch(def: EditionCoverDef, campaign: PublicCampaign) {
   let score = 10;
   if (def.id === "edmonton-01") {
     if (/edition[- ]?0?1\b|\bwe[- ]?01\b|rosenthal|secord|webber|potter/.test(text)) score += 40;
-    if (/edition[- ]?0?2\b|glastonbury|hamptons|edgemont|grange/.test(text)) score -= 30;
+    if (/edition[- ]?0?2\b|glastonbury|hamptons|edgemont|grange|grandview/.test(text)) score -= 30;
   }
   if (def.id === "edmonton-02") {
-    if (/edition[- ]?0?2\b|\bwe[- ]?02\b|glastonbury|hamptons|edgemont|grange/.test(text)) score += 40;
+    if (/edition[- ]?0?2\b|\bwe[- ]?02\b|glastonbury|hamptons|edgemont|grange|grandview/.test(text)) score += 40;
     if (/edition[- ]?0?1\b|rosenthal|secord|webber|potter/.test(text)) score -= 30;
+  }
+  if (def.id === "calgary") {
+    if (/calgary|mount royal|elbow park|britannia/.test(text)) score += 40;
   }
   for (const place of def.neighbourhoods) {
     if (text.includes(place.toLowerCase())) score += 8;
