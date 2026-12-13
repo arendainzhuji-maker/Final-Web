@@ -150,13 +150,15 @@ function CollectionCard({
   const hasOffer = Boolean(ad.offerHeadline && !ad.offerExpired && !past);
   const viewHref = hasOffer && ad.offerHref ? ad.offerHref : ad.href;
   const viewLabel = hasOffer ? "View Offer" : "View Business";
-  const hasCroppableCover = Boolean(ad.heroImagePath) || isSurfaceSociety(ad.name);
+  const fitCover = isSurfaceSociety(ad.name);
+  const hasCroppableCover = Boolean(ad.heroImagePath) || fitCover;
 
   return (
     <article className={`cg-biz${hasOffer ? " has-offer" : ""}`} ref={(node) => observe?.(node, ad, "collection")}>
       <Link
         href={ad.href}
-        className={`cg-biz-cover${hasCroppableCover ? " is-photo" : " is-ad-fallback"}`}
+        className={`cg-biz-cover${hasCroppableCover ? " is-photo" : " is-ad-fallback"}${fitCover ? " is-fit-photo" : ""}`}
+        style={fitCover ? { "--cg-photo": `url("${coverPhoto}")` } as CSSProperties : undefined}
         onClick={onOpen}
         aria-label={`View business: ${ad.name}`}
       >
