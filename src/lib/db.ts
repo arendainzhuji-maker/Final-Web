@@ -11,6 +11,7 @@ import { isSafeHttpUrl } from "./http";
 import { assignRotatedOrder, ensureRotationTable, peekRotation } from "./db-rotation";
 import { placeholderSvg } from "./placeholders";
 import { logCaughtError } from "./server-log";
+import { isTemporarilyHiddenAdvertiser } from "./public-visibility";
 import { clearVariantsFor } from "./variants";
 import {
   clampOverlay,
@@ -1787,6 +1788,8 @@ async function publicFrom(row: CampaignRow, preview: boolean) {
     const source = preview ? snapshot(placement) : publishedSnapshot(placement);
     if (!source) continue;
     if (!source.active || !source.name) continue;
+    // Leave publisher records intact while temporarily hiding withdrawn advertisers.
+    if (!preview && isTemporarilyHiddenAdvertiser(source.name)) continue;
     // Optional website: empty is fine; non-empty must be safe http(s).
     if (source.destinationUrl && !isSafeHttpUrl(source.destinationUrl)) continue;
     const offerExpired = Boolean(source.offerExpiresOn && source.offerExpiresOn < today);
@@ -1887,6 +1890,7 @@ export async function destinationFor(placementId: string, preview: boolean) {
   const source = preview ? snapshot(row) : row.published_json ? (JSON.parse(row.published_json) as Snapshot) : null;
   if (!source || !preview && campaign.status === "draft") return null;
   if (!source.active || !isSafeHttpUrl(source.destinationUrl)) return null;
+  if (!preview && isTemporarilyHiddenAdvertiser(source.name || "")) return null;
   return {
     url: source.destinationUrl,
     campaignId: campaign.id,
