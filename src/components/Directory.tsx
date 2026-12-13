@@ -517,35 +517,63 @@ export function SavedOffers({ samples = [] }: { samples?: GuideAd[] }) {
   const [ads, setAds] = useState<GuideAd[] | null>(null);
 
   useEffect(() => {
-    const ids = readSaved();
-    if (ids.length === 0) {
-      setAds([]);
-      return;
-    }
-    const extras = samples.filter((ad) => ids.includes(ad.id));
-    const controller = new AbortController();
-    void fetch("/api/local/saved", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ ids }),
-      signal: controller.signal,
-    })
-      .then((response) => response.json())
-      .then((body: { ads?: GuideAd[] }) => {
-        const live = body.ads || [];
-        const seen = new Set(live.map((ad) => ad.id));
-        setAds([...live, ...extras.filter((ad) => !seen.has(ad.id))]);
+    let request: AbortController | null = null;
+    function refresh() {
+      request?.abort();
+      const ids = readSaved();
+      if (ids.length === 0) {
+        setAds([]);
+        return;
+      }
+      const extras = samples.filter((ad) => ids.includes(ad.id));
+      const controller = new AbortController();
+      request = controller;
+      void fetch("/api/local/saved", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ids }),
+        signal: controller.signal,
       })
-      .catch(() => setAds(extras));
-    return () => controller.abort();
+        .then((response) => {
+          if (!response.ok) throw new Error("Unable to fetch saved offers");
+          return response.json();
+        })
+        .then((body: { ads?: GuideAd[] }) => {
+          if (controller.signal.aborted) return;
+          const live = Array.isArray(body.ads) ? body.ads : [];
+          const seen = new Set(live.map((ad) => ad.id));
+          setAds([...live, ...extras.filter((ad) => !seen.has(ad.id))]);
+        })
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) {
+            // Retain any authenticated preview samples when network access fails.
+            setAds(extras);
+          }
+        });
+    }
+    refresh();
+    window.addEventListener("lsm-saved", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      request?.abort();
+      window.removeEventListener("lsm-saved", refresh);
+      window.removeEventListener("storage", refresh);
+    };
   }, [samples]);
 
-  if (!ads) return <p className="mt-4 text-sm text-[#202820]/70">Opening your saved offers.</p>;
+  if (!ads) return <p className="saved-loading" role="status">Opening your saved offers…</p>;
   if (ads.length === 0) {
     return (
-      <p className="mt-4 max-w-md text-sm leading-relaxed text-[#202820]/75">
-        Save a business while you browse. It stays on this device, without an account.
-      </p>
+      <div className="saved-empty">
+        <span className="saved-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M12 6h16v28l-8-6-8 6V6z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <h3 className="font-serif">Nothing saved just yet.</h3>
+        <p>Browse your community editions and tap the bookmark on any business or offer you want to revisit.</p>
+        <Link href="/local" className="btn">Discover Local Offers <span aria-hidden="true">→</span></Link>
+      </div>
     );
   }
   return <OfferBoard ads={ads} showCommunity />;
