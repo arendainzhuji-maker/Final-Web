@@ -16,6 +16,7 @@ import { IMAGE_STANDARDS } from "@/lib/image-standards";
 import { formatMonth } from "@/lib/format";
 import { packByAdUnits, postcardPageMeta } from "@/lib/postcard-layout";
 import type { PublicAd, PublicCampaign } from "@/lib/types";
+import { isSurfaceSociety } from "@/lib/public-visibility";
 
 const AD = IMAGE_STANDARDS.postcardAd;
 const COVER = IMAGE_STANDARDS.businessCover;
@@ -141,13 +142,15 @@ function CollectionCard({
   observe?: (node: HTMLElement | null, ad: GuideAd, surface: "postcard" | "collection") => void;
   previewMode?: boolean;
 }) {
-  const coverPhoto = mediaUrl(ad.heroImagePath, 800);
+  const coverPhoto = isSurfaceSociety(ad.name)
+    ? "https://surfacesociety.ca/assets/img/photos/gallery-10.jpg"
+    : mediaUrl(ad.heroImagePath, 800);
   const adArt = mediaUrl(ad.imagePath, 600);
   const logo = mediaUrl(ad.logoPath, 200);
   const hasOffer = Boolean(ad.offerHeadline && !ad.offerExpired && !past);
   const viewHref = hasOffer && ad.offerHref ? ad.offerHref : ad.href;
   const viewLabel = hasOffer ? "View Offer" : "View Business";
-  const hasCroppableCover = Boolean(ad.heroImagePath);
+  const hasCroppableCover = Boolean(ad.heroImagePath) || isSurfaceSociety(ad.name);
 
   return (
     <article className={`cg-biz${hasOffer ? " has-offer" : ""}`} ref={(node) => observe?.(node, ad, "collection")}>
