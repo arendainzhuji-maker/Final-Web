@@ -33,7 +33,7 @@ export function LocalOfferView({
 }) {
   const theme = profileTheme(ad);
   const surfaceSociety = isSurfaceSociety(ad.name);
-  const heroPhoto = surfaceSociety ? "https://surfacesociety.ca/assets/img/photos/gallery-10.jpg" : theme.photo;
+  const heroPhoto = surfaceSociety ? "https://surfacesociety.ca/assets/img/photos/hero.jpg" : theme.photo;
   const logo = mediaUrl(ad.logoPath);
   const art = !ad.placeholderArt && ad.imagePath ? mediaUrl(ad.imagePath) : "";
   const call = phoneHref(ad.phone);
