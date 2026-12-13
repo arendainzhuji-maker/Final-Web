@@ -1,22 +1,5 @@
 import Link from "next/link";
-
-const gallery = [
-  {
-    src: "https://surfacesociety.ca/assets/img/photos/hero.jpg",
-    alt: "Glossy charcoal marble metallic epoxy floor with reflections of windows, installed by Surface Society",
-    caption: "Metallic · Charcoal marble",
-  },
-  {
-    src: "https://surfacesociety.ca/assets/img/photos/gallery-01.jpg",
-    alt: "Garage epoxy coating with a durable decorative flake finish by Surface Society",
-    caption: "Garage · Flake finish",
-  },
-  {
-    src: "https://surfacesociety.ca/assets/img/photos/gallery-03.jpg",
-    alt: "Surface Society's epoxy floor finish inside an open commercial shop bay",
-    caption: "Commercial · Shop bay",
-  },
-] as const;
+import { SurfaceSocietyGallery } from "@/components/local/SurfaceSocietyGallery";
 
 /**
  * Real Surface Society project photography, linked to the company's own site.
@@ -33,22 +16,7 @@ export function SurfaceSocietyShowcase({ offerHref }: { offerHref?: string }) {
           explore actual projects featured in Surface Society&apos;s portfolio.
         </p>
       </div>
-      <div className="ss-gallery">
-        {gallery.map((photo, index) => (
-          <figure className={index === 0 ? "ss-gallery-card is-feature" : "ss-gallery-card"} key={photo.src}>
-            <img
-              src={photo.src}
-              alt={photo.alt}
-              width={960}
-              height={720}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-            <figcaption>{photo.caption}</figcaption>
-          </figure>
-        ))}
-      </div>
+      <SurfaceSocietyGallery />
       <div className="ss-services-overview">
         <span>Metallic epoxy floors</span>
         <span>Garage floor coatings</span>
