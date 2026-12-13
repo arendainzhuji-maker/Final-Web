@@ -143,7 +143,7 @@ function CollectionCard({
   previewMode?: boolean;
 }) {
   const coverPhoto = isSurfaceSociety(ad.name)
-    ? "https://surfacesociety.ca/assets/img/photos/gallery-10.jpg"
+    ? "https://surfacesociety.ca/assets/img/photos/hero.jpg"
     : mediaUrl(ad.heroImagePath, 800);
   const adArt = mediaUrl(ad.imagePath, 600);
   const logo = mediaUrl(ad.logoPath, 200);
