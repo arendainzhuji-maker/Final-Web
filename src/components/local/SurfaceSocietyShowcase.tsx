@@ -2,9 +2,9 @@ import Link from "next/link";
 
 const gallery = [
   {
-    src: "https://surfacesociety.ca/assets/img/photos/gallery-10.jpg",
-    alt: "Glossy navy metallic epoxy floor with reflective swirled finish by Surface Society",
-    caption: "Metallic · Navy reflection",
+    src: "https://surfacesociety.ca/assets/img/photos/hero.jpg",
+    alt: "Glossy charcoal marble metallic epoxy floor with reflections of windows, installed by Surface Society",
+    caption: "Metallic · Charcoal marble",
   },
   {
     src: "https://surfacesociety.ca/assets/img/photos/gallery-01.jpg",
