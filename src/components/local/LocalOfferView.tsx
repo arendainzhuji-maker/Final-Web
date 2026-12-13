@@ -59,8 +59,23 @@ export function LocalOfferView({
           <OfferActions id={ad.id} campaignId={campaignId} name={ad.name} saveLabel="offer" />
         </div>
 
-        <section className={`bp-hero bp-hero-${theme.style}`} style={heroStyle}>
-          {heroPhoto ? <div className="bp-hero-photo" style={{ backgroundImage: `url(${heroPhoto})` }} aria-hidden="true" /> : null}
+        <section className={`bp-hero bp-hero-${theme.style}${heroPhoto ? " has-photo" : ""}${surfaceSociety ? " ss-front" : ""}`} style={heroStyle}>
+          {surfaceSociety ? (
+            <div className="ss-front-media" style={{ "--ss-front-photo": `url("${heroPhoto}")` } as CSSProperties}>
+              <img
+                className="ss-front-image"
+                src={heroPhoto}
+                alt="Surface Society charcoal marble epoxy flooring with a glossy reflective finish"
+                width={1100}
+                height={1333}
+                decoding="async"
+                fetchPriority="high"
+              />
+              <span className="ss-front-caption">Featured metallic epoxy project</span>
+            </div>
+          ) : heroPhoto ? (
+            <div className="bp-hero-photo" style={{ backgroundImage: `url(${heroPhoto})` }} aria-hidden="true" />
+          ) : null}
           <div className="bp-hero-wash" aria-hidden="true" />
           <div className="bp-hero-glow" aria-hidden="true" />
           <div className="bp-hero-pattern" aria-hidden="true" />
