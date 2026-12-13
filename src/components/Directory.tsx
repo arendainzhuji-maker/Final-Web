@@ -26,15 +26,22 @@ export function readSaved() {
   if (typeof window === "undefined") return [] as string[];
   try {
     const parsed = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]") as unknown;
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+    return Array.isArray(parsed) ? [...new Set(parsed.filter((id): id is string => typeof id === "string" && id.trim().length > 0))] : [];
   } catch {
     return [];
   }
 }
 
-export function writeSaved(ids: string[]) {
-  localStorage.setItem(SAVED_KEY, JSON.stringify(ids));
-  window.dispatchEvent(new Event("lsm-saved"));
+export function writeSaved(ids: string[]): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify([...new Set(ids)]));
+    window.dispatchEvent(new Event("lsm-saved"));
+    return true;
+  } catch {
+    // Private browsing or browser settings can disable local storage.
+    return false;
+  }
 }
 
 function trackSave(ad: GuideAd, campaignId?: string) {
@@ -52,7 +59,7 @@ function trackSave(ad: GuideAd, campaignId?: string) {
       community: ad.communitySlug || "",
     }),
     keepalive: true,
-  });
+  }).catch(() => {});
 }
 
 export function ResidentHero() {
@@ -176,7 +183,14 @@ export function OfferActions({
   const idleLabel = saveLabel === "business" ? "Save Business" : "Save Offer";
 
   useEffect(() => {
-    setSaved(readSaved().includes(id));
+    const sync = () => setSaved(readSaved().includes(id));
+    sync();
+    window.addEventListener("lsm-saved", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("lsm-saved", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, [id]);
 
   async function share() {
@@ -223,8 +237,12 @@ export function OfferActions({
           onClick={() => {
             const current = readSaved();
             const nextSaved = !current.includes(id);
-            writeSaved(nextSaved ? [id, ...current] : current.filter((item) => item !== id));
+            if (!writeSaved(nextSaved ? [id, ...current] : current.filter((item) => item !== id))) {
+              setNote("Saving is unavailable in this browser.");
+              return;
+            }
             setSaved(nextSaved);
+            setNote("");
             if (nextSaved) trackSave({ id, name, campaignId } as GuideAd, campaignId);
           }}
         >
@@ -233,7 +251,7 @@ export function OfferActions({
         <button type="button" className="cg-icon-btn" aria-label="Share" title="Share" onClick={() => void share()}>
           <ShareIcon />
         </button>
-        {note ? <span className="sr-only">{note}</span> : null}
+        {note ? <span className="sr-only" role="status" aria-live="polite">{note}</span> : null}
       </div>
     );
   }
@@ -247,8 +265,12 @@ export function OfferActions({
         onClick={() => {
           const current = readSaved();
           const nextSaved = !current.includes(id);
-          writeSaved(nextSaved ? [id, ...current] : current.filter((item) => item !== id));
+          if (!writeSaved(nextSaved ? [id, ...current] : current.filter((item) => item !== id))) {
+            setNote("Saving is unavailable in this browser.");
+            return;
+          }
           setSaved(nextSaved);
+          setNote("");
           if (nextSaved) trackSave({ id, name, campaignId } as GuideAd, campaignId);
         }}
       >
@@ -258,7 +280,7 @@ export function OfferActions({
       <button type="button" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-[#255b39]" onClick={() => void share()}>
         Share
       </button>
-      {note ? <p className="text-sm text-[#202820]/70">{note}</p> : null}
+      {note ? <p role="status" aria-live="polite" className="text-sm text-[#202820]/70">{note}</p> : null}
     </div>
   );
 }
@@ -404,7 +426,14 @@ function OfferCard({
 }) {
   const [saved, setSaved] = useState(false);
   useEffect(() => {
-    setSaved(readSaved().includes(ad.id));
+    const sync = () => setSaved(readSaved().includes(ad.id));
+    sync();
+    window.addEventListener("lsm-saved", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("lsm-saved", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, [ad.id]);
   const hasOffer = activeOffer(ad, past);
   return (
@@ -431,7 +460,7 @@ function OfferCard({
           onClick={() => {
             const current = readSaved();
             const nextSaved = !current.includes(ad.id);
-            writeSaved(nextSaved ? [ad.id, ...current] : current.filter((item) => item !== ad.id));
+            if (!writeSaved(nextSaved ? [ad.id, ...current] : current.filter((item) => item !== ad.id))) return;
             setSaved(nextSaved);
             if (nextSaved) trackSave(ad, campaignId);
           }}
