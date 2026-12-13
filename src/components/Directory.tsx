@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { editionHref, isExampleDestination } from "@/lib/communities";
 import type { DemoKind } from "@/lib/demo-offers";
 import { CONSENT_TEXT, site } from "@/lib/config";
 import type { PublicAd, PublicCampaign } from "@/lib/types";
 import { formatDate, formatMonth } from "@/lib/format";
+import { isSurfaceSociety } from "@/lib/public-visibility";
 import { NewsletterForm } from "./NewsletterForm";
 import { TrackedLink } from "./TrackedLink";
 
@@ -425,6 +426,17 @@ function OfferCard({
   showCommunity: boolean;
 }) {
   const [saved, setSaved] = useState(false);
+  const [mediaFailed, setMediaFailed] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const showSurfacePhoto = isSurfaceSociety(ad.name);
+  const coverSrc = showSurfacePhoto
+    ? "https://surfacesociety.ca/assets/img/photos/hero.jpg"
+    : !ad.imagePath ? "" : /^https?:\/\//.test(ad.imagePath) || (ad.imagePath.startsWith("/") && !ad.imagePath.startsWith("/api/"))
+      ? ad.imagePath : `/api/media/${encodeURIComponent(ad.imagePath)}`;
+  const logoSrc = showSurfacePhoto
+    ? "https://surfacesociety.ca/assets/img/logo-badge.png"
+    : !ad.logoPath ? "" : /^https?:\/\//.test(ad.logoPath) || (ad.logoPath.startsWith("/") && !ad.logoPath.startsWith("/api/"))
+      ? ad.logoPath : `/api/media/${encodeURIComponent(ad.logoPath)}`;
   useEffect(() => {
     const sync = () => setSaved(readSaved().includes(ad.id));
     sync();
@@ -438,19 +450,30 @@ function OfferCard({
   const hasOffer = activeOffer(ad, past);
   return (
     <article className="offer-card flex h-full flex-col overflow-hidden bg-[#fffdf8]">
-      <div className="relative overflow-hidden bg-[#e7eee4] p-2">
-        {ad.demonstration ? (
-          <DemoArt kind={ad.illustration || "clean"} />
-        ) : (
-          <img
-            src={ad.imagePath.startsWith("/") && !ad.imagePath.startsWith("/api/") ? ad.imagePath : `/api/media/${encodeURIComponent(ad.imagePath)}`}
-            alt={`${ad.name} advertisement`}
-            width={ad.imageWidth || undefined}
-            height={ad.imageHeight || undefined}
-            loading="lazy"
-            className="mx-auto h-auto max-h-64 w-full object-contain"
-          />
-        )}
+      <div className={`offer-card-cover${showSurfacePhoto ? " is-fit-photo" : ""}`}
+        style={showSurfacePhoto ? { "--offer-cover-photo": `url("${coverSrc}")` } as CSSProperties : undefined}>
+        <Link href={cardHref(ad)} className="offer-card-cover-link" aria-label={`View ${ad.name}`}>
+          {ad.demonstration ? (
+            <DemoArt kind={ad.illustration || "clean"} />
+          ) : coverSrc && !mediaFailed ? (
+            <img
+              src={coverSrc}
+              alt={showSurfacePhoto ? "Surface Society charcoal marble metallic epoxy floor" : `${ad.name} advertisement`}
+              width={ad.imageWidth || 960}
+              height={ad.imageHeight || 720}
+              loading="lazy"
+              decoding="async"
+              className="offer-card-cover-image"
+              onError={() => setMediaFailed(true)}
+            />
+          ) : (
+            <span className="offer-card-fallback">
+              <span className="offer-card-fallback-kicker">Last Stop Mail · Local Business</span>
+              <strong>{ad.name}</strong>
+              <small>{ad.category || "Community business"}</small>
+            </span>
+          )}
+        </Link>
         {ad.demonstration ? <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-[#173d2b]">Demonstration</span> : null}
         <button
           type="button"
@@ -470,12 +493,13 @@ function OfferCard({
       </div>
       <div className="flex flex-1 flex-col px-4 py-4">
         <div className="flex items-center gap-3">
-          {ad.logoPath ? (
-            <img src={ad.logoPath.startsWith("/") && !ad.logoPath.startsWith("/api/") ? ad.logoPath : `/api/media/${encodeURIComponent(ad.logoPath)}`} alt="" className="h-10 w-10 object-contain" />
+          {logoSrc && !logoFailed ? (
+            <img src={logoSrc} alt="" loading="lazy" onError={() => setLogoFailed(true)}
+              className="h-10 w-10 shrink-0 rounded-md bg-white object-contain" />
           ) : null}
           <div className="min-w-0">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#255b39]">{ad.category}</p>
-            <h3 className="truncate font-serif text-xl text-[#202820]">{ad.name}</h3>
+            <h3 className="font-serif text-xl leading-snug text-[#202820]">{ad.name}</h3>
           </div>
         </div>
         {showCommunity && ad.communityName ? <p className="mt-2 text-xs text-[#202820]/60">{ad.communityName}</p> : null}
