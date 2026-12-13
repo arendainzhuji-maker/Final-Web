@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { LocalNewsletter, ResidentHero, SavedOffers } from "@/components/Directory";
+import Link from "next/link";
+import { LocalNewsletter, SavedOffers } from "@/components/Directory";
 import { LocalComingSoon } from "@/components/local/LocalComingSoon";
 import { demonstrationAds } from "@/lib/demo-offers";
 import { canPreviewLocalGuide, isLocalGuideComingSoon } from "@/lib/local-guide";
@@ -30,10 +31,34 @@ export default async function SavedOffersPage({
   }
   const samples = allowDemonstration(params.preview, session) ? demonstrationAds() : [];
   return (
-    <main className="shell px-4 pb-10">
-      <ResidentHero />
-      <h2 className="mt-4 font-serif text-2xl text-[#202820]">Saved offers</h2>
-      <SavedOffers samples={samples} />
+    <main className="saved-page shell px-4 pb-12">
+      <section className="saved-intro" aria-labelledby="saved-page-title">
+        <div className="saved-intro-copy">
+          <p className="saved-eyebrow">Your collection · Last Stop Mail</p>
+          <h1 id="saved-page-title" className="font-serif">The local offers you <em>love.</em></h1>
+          <p>Keep the businesses and neighbourhood offers that caught your eye, all in one place. Saved privately on this device.</p>
+          <Link href="/local" className="btn saved-browse">Explore Local Businesses <span aria-hidden="true">→</span></Link>
+        </div>
+        <div className="saved-intro-art" aria-hidden="true">
+          <div className="saved-art-card saved-art-back"><span>LAST STOP MAIL</span></div>
+          <div className="saved-art-card saved-art-front">
+            <span>LOCAL FAVOURITES</span>
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M13 7h22v34L24 33l-11 8V7z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+      <section className="saved-content" aria-labelledby="saved-heading">
+        <div className="saved-section-header">
+          <div>
+            <p className="saved-eyebrow">Your saved collection</p>
+            <h2 id="saved-heading" className="font-serif">Saved offers</h2>
+          </div>
+          <p>Your selections stay on this browser unless you remove them.</p>
+        </div>
+        <SavedOffers samples={samples} />
+      </section>
       <LocalNewsletter sourcePath="/local/saved" />
     </main>
   );
