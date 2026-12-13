@@ -4801,3 +4801,74 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
     transform: none !important;
   }
 }
+
+
+/* Online Offers — cohesive, accessible motion and clearer interaction states. */
+#community-editions {
+  scroll-margin-top: 6.25rem;
+}
+.local-intro-actions .btn,
+.local-intro-actions .btn-line {
+  min-height: 3rem;
+  justify-content: center;
+}
+.local-page .edition-land-link:not(.is-soon):focus-visible,
+.cg .cg-ad-link:focus-visible,
+.cg .cg-biz-view:focus-visible,
+.offer-card a:focus-visible,
+.offer-card button:focus-visible,
+.save-mark:focus-visible,
+.local-intro-actions a:focus-visible {
+  outline: 3px solid #255b39;
+  outline-offset: 4px;
+}
+.local-page .edition-land-link:not(.is-soon) .edition-land {
+  transition: box-shadow 380ms var(--motion-ease), border-color 380ms var(--motion-ease);
+}
+.local-page .edition-land-link:not(.is-soon):hover .edition-land,
+.local-page .edition-land-link:not(.is-soon):focus-visible .edition-land {
+  box-shadow: 0 16px 27px rgba(23, 61, 43, 0.11), 0 34px 60px rgba(23, 61, 43, 0.13);
+}
+.local-page .edition-land-link .edition-land-visual > * {
+  transform-origin: center;
+}
+.cg .cg-biz {
+  transition: border-color 260ms var(--motion-ease), box-shadow 260ms var(--motion-ease);
+}
+.cg .cg-biz:focus-within {
+  box-shadow: 0 16px 35px rgba(23, 61, 43, 0.10);
+}
+@keyframes local-content-enter {
+  from { opacity: 0; transform: translate3d(0, 15px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .local-page .local-intro > p:first-child,
+  .local-page .local-intro > h1,
+  .local-page .local-intro > p:nth-of-type(2),
+  .local-page .local-intro-actions,
+  .cg .cg-intro > p:first-child,
+  .cg .cg-intro > h1 {
+    animation: local-content-enter 530ms var(--motion-ease) both;
+  }
+  .local-page .local-intro > h1,
+  .cg .cg-intro > h1 { animation-delay: 75ms; }
+  .local-page .local-intro > p:nth-of-type(2) { animation-delay: 150ms; }
+  .local-page .local-intro-actions { animation-delay: 215ms; }
+  .local-page .edition-land-link:not(.is-soon) .edition-land-visual > * {
+    transition: transform 620ms var(--motion-ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .local-page .edition-land-link:not(.is-soon):hover .edition-land-visual > *,
+    .local-page .edition-land-link:not(.is-soon):focus-visible .edition-land-visual > * {
+      transform: scale(1.025);
+    }
+  }
+  .cg .cg-ad-link .cg-ad-explore {
+    transition: transform 260ms var(--motion-ease), opacity 260ms var(--motion-ease);
+  }
+  .cg .cg-ad-link:hover .cg-ad-explore,
+  .cg .cg-ad-link:focus-visible .cg-ad-explore {
+    transform: translateX(3px);
+  }
+}
