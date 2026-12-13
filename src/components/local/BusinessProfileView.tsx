@@ -41,7 +41,7 @@ export function BusinessProfileView({
 }) {
   const theme = profileTheme(ad);
   const surfaceSociety = isSurfaceSociety(ad.name);
-  const heroPhoto = surfaceSociety ? "https://surfacesociety.ca/assets/img/photos/gallery-10.jpg" : theme.photo;
+  const heroPhoto = surfaceSociety ? "https://surfacesociety.ca/assets/img/photos/hero.jpg" : theme.photo;
   const { primary, secondary } = profileActions(ad, preview);
   const logo = mediaUrl(ad.logoPath);
   const postcard = !ad.placeholderArt && ad.imagePath ? mediaUrl(ad.imagePath) : "";
