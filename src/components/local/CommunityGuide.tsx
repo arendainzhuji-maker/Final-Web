@@ -577,6 +577,7 @@ export function CommunityGuide({
                       key={`page-${index}`}
                       className="cg-page"
                       aria-hidden={index !== page}
+                      inert={index !== page}
                     >
                       <article className={`cg-postcard cg-count-${Math.min(group.length, 4)}`}>
                         <header className="cg-postcard-head">
@@ -660,6 +661,8 @@ export function CommunityGuide({
           <label className="block flex-1 text-sm text-[#202820]">
             <span className="sr-only">Search businesses</span>
             <input
+              type="search"
+              enterKeyHint="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="field w-full"
@@ -677,8 +680,18 @@ export function CommunityGuide({
             </select>
           </label>
         </div>
+        {(query || category !== "All") ? (
+          <p className="cg-results-status" role="status" aria-live="polite">
+            Showing {filtered.length} of {ads.length} {ads.length === 1 ? "business" : "businesses"}
+          </p>
+        ) : null}
         {filtered.length === 0 ? (
-          <p className="mt-6 text-sm text-[#202820]/70">No businesses match that search.</p>
+          <div className="cg-empty-state">
+            <p>No businesses match that search.</p>
+            <button type="button" className="cg-clear-filters" onClick={() => { setQuery(""); setCategory("All"); }}>
+              Clear filters <span aria-hidden="true">↗</span>
+            </button>
+          </div>
         ) : (
           <ul className="cg-collection-grid mt-5">
             {filtered.map((ad) => (
