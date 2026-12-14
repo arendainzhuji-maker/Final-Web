@@ -7,9 +7,8 @@ import { TrackView } from "@/components/TrackView";
 import { TrackedLink } from "@/components/TrackedLink";
 import { communityFaqItems } from "@/lib/community-faq";
 import { site } from "@/lib/config";
-import { getFeaturedPublic, listUpcomingProjects } from "@/lib/db";
+import { listUpcomingProjects } from "@/lib/db";
 import { formatMonthRange } from "@/lib/format";
-import { mediaPublicUrl } from "@/lib/media-url";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta, serviceJsonLd } from "@/lib/seo";
 
 const title = "Local Business Awareness & Community Projects | Last Stop Mail";
@@ -20,9 +19,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMeta({ title, description, path: "/community-projects" });
 
 export default async function CommunityProjectsPage() {
-  const [upcoming, featured] = await Promise.all([listUpcomingProjects(), getFeaturedPublic()]);
-  const artwork = featured?.campaign.frontArtPath || featured?.campaign.coverPath;
-  const artworkUrl = artwork ? mediaPublicUrl(artwork) : null;
+  const upcoming = await listUpcomingProjects();
 
   return (
     <main>
@@ -33,20 +30,20 @@ export default async function CommunityProjectsPage() {
         faqJsonLd(communityFaqItems),
       ]} />
 
-      <section aria-labelledby="project-headline" className="shell px-4 pb-7 pt-7 md:pb-10 md:pt-12">
-        <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+      <section aria-labelledby="project-headline" className="shell px-4 pb-8 pt-7 md:pb-10 md:pt-10">
+        <div className="grid items-center gap-7 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#255b39]">Local Business Awareness Projects</p>
-            <h1 id="project-headline" className="mt-3 max-w-2xl font-serif text-[2.4rem] leading-[1.08] tracking-[-0.025em] text-[#202820] sm:text-5xl lg:text-[3.55rem]">Discover local.<br className="hidden sm:block" /><span className="text-[#255b39]"> Support your community.</span></h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#202820]/80 md:text-lg">There are so many amazing local businesses right here in our communities. Through our shared neighbourhood postcards and online offers page, we help you discover the people, services and offers close to home.</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#255b39]">Local Business Awareness Projects</p>
+            <h1 id="project-headline" className="mt-3 max-w-3xl font-serif text-[clamp(2.75rem,6.4vw,4.75rem)] leading-[1.04] tracking-[-0.035em] text-[#202820]">Discover local.<br className="hidden sm:block" /><span className="text-[#255b39]"> Support your community.</span></h1>
+            <p className="mt-5 max-w-2xl text-lg leading-[1.6] text-[#202820]/80 lg:text-[1.25rem]">There are so many amazing local businesses right here in our communities. Through our shared neighbourhood postcards and online offers page, we help you discover the people, services and offers close to home.</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link href="/local" className="btn w-full justify-center sm:w-auto">Explore Local Offers <span aria-hidden="true">→</span></Link>
               <a href="#for-businesses" className="btn-line w-full justify-center sm:w-auto">Have Your Business Featured</a>
             </div>
-            <a href="#projects" className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#255b39] underline decoration-[#255b39]/30 underline-offset-4">See Upcoming Projects <span aria-hidden="true">↓</span></a>
+            <a href="#projects" className="mt-2 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#255b39] underline decoration-[#255b39]/30 underline-offset-4">See Upcoming Projects <span aria-hidden="true">↓</span></a>
           </div>
           <figure className="overflow-hidden rounded-[1.5rem] border border-[#d8d9ce] bg-[#f7f4ec] shadow-card">
-            <img src="/images/community-postcard-print-run.webp" width={2048} height={1920} alt="Actual Last Stop Mail shared community postcards bundled and ready for distribution" className="aspect-[16/9] w-full object-cover object-[center_83%] sm:aspect-[16/10]" decoding="async" fetchPriority="high" />
+            <img src="/images/community-postcard-print-run.webp" width={2048} height={1920} alt="Actual Last Stop Mail shared community postcards bundled and ready for distribution" className="aspect-[16/10] w-full object-cover object-[center_83%] lg:aspect-[5/4]" decoding="async" fetchPriority="high" />
             <figcaption className="flex items-center justify-between gap-3 border-t border-[#ddd2bc] px-4 py-3 sm:px-5">
               <div><p className="text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-[#255b39]">Behind the postcard</p><p className="mt-0.5 font-serif text-base leading-tight text-[#173d2b] sm:text-lg">Connecting businesses and neighbours.</p></div>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d3ddcf] bg-white text-[#255b39]"><ProjectIcon name="print" /></span>
@@ -56,18 +53,18 @@ export default async function CommunityProjectsPage() {
       </section>
 
       <section className="border-y border-[#ddd2bc] bg-[#f7f4ec]" aria-labelledby="community-purpose">
-        <div className="shell grid items-center gap-7 px-4 py-9 md:grid-cols-[0.95fr_1.05fr] md:gap-12 md:py-12">
+        <div className="shell grid items-center gap-7 px-4 py-8 md:grid-cols-[1fr_1.05fr] md:gap-10 md:py-10">
           <figure className="order-2 overflow-hidden rounded-[1.5rem] border border-[#ddd2bc] bg-white p-3 md:order-1">
-            <img src={artworkUrl || "/images/printing/postcards.jpg"} alt={artworkUrl ? "A published Last Stop Mail community postcard featuring local businesses" : "Example printed postcards"} loading="lazy" decoding="async" className="aspect-[11/6] w-full rounded-lg object-contain" />
-            <figcaption className="px-2 pb-1 pt-3 text-sm text-[#202820]/75">{artworkUrl ? "A published Last Stop Mail community edition" : "Our postcard format"}</figcaption>
+            <img src="/images/community-postcard-format.webp" width={1536} height={2048} alt="A printed Last Stop Mail West Edmonton community postcard held in hand, showing local businesses and their offers" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-lg object-cover object-[center_78%]" />
+            <figcaption className="px-2 pb-1 pt-3 text-sm text-[#202820]/75">Our postcard format · West Edmonton</figcaption>
           </figure>
           <div className="order-1 md:order-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Why we do it</p>
-            <h2 id="community-purpose" className="mt-2 font-serif text-3xl leading-tight text-[#202820] md:text-4xl">Good things grow locally.</h2>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-[#202820]/80">Our projects bring a group of local businesses together on a shared postcard delivered to households in selected neighbourhoods. It&apos;s a simple way to introduce neighbours to businesses they may not have discovered yet, and make supporting local a little easier.</p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="flex gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e7eee4] text-[#255b39]"><ProjectIcon name="home" /></span><div><h3 className="text-sm font-semibold text-[#173d2b]">Discover close to home</h3><p className="mt-1 text-sm leading-relaxed text-[#202820]/75">Meet businesses serving your neighbourhood.</p></div></div>
-              <div className="flex gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e7eee4] text-[#255b39]"><ProjectIcon name="phone" /></span><div><h3 className="text-sm font-semibold text-[#173d2b]">Find offers anytime</h3><p className="mt-1 text-sm leading-relaxed text-[#202820]/75">Scan the postcard QR code or browse online.</p></div></div>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#255b39]">Why we do it</p>
+            <h2 id="community-purpose" className="mt-2 font-serif text-[clamp(2.25rem,4.2vw,3.5rem)] leading-[1.08] tracking-[-0.025em] text-[#202820]">Good things grow locally.</h2>
+            <p className="mt-4 max-w-2xl text-lg leading-[1.6] text-[#202820]/80 lg:text-xl">Our projects bring a group of local businesses together on a shared postcard delivered to households in selected neighbourhoods. It&apos;s a simple way to introduce neighbours to businesses they may not have discovered yet, and make supporting local a little easier.</p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="flex gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e7eee4] text-[#255b39]"><ProjectIcon name="home" /></span><div><h3 className="text-base font-semibold text-[#173d2b]">Discover close to home</h3><p className="mt-1 text-base leading-relaxed text-[#202820]/75">Meet businesses serving your neighbourhood.</p></div></div>
+              <div className="flex gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e7eee4] text-[#255b39]"><ProjectIcon name="phone" /></span><div><h3 className="text-base font-semibold text-[#173d2b]">Find offers anytime</h3><p className="mt-1 text-base leading-relaxed text-[#202820]/75">Scan the postcard QR code or browse online.</p></div></div>
             </div>
             <Link href="/local" className="btn mt-6 inline-flex">Explore Local Offers →</Link>
           </div>
