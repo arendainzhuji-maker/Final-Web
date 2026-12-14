@@ -142,7 +142,7 @@ export function LocalNewsletter({
   initialError?: string;
 }) {
   return (
-    <section className="mt-10 rounded-2xl bg-[#173d2b] px-5 py-6 text-[#f4f1ea] sm:px-7">
+    <section className="local-newsletter mt-10 rounded-2xl bg-[#173d2b] px-5 py-6 text-[#f4f1ea] sm:px-7">
       <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/70">Your neighbourhood. Your inbox.</p>
       <h2 className="mt-1 font-serif text-3xl text-white">More Local. More to Discover.</h2>
       <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/80">
