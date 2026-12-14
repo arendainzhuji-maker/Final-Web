@@ -6297,3 +6297,172 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
   .edition-land, .edition-land-visual > *, .local-page .local-intro-actions a,
   .cg-intro-jump span, .cg-biz-arrow { transition: none !important; transform: none !important; }
 }
+
+
+/* Final offer-first polish: clear value, honest labels, and purposeful hierarchy. */
+.cg .cg-biz-body { display:flex; flex-direction:column; }
+.cg .cg-biz-offer {
+  display:block;
+  padding:0;
+  overflow:hidden;
+  border:1px solid #ded1b0;
+  border-radius:.8rem;
+  background:linear-gradient(145deg,#fffdf5 0%,#f5efde 100%);
+  color:#27352c;
+  box-shadow:0 5px 14px rgba(67,52,25,.035);
+}
+.cg-biz-offer-header {
+  display:flex;
+  align-items:center;
+  gap:.42rem;
+  padding:.72rem .9rem .45rem;
+  color:#87652f;
+  font-size:.63rem;
+  font-weight:750;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.cg-biz-offer-mark { color:#9b7840; font-size:.78rem; }
+.cg-biz-offer-edition {
+  margin-left:auto;
+  font-size:.58rem;
+  letter-spacing:.09em;
+  color:#a39371;
+}
+.cg .cg-biz-offer-value {
+  margin:0;
+  padding:0 .9rem .92rem;
+  color:#203829;
+  font-family:Georgia,serif;
+  font-size:clamp(1.15rem,1.6vw,1.45rem);
+  font-weight:700;
+  letter-spacing:-.028em;
+  line-height:1.18;
+  text-wrap:balance;
+}
+.cg .cg-biz-actions { margin-top:auto; }
+.cg .cg-biz-view, .offer-card-visit {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.55rem;
+  text-decoration:none;
+}
+.offer-grid .offer-card {
+  border:1px solid #d9e2d6;
+  border-radius:1.1rem;
+  background:#fffefa;
+  isolation:isolate;
+}
+.offer-grid .offer-card .offer-card-cover { aspect-ratio:16/10; background-color:#e7eee5; }
+.offer-grid .offer-card .offer-card-cover-link { width:100%; height:100%; }
+.offer-grid .offer-card .offer-card-cover-image {
+  object-position:var(--offer-focal,center);
+}
+.offer-grid .offer-card > div:last-child {
+  padding:clamp(1rem,1.5vw,1.35rem);
+}
+.offer-card-description { color:#647169; }
+.offer-card-perk {
+  margin-top:1rem;
+  padding:.88rem .95rem 1rem;
+  border:1px solid #e3d4b0;
+  border-radius:.78rem;
+  background:linear-gradient(135deg,#fdf9ed,#f6f0df);
+}
+.offer-card-perk.is-ended {
+  border-color:#d9ded5;
+  background:#f6f7f4;
+}
+.offer-card-perk-label {
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+  margin:0 0 .52rem;
+  color:#886b39;
+  font-size:.63rem;
+  font-weight:750;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+.offer-card-perk-value {
+  margin:0;
+  color:#223d2b;
+  font-family:Georgia,serif;
+  font-size:clamp(1.22rem,1.55vw,1.52rem);
+  font-weight:700;
+  line-height:1.19;
+  letter-spacing:-.022em;
+  text-wrap:balance;
+}
+.offer-card-perk.is-ended .offer-card-perk-value { color:#626b61; }
+.offer-card-perk-expired { margin:.55rem 0 0; font-size:.75rem; color:#69736a; }
+.offer-card-no-perk {
+  margin-top:1rem;
+  color:#697669;
+  font-size:.86rem;
+}
+.offer-card-visit {
+  min-height:2.85rem;
+  margin-top:auto;
+  padding-top:1rem;
+  justify-content:space-between;
+  color:#245638;
+  font-size:.84rem;
+  font-weight:750;
+  border-top:1px solid #e7ede4;
+  transition:color .2s ease;
+}
+.offer-card-visit span { font-size:1rem; transition:transform .25s ease; }
+.offer-card-visit:hover { color:#12351e; }
+.offer-card-visit:hover span { transform:translate(2px,-2px); }
+.offer-card-visit:focus-visible,
+.cg-biz-view:focus-visible {
+  outline:3px solid #356c48;
+  outline-offset:3px;
+}
+.bp-page .bp-offer {
+  position:relative;
+  overflow:hidden;
+  border:1px solid #ddcba4;
+  background:linear-gradient(145deg,#fffdf7 0%,#f6efdD 100%);
+}
+.bp-page .bp-offer::before {
+  content:"";
+  position:absolute;
+  top:-5.5rem;
+  right:-4rem;
+  width:12rem;
+  height:12rem;
+  border:1px solid rgba(157,123,60,.17);
+  border-radius:50%;
+  pointer-events:none;
+  box-shadow:0 0 0 2.5rem rgba(157,123,60,.025);
+}
+.bp-page .bp-offer .bp-kicker {
+  position:relative;
+  color:#8b6a38;
+  letter-spacing:.14em;
+}
+.bp-page .bp-offer .bp-offer-title {
+  position:relative;
+  color:#193d29;
+  font-size:clamp(1.65rem,2.7vw,2.4rem);
+  letter-spacing:-.035em;
+  line-height:1.15;
+  text-wrap:balance;
+}
+.bp-page .bp-offer-actions { position:relative; }
+@media (hover:hover) and (pointer:fine) {
+  .offer-grid .offer-card:hover { border-color:#bbcebb; }
+}
+@media (max-width:520px) {
+  .cg-biz-offer-header { padding:.7rem .8rem .4rem; }
+  .cg-biz-offer-edition { display:none; }
+  .cg .cg-biz-offer-value { padding:0 .8rem .8rem; font-size:1.3rem; }
+  .offer-card-perk { padding:.85rem .85rem 1rem; }
+  .offer-card-perk-value { font-size:1.35rem; }
+}
+@media(prefers-reduced-motion:reduce){
+  .offer-card-visit span { transition:none; transform:none !important; }
+}
