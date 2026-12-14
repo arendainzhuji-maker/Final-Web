@@ -153,7 +153,7 @@ const serviceFallbacks: Record<string, string> = {
   "/direct-mail": "/images/print-product-spread.jpg",
   "/printing": "/images/printing/brochures.jpg",
   "/delivery": "/images/printing/door-hangers.jpg",
-  "/community-projects": "/images/community-postcard-stacks.webp",
+  "/community-projects": "/images/community-postcard-print-run.webp",
 };
 
 export function ServiceCards({ images = {} }: { images?: Record<string, string> }) {
@@ -161,7 +161,7 @@ export function ServiceCards({ images = {} }: { images?: Record<string, string> 
     <div className="grid gap-4 md:grid-cols-2">
       {cards.map((card) => (
         <Link key={card.href} href={card.href} className="lift group relative isolate flex min-h-[16rem] flex-col justify-end overflow-hidden rounded-[1.5rem] bg-[#173d2b] p-6 text-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#255b39] sm:min-h-[20rem] sm:p-8">
-          <img src={images[card.href] || serviceFallbacks[card.href]} alt="" loading="lazy" decoding="async" className={`absolute inset-0 -z-20 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105 ${card.href === "/community-projects" ? "object-[center_60%]" : "object-center"}`} />
+          <img src={images[card.href] || serviceFallbacks[card.href]} alt="" loading="lazy" decoding="async" className={`absolute inset-0 -z-20 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105 ${card.href === "/community-projects" ? "object-[center_83%]" : "object-center"}`} />
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#102b1e] via-[#102b1e]/85 to-[#102b1e]/20" />
           <p className="mb-2 font-serif text-sm tracking-[0.16em] text-white/85">{card.index}</p>
           <h3 className="max-w-lg font-serif text-2xl leading-tight sm:text-3xl">{card.title}</h3>

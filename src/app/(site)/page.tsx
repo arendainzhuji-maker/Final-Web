@@ -32,7 +32,7 @@ export default async function HomePage() {
   // Keep the previously displayed printing photo on full-service direct mail.
   serviceImages["/direct-mail"] = serviceImages["/printing"] || "/images/print-product-spread.jpg";
   serviceImages["/printing"] = "/images/printing/brochures.jpg";
-  serviceImages["/community-projects"] = "/images/community-postcard-stacks.webp";
+  serviceImages["/community-projects"] = "/images/community-postcard-print-run.webp";
   if (!serviceImages["/delivery"]) {
     serviceImages["/delivery"] = deliveryPhotos.doorToDoor?.src || deliveryPhotos.neighbourhoodMail?.src || "/images/printing/door-hangers.jpg";
   }

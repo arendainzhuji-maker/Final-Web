@@ -33,46 +33,47 @@ export default async function CommunityProjectsPage() {
         faqJsonLd(communityFaqItems),
       ]} />
 
-      <section className="shell grid items-center gap-8 px-4 pb-10 pt-10 md:grid-cols-2 md:gap-12 md:pb-14 md:pt-16">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Local Business Awareness Projects</p>
-          <h1 className="mt-4 font-serif text-4xl leading-[1.1] text-[#202820] sm:text-5xl lg:text-6xl">One postcard.<br /><span className="text-[#255b39]">A whole community.</span></h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#202820]/75 md:text-lg">Discover the businesses and offers close to home, or put your own business on the neighbourhood's next shared postcard.</p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link href="/local" className="btn w-full sm:w-auto">Explore Local Offers <span aria-hidden="true">→</span></Link>
-            <TrackedLink href={quoteHref} event="quote_click" label="feature-business" className="btn-line w-full sm:w-auto">Have Your Business Featured</TrackedLink>
+      <section aria-labelledby="project-headline" className="shell px-4 pb-7 pt-7 md:pb-10 md:pt-12">
+        <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#255b39]">Local Business Awareness Projects</p>
+            <h1 id="project-headline" className="mt-3 max-w-2xl font-serif text-[2.4rem] leading-[1.08] tracking-[-0.025em] text-[#202820] sm:text-5xl lg:text-[3.55rem]">Reach local households.<br className="hidden sm:block" /><span className="text-[#255b39]"> Share the cost.</span></h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#202820]/80 md:text-lg">We bring local businesses together on one shared postcard, delivered to nearby homes. Each business gets its own ad and an online offers listing, with design, printing and delivery included.</p>
+            <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#255b39]"><span className="shrink-0"><ProjectIcon name="shield" /></span>One business per industry, subject to availability.</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href="/local" className="btn w-full justify-center sm:w-auto">Explore Local Offers <span aria-hidden="true">→</span></Link>
+              <TrackedLink href={quoteHref} event="quote_click" label="feature-business" className="btn-line w-full justify-center sm:w-auto">Have Your Business Featured</TrackedLink>
+            </div>
+            <a href="#projects" className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#255b39] underline decoration-[#255b39]/30 underline-offset-4">See Upcoming Projects <span aria-hidden="true">↓</span></a>
           </div>
-          <a href="#projects" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#255b39] underline decoration-[#255b39]/30 underline-offset-4">See Upcoming Projects <span aria-hidden="true">↓</span></a>
+          <figure className="overflow-hidden rounded-[1.5rem] border border-[#d8d9ce] bg-[#f7f4ec] shadow-card">
+            <img src="/images/community-postcard-print-run.webp" width={2048} height={1920} alt="Actual Last Stop Mail shared community postcards bundled and ready for distribution" className="aspect-[16/9] w-full object-cover object-[center_83%] sm:aspect-[16/10]" decoding="async" fetchPriority="high" />
+            <figcaption className="flex items-center justify-between gap-3 border-t border-[#ddd2bc] px-4 py-3 sm:px-5">
+              <div><p className="text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-[#255b39]">Behind the postcard</p><p className="mt-0.5 font-serif text-base leading-tight text-[#173d2b] sm:text-lg">Real businesses. Real print runs.</p></div>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d3ddcf] bg-white text-[#255b39]"><ProjectIcon name="print" /></span>
+            </figcaption>
+          </figure>
         </div>
-        <figure className="relative isolate overflow-hidden rounded-[1.75rem] bg-[#173d2b] shadow-card">
-          <img src="/images/community-postcard-stacks.webp" alt="Stacks of printed Last Stop Mail shared community postcards ready for distribution" className="aspect-[4/3] w-full object-cover object-center md:aspect-[5/4]" decoding="async" />
-          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#102b1e]/95 to-transparent px-5 pb-5 pt-14 text-white sm:px-7 sm:pb-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-white/85">Behind the postcard</p>
-            <p className="mt-1 font-serif text-xl sm:text-2xl">Real businesses. Real print runs.</p>
-          </figcaption>
-        </figure>
+        <div aria-label="How the project works" className="mt-6 rounded-[1.25rem] border border-[#d3ddcf] bg-[#f7f4ec] px-4 py-4 sm:px-6 lg:mt-8">
+          <p className="mb-3 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[#255b39]">From local business to local doorstep</p>
+          <ol className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
+            {[
+              ["01","Choose a community"],
+              ["02","Approve your ad"],
+              ["03","We print and deliver"],
+              ["04","Residents find you online"],
+            ].map(([number, heading]) => (
+              <li key={number} className="flex min-w-0 items-center gap-2.5"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#c8d6c5] bg-white text-xs font-semibold text-[#255b39]">{number}</span><span className="text-sm font-medium leading-snug text-[#173d2b]">{heading}</span></li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      <section className="border-y border-[#ddd2bc] bg-[#e7eee4]" aria-label="Project benefits">
-        <ul className="shell grid gap-5 px-4 py-6 sm:grid-cols-3 sm:gap-6">
-          {[
-            ["cost", "Shared cost", "Share the printing and delivery investment."],
-            ["shield", "Industry exclusivity", "One business per industry, subject to availability."],
-            ["phone", "Print + online", "Design, delivery and a digital listing included."],
-          ].map(([icon, heading, body]) => (
-            <li key={heading} className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#255b39]"><ProjectIcon name={icon} /></span>
-              <div><h2 className="font-serif text-xl text-[#173d2b]">{heading}</h2><p className="mt-1 text-sm leading-relaxed text-[#202820]/75">{body}</p></div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="projects" className="shell scroll-mt-28 px-4 py-10 md:py-14">
+      <section id="projects" className="shell scroll-mt-28 px-4 pb-10 pt-3 md:pb-14 md:pt-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div><p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">For local businesses</p>
-            <h2 className="font-serif text-3xl leading-tight text-[#202820] md:text-4xl">Find an opportunity in your community.</h2>
-            <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#202820]/75">Choose a project that serves the households you want to reach.</p></div>
+            <h2 className="font-serif text-3xl leading-tight text-[#202820] md:text-4xl">Upcoming community projects.</h2>
+            <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#202820]/75">Choose your service area and check whether your industry is available.</p></div>
           {upcoming.length > 0 ? <span className="rounded-full border border-[#b8cbb6] bg-[#e7eee4] px-4 py-2 text-sm font-semibold text-[#173d2b]">{upcoming.length} upcoming {upcoming.length === 1 ? "project" : "projects"}</span> : null}
         </div>
         {upcoming.length === 0 ? (
@@ -135,7 +136,7 @@ export default async function CommunityProjectsPage() {
 
       <section className="shell px-4 pb-10 md:pb-14" aria-labelledby="included-title">
         <div className="rounded-[1.75rem] border border-[#d3ddcf] bg-[#e7eee4] p-6 sm:p-8 md:p-10">
-          <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Included with participation</p><h2 id="included-title" className="mt-2 font-serif text-3xl leading-tight text-[#173d2b] md:text-4xl">Everything you need to get discovered.</h2><p className="mt-2 text-sm leading-relaxed text-[#202820]/75">One shared campaign, from the first design to the online offers page.</p></div>
+          <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Included with participation</p><h2 id="included-title" className="mt-2 font-serif text-3xl leading-tight text-[#173d2b] md:text-4xl">What’s included.</h2><p className="mt-2 text-sm leading-relaxed text-[#202820]/75">Your share covers the essentials of the campaign.</p></div>
           <ul className="mt-6 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ["design","Professional ad design","A design made for your business."],
@@ -152,26 +153,14 @@ export default async function CommunityProjectsPage() {
       <section id="how-it-works" className="border-y border-[#ddd2bc] bg-[#f7f4ec]">
         <div className="shell grid items-center gap-8 px-4 py-10 md:grid-cols-2 md:gap-12 md:py-14">
           <div>
-            <h2 className="font-serif text-3xl leading-tight text-[#202820] md:text-4xl">How it works.</h2>
-            <ol className="mt-5 space-y-5">
-              {[
-                ["Choose your community", "Check availability for your industry in an upcoming project."],
-                ["Approve your ad", "We design your advertisement and prepare the shared postcard."],
-                ["Reach local households", "We coordinate distribution. Residents can scan the QR code to explore your business and offers online."],
-              ].map(([heading, body], i) => (
-                <li key={heading} className="flex gap-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#255b39] text-sm font-semibold text-white">{i + 1}</span>
-                  <div><h3 className="font-semibold text-[#202820]">{heading}</h3><p className="mt-1 text-sm leading-relaxed text-[#202820]/75">{body}</p></div>
-                </li>
-              ))}
-            </ol>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">From print to online</p>
+            <h2 className="mt-2 font-serif text-3xl leading-tight text-[#202820] md:text-4xl">A postcard worth keeping. An offer worth revisiting.</h2>
+            <p className="mt-3 max-w-lg text-base leading-relaxed text-[#202820]/75">Residents discover nearby businesses on the printed postcard, then scan its QR code to revisit offers and find businesses online, even after the postcard is put away.</p>
+            <Link href="/local" className="btn-line mt-5 inline-flex">Explore Local Offers →</Link>
           </div>
           <figure className="overflow-hidden rounded-[1.25rem] border border-[#ddd2bc] bg-white p-3">
             <img src={artworkUrl || "/images/printing/postcards.jpg"} alt={artworkUrl ? "Published Last Stop Mail community postcard artwork" : "Example printed postcards"} loading="lazy" decoding="async" className="aspect-[11/6] w-full rounded-lg object-contain" />
-            <figcaption className="flex flex-wrap items-center justify-between gap-2 px-2 pt-2 text-sm text-[#202820]/75">
-              <span>{artworkUrl ? "A published community edition" : "Postcard format example"}</span>
-              <Link href="/local" className="inline-flex min-h-11 items-center font-semibold text-[#255b39] underline underline-offset-4">Explore local offers →</Link>
-            </figcaption>
+            <figcaption className="px-2 pb-1 pt-3 text-sm text-[#202820]/75">{artworkUrl ? "A published community edition" : "Postcard format example"}</figcaption>
           </figure>
         </div>
       </section>
