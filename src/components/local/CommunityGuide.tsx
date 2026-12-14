@@ -202,6 +202,9 @@ function CollectionCard({
             <em>{ad.tagline || ad.category || "Local business"}</em>
           </span>
         )}
+        {hasCroppableCover && fitCover ? (
+          <span className="cg-biz-cover-label" aria-hidden="true">Local spotlight</span>
+        ) : null}
       </Link>
       <div className="cg-biz-body">
         <div className="cg-biz-identity">
@@ -235,7 +238,7 @@ function CollectionCard({
             shareUrl={ad.href}
           />
           <Link href={viewHref} className="cg-biz-view" onClick={onOpen}>
-            {viewLabel}
+            {viewLabel} <span className="cg-biz-arrow" aria-hidden="true">↗</span>
           </Link>
         </div>
       </div>
@@ -516,6 +519,13 @@ export function CommunityGuide({
           {monthLabel ? ` · ${monthLabel}` : ""}
         </p>
         {past ? <p className="mt-2 text-sm text-[#202820]/70">This edition has ended. Businesses remain available; offers may no longer be active.</p> : null}
+        <div className="cg-intro-actions">
+          <a href="#local-business-directory" className="cg-intro-jump">
+            Explore {ads.length} local {ads.length === 1 ? "business" : "businesses"}
+            <span aria-hidden="true">↓</span>
+          </a>
+          <span className="cg-intro-action-note">Or browse the original community postcard below</span>
+        </div>
       </header>
 
       {pages.length > 0 ? (
@@ -630,12 +640,18 @@ export function CommunityGuide({
         </p>
       )}
 
-      <div className="cg-collection mt-10">
-        <h2 className="font-serif text-3xl text-[#202820] md:text-4xl">Meet Your Local Businesses.</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#202820]/70">
-          Browse every participating business without swiping. Search by name, service or offer.
-        </p>
-        <div className="mt-4 flex flex-col gap-3 md:flex-row">
+      <div id="local-business-directory" className="cg-collection mt-10">
+        <div className="cg-collection-heading">
+          <div>
+            <p className="cg-section-eyebrow">Your neighbourhood directory <span aria-hidden="true">·</span> {ads.length} local {ads.length === 1 ? "business" : "businesses"}</p>
+            <h2 className="font-serif text-3xl text-[#202820] md:text-4xl">Meet Your Local Businesses.</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#202820]/70">
+              Discover the people and businesses behind this edition. Search by name, service or offer.
+            </p>
+          </div>
+          <span className="cg-collection-emblem" aria-hidden="true">M<span>LOCAL EDITION</span></span>
+        </div>
+        <div className="cg-filter-row mt-4 flex flex-col gap-3 md:flex-row">
           <label className="block flex-1 text-sm text-[#202820]">
             <span className="sr-only">Search businesses</span>
             <input
