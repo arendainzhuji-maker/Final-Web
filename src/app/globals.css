@@ -6466,3 +6466,111 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
 @media(prefers-reduced-motion:reduce){
   .offer-card-visit span { transition:none; transform:none !important; }
 }
+
+
+/* Touch and accessibility pass: easy phone interactions without changing print artwork. */
+.cg .cg-nav {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  height: 2.75rem;
+  width: 2.75rem;
+}
+.cg .cg-dots {
+  gap: 0;
+  margin-top: .2rem;
+}
+.cg .cg-dot,
+.cg .cg-dot.is-active {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 2.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  background: transparent;
+  transition: none;
+}
+.cg .cg-dot::before {
+  content: "";
+  display: block;
+  width: .55rem;
+  height: .55rem;
+  background: #aabdad;
+  border-radius: 999px;
+  transition: width .25s ease, background-color .25s ease;
+}
+.cg .cg-dot.is-active::before {
+  width: 1.45rem;
+  background: #255b39;
+}
+.cg .cg-icon-btn {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.cg .cg-back,
+.bp-page .bp-back { min-height: 2.75rem; }
+.cg .cg-nav:focus-visible,
+.cg .cg-dot:focus-visible,
+.cg .cg-icon-btn:focus-visible,
+.cg-clear-filters:focus-visible {
+  outline: 3px solid #2e7250;
+  outline-offset: 2px;
+}
+.cg .cg-biz-icons {
+  flex-wrap: wrap;
+}
+.cg-biz-feedback {
+  flex-basis: 100%;
+  display: block;
+  max-width: min(18rem, 70vw);
+  overflow-wrap: anywhere;
+  padding: .35rem .65rem;
+  border-radius: .5rem;
+  background: #e7efe5;
+  border: 1px solid #d3e1d1;
+  color: #225037;
+  font-size: .74rem;
+  line-height: 1.4;
+}
+.cg-results-status {
+  margin-top: 1rem;
+  color: #3d624a;
+  font-size: .81rem;
+  font-weight: 650;
+}
+.cg-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .9rem;
+  margin-top: 1.2rem;
+  padding: clamp(1.3rem, 3vw, 2rem);
+  border: 1px solid #d7e1d5;
+  border-radius: .9rem;
+  background: #f9fbf6;
+  color: #506454;
+  font-size: .93rem;
+}
+.cg-clear-filters {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  border-radius: 999px;
+  padding: .55rem 1rem;
+  background: #214f35;
+  color: white;
+  font-size: .84rem;
+  font-weight: 700;
+}
+.local-newsletter label {
+  color: #f7f5ed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg .cg-dot::before { transition: none; }
+}
