@@ -502,15 +502,23 @@ function OfferCard({
           </div>
         </div>
         {showCommunity && ad.communityName ? <p className="mt-2 text-xs text-[#202820]/60">{ad.communityName}</p> : null}
-        {hasOffer ? <p className="mt-3 font-serif text-lg leading-snug text-[#173d2b]">{ad.offerHeadline?.split("\n")[0]}</p> : <p className="mt-3 text-sm text-[#202820]/70">Local business spotlight</p>}
-        {ad.description ? <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#202820]/80">{ad.description}</p> : null}
-        {past || ad.offerExpired ? (
-          <p className="mt-2 text-sm text-[#202820]/70">
-            {ad.offerExpiresOn ? `Offer ended ${formatDate(ad.offerExpiresOn)}.` : "This offer is no longer active."}
-          </p>
-        ) : null}
-        <Link href={cardHref(ad)} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#255b39]">
-          {ad.offerHeadline ? "View offer" : "View business"} <span aria-hidden="true">→</span>
+        {ad.description ? <p className="offer-card-description mt-3 line-clamp-2 text-sm leading-relaxed text-[#202820]/80">{ad.description}</p> : null}
+        {hasOffer ? (
+          <div className="offer-card-perk">
+            <p className="offer-card-perk-label"><span aria-hidden="true">✦</span> Community offer</p>
+            <p className="offer-card-perk-value">{ad.offerHeadline}</p>
+          </div>
+        ) : ad.offerHeadline ? (
+          <div className="offer-card-perk is-ended">
+            <p className="offer-card-perk-label">Previous offer</p>
+            <p className="offer-card-perk-value">{ad.offerHeadline}</p>
+            <p className="offer-card-perk-expired">{ad.offerExpiresOn ? `Ended ${formatDate(ad.offerExpiresOn)}` : "This offer is no longer active"}</p>
+          </div>
+        ) : (
+          <p className="offer-card-no-perk">Discover this local business</p>
+        )}
+        <Link href={cardHref(ad)} className="offer-card-visit">
+          {hasOffer ? "View offer details" : "View business"} <span aria-hidden="true">↗</span>
         </Link>
       </div>
     </article>
