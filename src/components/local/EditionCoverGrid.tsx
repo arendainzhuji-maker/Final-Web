@@ -64,8 +64,8 @@ function CoverFace({ cover }: { cover: BoundEditionCover }) {
   return (
     <article className={`edition-land edition-land-${cover.theme}`}>
       <header className="edition-land-bar">
-        <span>Last Stop Mail</span>
-        <span>Community Edition</span>
+        <span className="edition-land-brand"><span className="edition-land-brand-mark" aria-hidden="true">M</span> Last Stop Mail</span>
+        <span className="edition-land-edition">{cover.editionLabel || "Community Edition"}</span>
       </header>
       <div className="edition-land-body">
         <div className="edition-land-copy">
