@@ -7,7 +7,6 @@ import { TrackView } from "@/components/TrackView";
 import { TrackedLink } from "@/components/TrackedLink";
 import { communityFaqItems } from "@/lib/community-faq";
 import { site } from "@/lib/config";
-import { listContent } from "@/lib/content";
 import { getFeaturedPublic, listUpcomingProjects } from "@/lib/db";
 import { formatMonthRange } from "@/lib/format";
 import { mediaPublicUrl } from "@/lib/media-url";
@@ -21,12 +20,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMeta({ title, description, path: "/community-projects" });
 
 export default async function CommunityProjectsPage() {
-  const [upcoming, showcase, featured] = await Promise.all([
-    listUpcomingProjects(),
-    listContent("showcase", true),
-    getFeaturedPublic(),
-  ]);
-  const customPhoto = showcase.find((item) => item.meta.slot === "community" && item.imagePath);
+  const [upcoming, featured] = await Promise.all([listUpcomingProjects(), getFeaturedPublic()]);
   const artwork = featured?.campaign.frontArtPath || featured?.campaign.coverPath;
   const artworkUrl = artwork ? mediaPublicUrl(artwork) : null;
 
@@ -43,33 +37,44 @@ export default async function CommunityProjectsPage() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Local Business Awareness Projects</p>
           <h1 className="mt-4 font-serif text-4xl leading-[1.1] text-[#202820] sm:text-5xl lg:text-6xl">One postcard.<br /><span className="text-[#255b39]">A whole community.</span></h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#202820]/75 md:text-lg">Reach nearby households alongside other local businesses. We handle the design, printing and delivery, and feature your business online.</p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <TrackedLink href={quoteHref} event="quote_click" label="feature-business" className="btn w-full sm:w-auto">Have Your Business Featured →</TrackedLink>
-            <a href="#projects" className="btn-line w-full sm:w-auto">See Upcoming Projects</a>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#202820]/75 md:text-lg">Discover the businesses and offers close to home, or put your own business on the neighbourhood's next shared postcard.</p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Link href="/local" className="btn w-full sm:w-auto">Explore Local Offers <span aria-hidden="true">→</span></Link>
+            <TrackedLink href={quoteHref} event="quote_click" label="feature-business" className="btn-line w-full sm:w-auto">Have Your Business Featured</TrackedLink>
           </div>
-          <p className="mt-5 text-sm text-[#202820]/75">Looking for local services and deals? <Link href="/local" className="inline-flex min-h-11 items-center font-semibold text-[#255b39] underline underline-offset-4">Explore Local Offers →</Link></p>
+          <a href="#projects" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#255b39] underline decoration-[#255b39]/30 underline-offset-4">See Upcoming Projects <span aria-hidden="true">↓</span></a>
         </div>
-        <figure className="overflow-hidden rounded-[1.5rem] bg-[#e7eee4]">
-          <img src={customPhoto?.imagePath ? mediaPublicUrl(customPhoto.imagePath) : "/images/print-product-spread.jpg"} alt={customPhoto?.subtitle || "Printed marketing materials and postcards"} className="aspect-[4/3] w-full object-cover md:aspect-[5/4]" decoding="async" />
+        <figure className="relative isolate overflow-hidden rounded-[1.75rem] bg-[#173d2b] shadow-card">
+          <img src="/images/community-postcard-stacks.webp" alt="Stacks of printed Last Stop Mail shared community postcards ready for distribution" className="aspect-[4/3] w-full object-cover object-center md:aspect-[5/4]" decoding="async" />
+          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#102b1e]/95 to-transparent px-5 pb-5 pt-14 text-white sm:px-7 sm:pb-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-white/85">Behind the postcard</p>
+            <p className="mt-1 font-serif text-xl sm:text-2xl">Real businesses. Real print runs.</p>
+          </figcaption>
         </figure>
       </section>
 
-      <section className="border-y border-[#ddd2bc] bg-[#e7eee4]">
-        <ul className="shell grid gap-4 px-4 py-6 sm:grid-cols-3 sm:gap-6">
+      <section className="border-y border-[#ddd2bc] bg-[#e7eee4]" aria-label="Project benefits">
+        <ul className="shell grid gap-5 px-4 py-6 sm:grid-cols-3 sm:gap-6">
           {[
-            ["Shared cost", "Split the printing and delivery investment."],
-            ["One business per industry", "Subject to category availability and campaign terms."],
-            ["Print + online", "Design, delivery and digital exposure included."],
-          ].map(([heading, body]) => (
-            <li key={heading}><h2 className="font-serif text-xl text-[#173d2b]">{heading}</h2><p className="mt-1 text-sm leading-relaxed text-[#202820]/75">{body}</p></li>
+            ["cost", "Shared cost", "Share the printing and delivery investment."],
+            ["shield", "Industry exclusivity", "One business per industry, subject to availability."],
+            ["phone", "Print + online", "Design, delivery and a digital listing included."],
+          ].map(([icon, heading, body]) => (
+            <li key={heading} className="flex items-start gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#255b39]"><ProjectIcon name={icon} /></span>
+              <div><h2 className="font-serif text-xl text-[#173d2b]">{heading}</h2><p className="mt-1 text-sm leading-relaxed text-[#202820]/75">{body}</p></div>
+            </li>
           ))}
         </ul>
       </section>
 
       <section id="projects" className="shell scroll-mt-28 px-4 py-10 md:py-14">
-        <h2 className="font-serif text-3xl leading-tight text-[#202820] md:text-4xl">Find an Opportunity in Your Community.</h2>
-        <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#202820]/70">See which projects are accepting businesses and check availability for your industry.</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div><p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">For local businesses</p>
+            <h2 className="font-serif text-3xl leading-tight text-[#202820] md:text-4xl">Find an opportunity in your community.</h2>
+            <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#202820]/75">Choose a project that serves the households you want to reach.</p></div>
+          {upcoming.length > 0 ? <span className="rounded-full border border-[#b8cbb6] bg-[#e7eee4] px-4 py-2 text-sm font-semibold text-[#173d2b]">{upcoming.length} upcoming {upcoming.length === 1 ? "project" : "projects"}</span> : null}
+        </div>
         {upcoming.length === 0 ? (
           <div className="mt-5 rounded-[1rem] bg-[#e7eee4] px-6 py-6">
             <h3 className="font-serif text-2xl text-[#173d2b]">Let us know where you work.</h3>
@@ -86,44 +91,39 @@ export default async function CommunityProjectsPage() {
             </div>
           </div>
         ) : (
-          <ul className="cp-opportunity mt-6">
+          <ul className="mt-7 grid gap-5 md:grid-cols-2">
             {upcoming.map((project) => {
               const city = project.city || project.neighbourhood || project.name;
-              const communityLine = project.communities.trim();
+              const communityLine = project.communities.trim() || "To be announced";
               const window = formatMonthRange(project.startsOn, project.endsOn);
-              const availability = project.industries.trim() || "Accepting Businesses";
+              const availability = project.industries.trim() || "Accepting businesses";
+              const projectHref = quoteHref + "&city=" + encodeURIComponent(city);
 
               return (
-                <li key={project.id} className="cp-opportunity-card">
-                  <p className="cp-opportunity-status">{availability}</p>
-                  <h3 className="cp-opportunity-title font-serif text-[#202820]">{city}</h3>
-                  {communityLine ? (
-                    <p className="cp-opportunity-meta">
-                      <span className="cp-opportunity-label">Communities</span>
-                      {communityLine}
-                    </p>
-                  ) : null}
-                  {window ? (
-                    <p className="cp-opportunity-meta">
-                      <span className="cp-opportunity-label">Estimated distribution</span>
-                      {window}
-                    </p>
-                  ) : null}
-                  {project.distributionQty ? (
-                    <p className="cp-opportunity-meta">
-                      <span className="cp-opportunity-label">Planned household coverage</span>
-                      {project.distributionQty}
-                    </p>
-                  ) : null}
-                  <div className="cp-opportunity-actions">
-                    <TrackedLink
-                      href="/quote?service=Local%20business%20awareness%20project"
-                      event="quote_click"
-                      label={`availability-${project.slug}`}
-                      className="btn"
-                    >
-                      Check Availability
-                    </TrackedLink>
+                <li key={project.id} className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#c8d6c5] bg-white shadow-sm transition-shadow hover:shadow-card">
+                  <div className="relative isolate overflow-hidden bg-[#173d2b] px-6 py-6 text-white sm:px-7">
+                    <svg aria-hidden="true" className="pointer-events-none absolute -right-5 -top-6 -z-10 h-44 w-44 text-white/10" viewBox="0 0 160 160" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="80" cy="80" r="70"/><circle cx="80" cy="80" r="49"/><circle cx="80" cy="80" r="28"/><path d="M0 80h160M80 0v160M24 24l112 112M136 24 24 136"/></svg>
+                    <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold"><span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[#d1e9bf]"/>{availability}</div>
+                    <h3 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">{city}</h3>
+                    <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-white/90"><span className="mt-0.5 shrink-0"><ProjectIcon name="pin" /></span>{communityLine}</p>
+                  </div>
+                  <div className="flex flex-1 flex-col p-6 sm:p-7">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="rounded-xl bg-[#f4f6f0] p-4">
+                        <span className="text-[#255b39]"><ProjectIcon name="calendar" /></span>
+                        <p className="mt-2 text-xs font-medium text-[#202820]/70">Estimated delivery</p>
+                        <p className="mt-1 text-base font-semibold text-[#202820]">{window || "To be announced"}</p>
+                      </div>
+                      <div className="rounded-xl bg-[#f4f6f0] p-4">
+                        <span className="text-[#255b39]"><ProjectIcon name="home" /></span>
+                        <p className="mt-2 text-xs font-medium text-[#202820]/70">Planned household reach</p>
+                        <p className="mt-1 text-base font-semibold text-[#202820]">{project.distributionQty || "To be confirmed"}</p>
+                      </div>
+                    </div>
+                    <p className="mt-5 flex items-start gap-2 text-sm leading-relaxed text-[#202820]/75"><span className="mt-0.5 shrink-0 text-[#255b39]"><ProjectIcon name="shield" /></span>One business per industry. Ask us if your category is available.</p>
+                    <div className="mt-auto pt-5">
+                      <TrackedLink href={projectHref} event="quote_click" label={`availability-${project.slug}`} className="btn w-full justify-center gap-2">Check Availability <span aria-hidden="true">→</span></TrackedLink>
+                    </div>
                   </div>
                 </li>
               );
@@ -131,6 +131,22 @@ export default async function CommunityProjectsPage() {
           </ul>
         )}
 
+      </section>
+
+      <section className="shell px-4 pb-10 md:pb-14" aria-labelledby="included-title">
+        <div className="rounded-[1.75rem] border border-[#d3ddcf] bg-[#e7eee4] p-6 sm:p-8 md:p-10">
+          <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Included with participation</p><h2 id="included-title" className="mt-2 font-serif text-3xl leading-tight text-[#173d2b] md:text-4xl">Everything you need to get discovered.</h2><p className="mt-2 text-sm leading-relaxed text-[#202820]/75">One shared campaign, from the first design to the online offers page.</p></div>
+          <ul className="mt-6 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ["design","Professional ad design","A design made for your business."],
+              ["print","Printing included","Your ad on the shared community postcard."],
+              ["pin","Targeted delivery","Reach the selected neighbourhoods."],
+              ["phone","Online offers page","A place to revisit your business and offers."],
+              ["qr","Scannable QR code","Connect residents to the digital edition."],
+              ["shield","Industry exclusivity","One business per industry, subject to availability."],
+            ].map(([icon, heading, body]) => <li key={heading} className="flex gap-3 rounded-xl bg-white/70 p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#255b39]"><ProjectIcon name={icon} /></span><div><h3 className="text-sm font-semibold text-[#173d2b]">{heading}</h3><p className="mt-1 text-sm leading-relaxed text-[#202820]/75">{body}</p></div></li>)}
+          </ul>
+        </div>
       </section>
 
       <section id="how-it-works" className="border-y border-[#ddd2bc] bg-[#f7f4ec]">
@@ -178,11 +194,27 @@ export default async function CommunityProjectsPage() {
           <h2 className="font-serif text-3xl md:text-4xl">Ready to reach your community?</h2>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/85">Tell us your industry and location. We’ll help you find the right project.</p>
           <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <TrackedLink href={quoteHref} event="quote_click" label="final-availability" className="btn w-full bg-white text-[#255b39] hover:bg-[#e7eee4] sm:w-auto">Check Availability in Your City →</TrackedLink>
+            <TrackedLink href={quoteHref} event="quote_click" label="final-availability" className="btn w-full bg-white text-[#255b39] hover:bg-[#e7eee4] sm:w-auto">Have Your Business Featured →</TrackedLink>
+            <Link href="/local" className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/60 px-5 text-sm font-semibold text-white hover:bg-white/10">Explore Local Offers</Link>
             <a href={`mailto:${site.inquiriesEmail}`} className="inline-flex min-h-11 items-center px-4 font-semibold text-white underline underline-offset-4">Get in Touch</a>
           </div>
         </div>
       </section>
     </main>
   );
+}
+
+function ProjectIcon({ name }: { name: string }) {
+  const paths: Record<string, React.ReactNode> = {
+    cost: <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M16 14h2"/></>,
+    shield: <><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    phone: <><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></>,
+    pin: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></>,
+    home: <><path d="m3 10 9-7 9 7v11H3zM9 21v-7h6v7"/></>,
+    design: <><path d="m14 4 6 6-9 9-7 1 1-7 9-9Zm-2 2 6 6M5 13l6 6"/></>,
+    print: <><path d="M6 8V3h12v5M6 17H3v-8h18v8h-3"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M17 11h1"/></>,
+    qr: <><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4h-7v-3m7-4v1"/></>,
+  };
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name] || paths.shield}</svg>;
 }

@@ -4,7 +4,6 @@ import { ProjectGallery } from "@/components/community/ProjectGallery";
 import { PriceList, ServiceCards } from "@/components/marketing";
 import { TrackedLink } from "@/components/TrackedLink";
 import { listContent } from "@/lib/content";
-import { getFeaturedPublic } from "@/lib/db";
 import { deliveryOptionPhotos } from "@/lib/delivery-assets";
 import { mediaPublicUrl } from "@/lib/media-url";
 import { pageMeta } from "@/lib/seo";
@@ -30,12 +29,13 @@ export default async function HomePage() {
   );
 
   const deliveryPhotos = deliveryOptionPhotos(showcase);
-  const featured = await getFeaturedPublic();
-  const artwork = featured?.campaign.frontArtPath || featured?.campaign.coverPath;
+  // Keep the previously displayed printing photo on full-service direct mail.
+  serviceImages["/direct-mail"] = serviceImages["/printing"] || "/images/print-product-spread.jpg";
+  serviceImages["/printing"] = "/images/printing/brochures.jpg";
+  serviceImages["/community-projects"] = "/images/community-postcard-stacks.webp";
   if (!serviceImages["/delivery"]) {
     serviceImages["/delivery"] = deliveryPhotos.doorToDoor?.src || deliveryPhotos.neighbourhoodMail?.src || "/images/printing/door-hangers.jpg";
   }
-  if (!serviceImages["/community-projects"] && artwork) serviceImages["/community-projects"] = mediaPublicUrl(artwork);
 
   return (
     <main className="home-page">
@@ -160,7 +160,7 @@ export default async function HomePage() {
           </div>
           <div className="flex flex-col gap-3">
             <Link href="/local" className="btn">
-              Explore Local Businesses →
+              Explore Local Offers →
             </Link>
             <Link href="/community-projects" className="btn-line">
               See Our Community Projects
