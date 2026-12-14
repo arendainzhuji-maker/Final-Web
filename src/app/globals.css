@@ -5021,8 +5021,10 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
 }
 .local-page .edition-land-visual img,
 .edition-land-visual img {
-  object-fit: contain;
-  padding: clamp(0.45rem, 1vw, 0.85rem);
+  /* Community cover photography should fill the frame; SVG illustrations remain unchanged. */
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
   background: #e8eee6;
 }
 .edition-land-copy { padding: clamp(1.5rem, 3vw, 2.3rem); }
@@ -5061,23 +5063,19 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
 .cg .cg-biz-cover.is-fit-photo::before {
   content: "";
   position: absolute;
-  inset: -1.5rem;
-  background-image: var(--cg-photo);
-  background-size: cover;
-  background-position: center;
-  filter: blur(18px) saturate(.75) brightness(.58);
-  transform: scale(1.11);
+  inset: 0;
+  background: #1e2b27;
   pointer-events: none;
 }
 .cg .cg-biz-cover.is-fit-photo > img {
   position: relative;
   z-index: 1;
-  object-fit: contain;
-  object-position: center !important;
+  object-fit: cover;
+  object-position: center 65% !important;
   height: 100%;
   width: 100%;
-  padding: .22rem;
-  filter: drop-shadow(0 4px 14px rgba(0,0,0,.2));
+  padding: 0;
+  filter: none;
 }
 .cg .cg-biz-body {
   min-height: 11.75rem;
@@ -5162,12 +5160,8 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
   content: "";
   position: absolute;
   z-index: 0;
-  inset: -1.8rem;
-  background-image: var(--ss-front-photo);
-  background-size: cover;
-  background-position: center;
-  filter: blur(22px) brightness(.52) saturate(.7);
-  transform: scale(1.2);
+  inset: 0;
+  background: #1d2928;
 }
  .ss-front-image {
   position: absolute;
@@ -5176,9 +5170,10 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: contain;
-  object-position: center;
-  filter: drop-shadow(0 0 20px rgba(0, 0, 0, .18));
+  /* Crop the tall project photo to the front panel instead of letterboxing it. */
+  object-fit: cover;
+  object-position: center 65%;
+  filter: none;
 }
 .ss-front-caption {
   position: absolute;
@@ -5258,9 +5253,9 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
 .ss-gallery-trigger > img {
   width: 100%;
   height: 100%;
-  padding: .12rem;
-  object-fit: contain;
-  object-position: center;
+  padding: 0;
+  object-fit: cover;
+  object-position: var(--ss-gallery-focus, center);
   transition: transform 420ms var(--motion-ease);
 }
 .ss-gallery-trigger:focus-visible { outline: 3px solid #f0e2b8; outline-offset: -4px; }
@@ -5594,9 +5589,15 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
   width: 100%;
   height: 100%;
   max-height: none;
+  /* Preserve uncropped text on original printed advertisement artwork. */
   object-fit: contain;
   object-position: center;
   transition: transform 430ms var(--motion-ease);
+}
+.offer-card-cover.is-fit-photo .offer-card-cover-image {
+  /* Real project photographs fill the tile edge-to-edge. */
+  object-fit: cover;
+  object-position: center 65%;
 }
 .offer-card-fallback {
   display:flex;
