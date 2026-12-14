@@ -7,7 +7,7 @@ import type { DemoKind } from "@/lib/demo-offers";
 import { CONSENT_TEXT, site } from "@/lib/config";
 import type { PublicAd, PublicCampaign } from "@/lib/types";
 import { formatDate, formatMonth } from "@/lib/format";
-import { isSurfaceSociety } from "@/lib/public-visibility";
+import { getBusinessWebsiteMedia } from "@/lib/business-website-media";
 import { NewsletterForm } from "./NewsletterForm";
 import { TrackedLink } from "./TrackedLink";
 
@@ -427,16 +427,15 @@ function OfferCard({
 }) {
   const [saved, setSaved] = useState(false);
   const [mediaFailed, setMediaFailed] = useState(false);
+  const [websitePhotoFailed, setWebsitePhotoFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
-  const showSurfacePhoto = isSurfaceSociety(ad.name);
-  const coverSrc = showSurfacePhoto
-    ? "https://surfacesociety.ca/assets/img/photos/hero.jpg"
-    : !ad.imagePath ? "" : /^https?:\/\//.test(ad.imagePath) || (ad.imagePath.startsWith("/") && !ad.imagePath.startsWith("/api/"))
-      ? ad.imagePath : `/api/media/${encodeURIComponent(ad.imagePath)}`;
-  const logoSrc = showSurfacePhoto
-    ? "https://surfacesociety.ca/assets/img/logo-badge.png"
-    : !ad.logoPath ? "" : /^https?:\/\//.test(ad.logoPath) || (ad.logoPath.startsWith("/") && !ad.logoPath.startsWith("/api/"))
-      ? ad.logoPath : `/api/media/${encodeURIComponent(ad.logoPath)}`;
+  const websiteCover = getBusinessWebsiteMedia(ad.id)?.photos[0];
+  const activeWebsiteCover = websiteCover && !websitePhotoFailed ? websiteCover : undefined;
+  const coverSrc = activeWebsiteCover?.src
+    || (!ad.imagePath ? "" : /^https?:\/\//.test(ad.imagePath) || (ad.imagePath.startsWith("/") && !ad.imagePath.startsWith("/api/"))
+      ? ad.imagePath : `/api/media/${encodeURIComponent(ad.imagePath)}`);
+  const logoSrc = !ad.logoPath ? "" : /^https?:\/\//.test(ad.logoPath) || (ad.logoPath.startsWith("/") && !ad.logoPath.startsWith("/api/"))
+    ? ad.logoPath : `/api/media/${encodeURIComponent(ad.logoPath)}`;
   useEffect(() => {
     const sync = () => setSaved(readSaved().includes(ad.id));
     sync();
@@ -450,21 +449,21 @@ function OfferCard({
   const hasOffer = activeOffer(ad, past);
   return (
     <article className="offer-card flex h-full flex-col overflow-hidden bg-[#fffdf8]">
-      <div className={`offer-card-cover${showSurfacePhoto ? " is-fit-photo" : ""}`}
-        style={showSurfacePhoto ? { "--offer-cover-photo": `url("${coverSrc}")` } as CSSProperties : undefined}>
+      <div className={`offer-card-cover${activeWebsiteCover ? " is-fit-photo" : ""}`}
+        style={activeWebsiteCover ? { "--offer-cover-photo": `url("${coverSrc}")`, "--offer-focal": activeWebsiteCover.position || "center" } as CSSProperties : undefined}>
         <Link href={cardHref(ad)} className="offer-card-cover-link" aria-label={`View ${ad.name}`}>
           {ad.demonstration ? (
             <DemoArt kind={ad.illustration || "clean"} />
           ) : coverSrc && !mediaFailed ? (
             <img
               src={coverSrc}
-              alt={showSurfacePhoto ? "Surface Society charcoal marble metallic epoxy floor" : `${ad.name} advertisement`}
+              alt={activeWebsiteCover ? activeWebsiteCover.alt : `${ad.name} advertisement`}
               width={ad.imageWidth || 960}
               height={ad.imageHeight || 720}
               loading="lazy"
               decoding="async"
               className="offer-card-cover-image"
-              onError={() => setMediaFailed(true)}
+              onError={() => activeWebsiteCover ? setWebsitePhotoFailed(true) : setMediaFailed(true)}
             />
           ) : (
             <span className="offer-card-fallback">
