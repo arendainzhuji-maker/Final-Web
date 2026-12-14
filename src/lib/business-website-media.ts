@@ -4,7 +4,7 @@
  * If a business offers no stable approved images, preserve its original ad artwork.
  */
 export type BusinessWebsitePhoto = { src: string; alt: string; label: string; position?: string };
-export type BusinessWebsiteMedia = { name: string; website: string; photos: BusinessWebsitePhoto[] };
+export type BusinessWebsiteMedia = { name: string; website: string; photos: BusinessWebsitePhoto[]; photoSource?: "provided" };
 export const BUSINESS_WEBSITE_MEDIA: Record<string, BusinessWebsiteMedia> = {
   "fdc67c4f-b927-4236-b94a-7967944c703f": {
     "name": "The UPS Store #618",
@@ -81,7 +81,13 @@ export const BUSINESS_WEBSITE_MEDIA: Record<string, BusinessWebsiteMedia> = {
   "94114628-deb8-4d65-981f-1dfaeb9e7c82": {
     "name": "Galaxy Painting Ltd.",
     "website": "https://www.facebook.com/galaxypaintingltd/",
-    "photos": []
+    "photoSource": "provided",
+    "photos": [{
+      "src": "/images/businesses/galaxy-painting/green-feature-wall.webp",
+      "alt": "Interior feature wall with floor-to-ceiling dark green decorative paneling",
+      "label": "Dark green feature wall",
+      "position": "center 54%"
+    }]
   },
   "45357476-15a1-4c0d-b237-ec1fea128a03": {
     "name": "Lach Construction",
