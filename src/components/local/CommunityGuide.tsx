@@ -224,9 +224,14 @@ function CollectionCard({
         </div>
         {ad.description ? <p className="cg-biz-desc">{ad.description}</p> : null}
         {hasOffer ? (
-          <p className="cg-biz-offer">
-            <span>{ad.offerHeadline}</span>
-          </p>
+          <div className="cg-biz-offer" aria-label={`Community offer: ${ad.offerHeadline}`}>
+            <div className="cg-biz-offer-header">
+              <span className="cg-biz-offer-mark" aria-hidden="true">✦</span>
+              <span>Community offer</span>
+              <span className="cg-biz-offer-edition">Last Stop Mail</span>
+            </div>
+            <p className="cg-biz-offer-value">{ad.offerHeadline}</p>
+          </div>
         ) : null}
         <div className="cg-biz-actions">
           <OfferActions
