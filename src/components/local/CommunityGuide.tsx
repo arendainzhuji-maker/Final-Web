@@ -16,7 +16,7 @@ import { IMAGE_STANDARDS } from "@/lib/image-standards";
 import { formatMonth } from "@/lib/format";
 import { packByAdUnits, postcardPageMeta } from "@/lib/postcard-layout";
 import type { PublicAd, PublicCampaign } from "@/lib/types";
-import { isSurfaceSociety } from "@/lib/public-visibility";
+import { getBusinessWebsiteMedia } from "@/lib/business-website-media";
 
 const AD = IMAGE_STANDARDS.postcardAd;
 const COVER = IMAGE_STANDARDS.businessCover;
@@ -148,23 +148,22 @@ function CollectionCard({
   const [coverFailed, setCoverFailed] = useState(false);
   const [adArtFailed, setAdArtFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
-  const coverPhoto = isSurfaceSociety(ad.name)
-    ? "https://surfacesociety.ca/assets/img/photos/hero.jpg"
-    : mediaUrl(ad.heroImagePath, 800);
+  const websitePhoto = getBusinessWebsiteMedia(ad.id)?.photos[0];
+  const coverPhoto = websitePhoto?.src || mediaUrl(ad.heroImagePath, 800);
   const adArt = mediaUrl(ad.imagePath, 600);
   const logo = mediaUrl(ad.logoPath, 200);
   const hasOffer = Boolean(ad.offerHeadline && !ad.offerExpired && !past);
   const viewHref = hasOffer && ad.offerHref ? ad.offerHref : ad.href;
   const viewLabel = hasOffer ? "View Offer" : "View Business";
-  const fitCover = isSurfaceSociety(ad.name);
-  const hasCroppableCover = (Boolean(ad.heroImagePath) || fitCover) && !coverFailed;
+  const fitCover = Boolean(websitePhoto);
+  const hasCroppableCover = Boolean(coverPhoto) && !coverFailed;
 
   return (
     <article className={`cg-biz${hasOffer ? " has-offer" : ""}`} ref={(node) => observe?.(node, ad, "collection")}>
       <Link
         href={ad.href}
         className={`cg-biz-cover${hasCroppableCover ? " is-photo" : " is-ad-fallback"}${fitCover && hasCroppableCover ? " is-fit-photo" : ""}`}
-        style={fitCover ? { "--cg-photo": `url("${coverPhoto}")` } as CSSProperties : undefined}
+        style={fitCover ? { "--cg-photo": `url("${coverPhoto}")`, "--business-focal": websitePhoto?.position || "center" } as CSSProperties : undefined}
         onClick={onOpen}
         aria-label={`View business: ${ad.name}`}
       >
@@ -174,7 +173,7 @@ function CollectionCard({
             alt=""
             width={COVER.width}
             height={COVER.height}
-            style={{ objectPosition: `${ad.heroFocalX ?? 50}% ${ad.heroFocalY ?? 50}%` }}
+            style={{ objectPosition: websitePhoto?.position || `${ad.heroFocalX ?? 50}% ${ad.heroFocalY ?? 50}%` }}
             onError={() => setCoverFailed(true)}
           />
         ) : adArt && !adArtFailed ? (
