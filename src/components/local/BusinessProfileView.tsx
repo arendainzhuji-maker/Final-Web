@@ -4,6 +4,9 @@ import { OfferActions } from "@/components/Directory";
 import { TrackedLink } from "@/components/TrackedLink";
 import { AdLightbox } from "@/components/local/AdLightbox";
 import { SurfaceSocietyShowcase } from "@/components/local/SurfaceSocietyShowcase";
+import { BusinessWebsiteHero } from "@/components/local/BusinessWebsiteHero";
+import { BusinessWebsiteShowcase } from "@/components/local/BusinessWebsiteShowcase";
+import { getBusinessWebsiteMedia } from "@/lib/business-website-media";
 import { isSurfaceSociety } from "@/lib/public-visibility";
 import { formatDate } from "@/lib/format";
 import { phoneHref, publicWebsite } from "@/lib/offer-action";
@@ -41,7 +44,9 @@ export function BusinessProfileView({
 }) {
   const theme = profileTheme(ad);
   const surfaceSociety = isSurfaceSociety(ad.name);
-  const heroPhoto = surfaceSociety ? "https://surfacesociety.ca/assets/img/photos/hero.jpg" : theme.photo;
+  const websiteMedia = getBusinessWebsiteMedia(ad.id);
+  const featuredPhoto = websiteMedia?.photos[0];
+  const heroPhoto = featuredPhoto?.src || theme.photo;
   const { primary, secondary } = profileActions(ad, preview);
   const logo = mediaUrl(ad.logoPath);
   const postcard = !ad.placeholderArt && ad.imagePath ? mediaUrl(ad.imagePath) : "";
@@ -80,20 +85,11 @@ export function BusinessProfileView({
           <OfferActions id={ad.id} campaignId={campaign.id} name={ad.name} saveLabel={activeOffer ? "offer" : "business"} />
         </div>
 
-        <section className={`bp-hero bp-hero-${theme.style}${heroPhoto ? " has-photo" : ""}${surfaceSociety ? " ss-front" : ""}`} style={heroStyle}>
-          {surfaceSociety ? (
-            <div className="ss-front-media" style={{ "--ss-front-photo": `url("${heroPhoto}")` } as CSSProperties}>
-              <img
-                className="ss-front-image"
-                src={heroPhoto}
-                alt="Surface Society charcoal marble epoxy flooring with a glossy reflective finish"
-                width={1100}
-                height={1333}
-                decoding="async"
-                fetchPriority="high"
-              />
-              <span className="ss-front-caption">Featured metallic epoxy project</span>
-            </div>
+        <section className={`bp-hero bp-hero-${theme.style}${heroPhoto ? " has-photo" : ""}${featuredPhoto ? " ss-front" : ""}`} style={heroStyle}>
+          {featuredPhoto ? (
+            <BusinessWebsiteHero src={featuredPhoto.src} alt={featuredPhoto.alt}
+              label={featuredPhoto.label} position={featuredPhoto.position}
+              name={ad.name} />
           ) : heroPhoto ? (
             <div className="bp-hero-photo" style={{ backgroundImage: `url(${heroPhoto})` }} aria-hidden="true" />
           ) : null}
@@ -258,7 +254,7 @@ export function BusinessProfileView({
               </section>
             ) : null}
 
-            {surfaceSociety ? <SurfaceSocietyShowcase offerHref={activeOffer ? offerHref : undefined} /> : null}
+            {surfaceSociety ? <SurfaceSocietyShowcase offerHref={activeOffer ? offerHref : undefined} /> : <BusinessWebsiteShowcase id={ad.id} name={ad.name} preview={preview} />}
 
             {postcard ? (
               <section className="bp-section bp-featured">
