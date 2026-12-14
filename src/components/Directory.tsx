@@ -212,8 +212,10 @@ export function OfferActions({
       try {
         await navigator.share({ title: name, url });
         return;
-      } catch {
-        return;
+      } catch (error) {
+        // A cancelled native share is intentional; other failures should fall
+        // back to the copy-link action instead of silently doing nothing.
+        if ((error as { name?: string })?.name === "AbortError") return;
       }
     }
     try {
@@ -252,7 +254,7 @@ export function OfferActions({
         <button type="button" className="cg-icon-btn" aria-label="Share" title="Share" onClick={() => void share()}>
           <ShareIcon />
         </button>
-        {note ? <span className="sr-only" role="status" aria-live="polite">{note}</span> : null}
+        {note ? <span className="cg-biz-feedback" role="status" aria-live="polite">{note}</span> : null}
       </div>
     );
   }
