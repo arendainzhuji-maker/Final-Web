@@ -5076,7 +5076,7 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 65% !important;
+  object-position: var(--business-focal, center) !important;
   padding: 0;
   filter: none;
 }
@@ -5598,9 +5598,9 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
   transition: transform 430ms var(--motion-ease);
 }
 .offer-card-cover.is-fit-photo .offer-card-cover-image {
-  /* Real project photographs fill the tile edge-to-edge. */
+  /* Real business photography fills the tile; postcard artwork remains uncropped. */
   object-fit: cover;
-  object-position: center 65%;
+  object-position: var(--offer-focal, center);
 }
 .offer-card-fallback {
   display:flex;
@@ -5638,4 +5638,107 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
 }
 @media (prefers-reduced-motion:reduce) {
   .offer-card-cover-image { transform:none !important; transition:none !important; }
+}
+
+
+/* Verified advertiser media — shared across every published business profile. */
+.business-site-front-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  padding: 2rem;
+  background: radial-gradient(circle at 80% 0%, #457a54, transparent 50%), #173d2b;
+  color: #fffdf8;
+  text-align: center;
+}
+.business-site-front-fallback span {
+  font-size: .67rem;
+  font-weight: 750;
+  letter-spacing: .17em;
+}
+.business-site-front-fallback strong {
+  font-family: Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.business-site-gallery .ss-gallery-card img {
+  object-fit: cover;
+  padding: 0;
+  object-position: var(--ss-gallery-focus, center);
+}
+.ss-gallery.business-site-gallery.is-single {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+}
+.ss-gallery.business-site-gallery.is-single .ss-gallery-card.is-feature {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 26rem;
+}
+.ss-gallery.business-site-gallery.is-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+.ss-gallery.business-site-gallery.is-pair .ss-gallery-card.is-feature {
+  grid-column: auto;
+  grid-row: auto;
+  aspect-ratio: 4 / 3;
+}
+.ss-gallery.business-site-gallery.is-pair .ss-gallery-card:not(.is-feature) {
+  aspect-ratio: 4 / 3;
+}
+.business-site-gallery-unavailable {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .5rem;
+  height: 100%;
+  width: 100%;
+  padding: 1.1rem;
+  background: linear-gradient(145deg, #173d2b, #325c42);
+  color: #fffdf8;
+  text-decoration: none;
+  line-height: 1.25;
+}
+.business-site-gallery-unavailable span { font-family: Georgia, serif; font-size: 1.2rem; }
+.business-site-gallery-unavailable small { font-size: .78rem; opacity: .85; }
+.business-site-gallery-unavailable:focus-visible {
+  outline: 3px solid #f5eac4;
+  outline-offset: -3px;
+}
+.business-site-empty {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1.1rem, 2.5vw, 2rem);
+  min-height: 8rem;
+  border-radius: .6rem;
+  background: linear-gradient(130deg, #e9f0e6, #f8f7ef);
+  border: 1px solid #c9d7c9;
+}
+.business-site-empty span { font-size: 2rem; color: #255b39; }
+.business-site-empty p { max-width: 48ch; font-size: .93rem; line-height: 1.5; color: #395847; }
+@media (max-width: 650px) {
+  .ss-gallery.business-site-gallery.is-pair {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .ss-gallery.business-site-gallery.is-pair .ss-gallery-card {
+    aspect-ratio: 16 / 10;
+  }
+  .ss-gallery.business-site-gallery.is-single .ss-gallery-card.is-feature {
+    aspect-ratio: 4 / 3;
+  }
+  .business-site-empty { align-items: flex-start; }
 }
