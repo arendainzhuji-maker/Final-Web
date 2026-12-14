@@ -5068,12 +5068,15 @@ details[open] > .dm-faq-summary .dm-faq-indicator::after {
   pointer-events: none;
 }
 .cg .cg-biz-cover.is-fit-photo > img {
-  position: relative;
+  /* Absolute positioning prevents a tall source photo from creating a second grid row. */
+  position: absolute;
+  inset: 0;
+  display: block;
   z-index: 1;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center 65% !important;
-  height: 100%;
-  width: 100%;
   padding: 0;
   filter: none;
 }
