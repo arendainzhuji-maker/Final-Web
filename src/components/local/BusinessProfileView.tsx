@@ -3,6 +3,11 @@ import Link from "next/link";
 import { OfferActions } from "@/components/Directory";
 import { TrackedLink } from "@/components/TrackedLink";
 import { AdLightbox } from "@/components/local/AdLightbox";
+import { SurfaceSocietyShowcase } from "@/components/local/SurfaceSocietyShowcase";
+import { BusinessWebsiteHero } from "@/components/local/BusinessWebsiteHero";
+import { BusinessWebsiteShowcase } from "@/components/local/BusinessWebsiteShowcase";
+import { getBusinessWebsiteMedia } from "@/lib/business-website-media";
+import { isSurfaceSociety } from "@/lib/public-visibility";
 import { formatDate } from "@/lib/format";
 import { phoneHref, publicWebsite } from "@/lib/offer-action";
 import { mediaUrl, profileActions, profileTheme } from "@/lib/profile-appearance";
@@ -38,6 +43,10 @@ export function BusinessProfileView({
   preview?: boolean;
 }) {
   const theme = profileTheme(ad);
+  const surfaceSociety = isSurfaceSociety(ad.name);
+  const websiteMedia = getBusinessWebsiteMedia(ad.id);
+  const featuredPhoto = websiteMedia?.photos[0];
+  const heroPhoto = featuredPhoto?.src || theme.photo;
   const { primary, secondary } = profileActions(ad, preview);
   const logo = mediaUrl(ad.logoPath);
   const postcard = !ad.placeholderArt && ad.imagePath ? mediaUrl(ad.imagePath) : "";
@@ -76,8 +85,14 @@ export function BusinessProfileView({
           <OfferActions id={ad.id} campaignId={campaign.id} name={ad.name} saveLabel={activeOffer ? "offer" : "business"} />
         </div>
 
-        <section className={`bp-hero bp-hero-${theme.style}`} style={heroStyle}>
-          {theme.photo ? <div className="bp-hero-photo" style={{ backgroundImage: `url(${theme.photo})` }} aria-hidden="true" /> : null}
+        <section className={`bp-hero bp-hero-${theme.style}${heroPhoto ? " has-photo" : ""}${featuredPhoto ? " ss-front" : ""}`} style={heroStyle}>
+          {featuredPhoto ? (
+            <BusinessWebsiteHero src={featuredPhoto.src} alt={featuredPhoto.alt}
+              label={featuredPhoto.label} position={featuredPhoto.position}
+              name={ad.name} />
+          ) : heroPhoto ? (
+            <div className="bp-hero-photo" style={{ backgroundImage: `url(${heroPhoto})` }} aria-hidden="true" />
+          ) : null}
           <div className="bp-hero-wash" aria-hidden="true" />
           <div className="bp-hero-glow" aria-hidden="true" />
           <div className="bp-hero-pattern" aria-hidden="true" />
@@ -238,6 +253,8 @@ export function BusinessProfileView({
                 </ul>
               </section>
             ) : null}
+
+            {surfaceSociety ? <SurfaceSocietyShowcase offerHref={activeOffer ? offerHref : undefined} /> : <BusinessWebsiteShowcase id={ad.id} name={ad.name} preview={preview} />}
 
             {postcard ? (
               <section className="bp-section bp-featured">

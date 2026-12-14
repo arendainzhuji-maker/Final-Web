@@ -46,6 +46,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     : (await listPublicCampaigns()).flatMap((edition) => {
         const current = editionIsCurrent(edition.campaign.status, edition.campaign.endsOn);
         const businesses = edition.ads.filter((ad) => !ad.placeholder && !ad.placeholderArt);
+        // Preserve offline QR destinations, but do not advertise empty editions to crawlers.
+        if (businesses.length === 0) return [];
         const path = editionHref(edition.campaign.slug, edition.campaign.neighbourhood);
         const entries: MetadataRoute.Sitemap = [
           {

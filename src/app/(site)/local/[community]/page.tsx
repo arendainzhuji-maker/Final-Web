@@ -36,7 +36,7 @@ export async function generateMetadata({
     title: `${name} Community Editions | Last Stop Mail`,
     description: `Discover local favourites and special offers in ${name}.`,
     path: `/local/${community}`,
-    noindex: !hasBusinesses && editions.length === 0,
+    noindex: !hasBusinesses,
   });
 }
 
@@ -76,8 +76,8 @@ export default async function CommunityDirectoryPage({
           neighbourhoods: [],
           theme: (editionCoverDefs.find((item) => item.communitySlug === community)?.theme || "st-albert") as "st-albert",
           city: record?.city || "",
-          href: editionHref(edition.campaign.slug, edition.campaign.neighbourhood),
-          status: edition.campaign.status === "archived" ? ("archived" as const) : ("open" as const),
+          href: edition.ads.some((ad) => !ad.placeholder) ? editionHref(edition.campaign.slug, edition.campaign.neighbourhood) : null,
+          status: !edition.ads.some((ad) => !ad.placeholder) ? ("coming-soon" as const) : edition.campaign.status === "archived" ? ("archived" as const) : ("open" as const),
           campaign: edition.campaign,
           coverImage: edition.campaign.coverPath ? `/api/media/${encodeURIComponent(edition.campaign.coverPath)}` : null,
           featuredNeighbourhoods: (edition.campaign.communities || "")

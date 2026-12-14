@@ -1,6 +1,6 @@
 import { communitySlugFor, editionHref } from "@/lib/communities";
 import { mediaPublicUrl } from "@/lib/media-url";
-import type { PublicCampaign } from "@/lib/types";
+import type { PublicAd, PublicCampaign } from "@/lib/types";
 
 export type EditionCoverTheme = "rosenthal" | "glastonbury" | "st-albert" | "calgary";
 
@@ -123,7 +123,7 @@ function neighbourhoodsFor(def: EditionCoverDef, campaign: PublicCampaign | null
 }
 
 export function bindEditionCovers(
-  campaigns: { campaign: PublicCampaign }[],
+  campaigns: { campaign: PublicCampaign; ads?: PublicAd[] }[],
   communityNeighbourhoods: Record<string, string> = {},
 ): BoundEditionCover[] {
   const used = new Set<string>();
@@ -146,10 +146,11 @@ export function bindEditionCovers(
       };
     }
     const archived = match.campaign.status === "archived";
+    const hasPublicAds = !match.ads || match.ads.some((ad) => !ad.placeholder);
     return {
       ...def,
-      href: editionHref(match.campaign.slug, match.campaign.neighbourhood),
-      status: archived ? ("archived" as const) : ("open" as const),
+      href: hasPublicAds ? editionHref(match.campaign.slug, match.campaign.neighbourhood) : null,
+      status: !hasPublicAds ? ("coming-soon" as const) : archived ? ("archived" as const) : ("open" as const),
       campaign: match.campaign,
       coverImage: match.campaign.coverPath ? mediaPublicUrl(match.campaign.coverPath) : null,
       featuredNeighbourhoods,

@@ -16,6 +16,7 @@ import { IMAGE_STANDARDS } from "@/lib/image-standards";
 import { formatMonth } from "@/lib/format";
 import { packByAdUnits, postcardPageMeta } from "@/lib/postcard-layout";
 import type { PublicAd, PublicCampaign } from "@/lib/types";
+import { getBusinessWebsiteMedia } from "@/lib/business-website-media";
 
 const AD = IMAGE_STANDARDS.postcardAd;
 const COVER = IMAGE_STANDARDS.businessCover;
@@ -59,6 +60,8 @@ function PostcardAd({
   previewMode?: boolean;
 }) {
   const art = mediaUrl(ad.imagePath, 800);
+  const [artFailed, setArtFailed] = useState(false);
+  const hasArt = Boolean(art && !artFailed);
   const hasOffer = Boolean(ad.offerHeadline && !ad.offerExpired && !past);
   const support = hasOffer ? ad.offerHeadline! : ad.tagline || ad.category || "Local business";
   const srcSet = adSrcSet(ad.imagePath);
@@ -66,7 +69,7 @@ function PostcardAd({
 
   return (
     <article
-      className={`cg-ad cg-ad-postcard${art ? "" : " is-fallback"}${double ? " is-double" : ""}`}
+      className={`cg-ad cg-ad-postcard${hasArt ? "" : " is-fallback"}${double ? " is-double" : ""}`}
       ref={(node) => observe?.(node, ad, "postcard")}
     >
       <Link
@@ -87,8 +90,8 @@ function PostcardAd({
           );
         }}
       >
-        <span className="cg-ad-art" aria-hidden={art ? undefined : true}>
-          {art ? (
+        <span className="cg-ad-art" aria-hidden={hasArt ? undefined : true}>
+          {hasArt ? (
             <img
               src={art}
               srcSet={srcSet}
@@ -99,6 +102,7 @@ function PostcardAd({
               loading="lazy"
               decoding="async"
               draggable={false}
+              onError={() => setArtFailed(true)}
             />
           ) : (
             <span
@@ -141,19 +145,25 @@ function CollectionCard({
   observe?: (node: HTMLElement | null, ad: GuideAd, surface: "postcard" | "collection") => void;
   previewMode?: boolean;
 }) {
-  const coverPhoto = mediaUrl(ad.heroImagePath, 800);
+  const [coverFailed, setCoverFailed] = useState(false);
+  const [adArtFailed, setAdArtFailed] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const websitePhoto = getBusinessWebsiteMedia(ad.id)?.photos[0];
+  const coverPhoto = websitePhoto?.src || mediaUrl(ad.heroImagePath, 800);
   const adArt = mediaUrl(ad.imagePath, 600);
   const logo = mediaUrl(ad.logoPath, 200);
   const hasOffer = Boolean(ad.offerHeadline && !ad.offerExpired && !past);
   const viewHref = hasOffer && ad.offerHref ? ad.offerHref : ad.href;
   const viewLabel = hasOffer ? "View Offer" : "View Business";
-  const hasCroppableCover = Boolean(ad.heroImagePath);
+  const fitCover = Boolean(websitePhoto);
+  const hasCroppableCover = Boolean(coverPhoto) && !coverFailed;
 
   return (
     <article className={`cg-biz${hasOffer ? " has-offer" : ""}`} ref={(node) => observe?.(node, ad, "collection")}>
       <Link
         href={ad.href}
-        className={`cg-biz-cover${hasCroppableCover ? " is-photo" : " is-ad-fallback"}`}
+        className={`cg-biz-cover${hasCroppableCover ? " is-photo" : " is-ad-fallback"}${fitCover && hasCroppableCover ? " is-fit-photo" : ""}`}
+        style={fitCover ? { "--cg-photo": `url("${coverPhoto}")`, "--business-focal": websitePhoto?.position || "center" } as CSSProperties : undefined}
         onClick={onOpen}
         aria-label={`View business: ${ad.name}`}
       >
@@ -163,9 +173,10 @@ function CollectionCard({
             alt=""
             width={COVER.width}
             height={COVER.height}
-            style={{ objectPosition: `${ad.heroFocalX ?? 50}% ${ad.heroFocalY ?? 50}%` }}
+            style={{ objectPosition: websitePhoto?.position || `${ad.heroFocalX ?? 50}% ${ad.heroFocalY ?? 50}%` }}
+            onError={() => setCoverFailed(true)}
           />
-        ) : adArt ? (
+        ) : adArt && !adArtFailed ? (
           <img
             src={adArt}
             srcSet={adSrcSet(ad.imagePath)}
@@ -174,6 +185,7 @@ function CollectionCard({
             width={ad.imageWidth || AD.width}
             height={ad.imageHeight || AD.height}
             className="cg-biz-ad-thumb"
+            onError={() => setAdArtFailed(true)}
           />
         ) : (
           <span
@@ -190,12 +202,15 @@ function CollectionCard({
             <em>{ad.tagline || ad.category || "Local business"}</em>
           </span>
         )}
+        {hasCroppableCover && fitCover ? (
+          <span className="cg-biz-cover-label" aria-hidden="true">Local spotlight</span>
+        ) : null}
       </Link>
       <div className="cg-biz-body">
         <div className="cg-biz-identity">
-          {logo ? (
+          {logo && !logoFailed ? (
             <span className="cg-biz-logo">
-              <img src={logo} alt="" width={500} height={500} />
+              <img src={logo} alt="" width={500} height={500} onError={() => setLogoFailed(true)} />
             </span>
           ) : null}
           <div className="cg-biz-identity-copy">
@@ -209,9 +224,14 @@ function CollectionCard({
         </div>
         {ad.description ? <p className="cg-biz-desc">{ad.description}</p> : null}
         {hasOffer ? (
-          <p className="cg-biz-offer">
-            <span>{ad.offerHeadline}</span>
-          </p>
+          <div className="cg-biz-offer" aria-label={`Community offer: ${ad.offerHeadline}`}>
+            <div className="cg-biz-offer-header">
+              <span className="cg-biz-offer-mark" aria-hidden="true">✦</span>
+              <span>Community offer</span>
+              <span className="cg-biz-offer-edition">Last Stop Mail</span>
+            </div>
+            <p className="cg-biz-offer-value">{ad.offerHeadline}</p>
+          </div>
         ) : null}
         <div className="cg-biz-actions">
           <OfferActions
@@ -223,7 +243,7 @@ function CollectionCard({
             shareUrl={ad.href}
           />
           <Link href={viewHref} className="cg-biz-view" onClick={onOpen}>
-            {viewLabel}
+            {viewLabel} <span className="cg-biz-arrow" aria-hidden="true">↗</span>
           </Link>
         </div>
       </div>
@@ -504,6 +524,13 @@ export function CommunityGuide({
           {monthLabel ? ` · ${monthLabel}` : ""}
         </p>
         {past ? <p className="mt-2 text-sm text-[#202820]/70">This edition has ended. Businesses remain available; offers may no longer be active.</p> : null}
+        <div className="cg-intro-actions">
+          <a href="#local-business-directory" className="cg-intro-jump">
+            Explore {ads.length} local {ads.length === 1 ? "business" : "businesses"}
+            <span aria-hidden="true">↓</span>
+          </a>
+          <span className="cg-intro-action-note">Or browse the original community postcard below</span>
+        </div>
       </header>
 
       {pages.length > 0 ? (
@@ -550,6 +577,7 @@ export function CommunityGuide({
                       key={`page-${index}`}
                       className="cg-page"
                       aria-hidden={index !== page}
+                      inert={index !== page}
                     >
                       <article className={`cg-postcard cg-count-${Math.min(group.length, 4)}`}>
                         <header className="cg-postcard-head">
@@ -618,15 +646,23 @@ export function CommunityGuide({
         </p>
       )}
 
-      <div className="cg-collection mt-10">
-        <h2 className="font-serif text-3xl text-[#202820] md:text-4xl">Meet Your Local Businesses.</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#202820]/70">
-          Browse every participating business without swiping. Search by name, service or offer.
-        </p>
-        <div className="mt-4 flex flex-col gap-3 md:flex-row">
+      <div id="local-business-directory" className="cg-collection mt-10">
+        <div className="cg-collection-heading">
+          <div>
+            <p className="cg-section-eyebrow">Your neighbourhood directory <span aria-hidden="true">·</span> {ads.length} local {ads.length === 1 ? "business" : "businesses"}</p>
+            <h2 className="font-serif text-3xl text-[#202820] md:text-4xl">Meet Your Local Businesses.</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#202820]/70">
+              Discover the people and businesses behind this edition. Search by name, service or offer.
+            </p>
+          </div>
+          <span className="cg-collection-emblem" aria-hidden="true">M<span>LOCAL EDITION</span></span>
+        </div>
+        <div className="cg-filter-row mt-4 flex flex-col gap-3 md:flex-row">
           <label className="block flex-1 text-sm text-[#202820]">
             <span className="sr-only">Search businesses</span>
             <input
+              type="search"
+              enterKeyHint="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="field w-full"
@@ -644,8 +680,18 @@ export function CommunityGuide({
             </select>
           </label>
         </div>
+        {(query || category !== "All") ? (
+          <p className="cg-results-status" role="status" aria-live="polite">
+            Showing {filtered.length} of {ads.length} {ads.length === 1 ? "business" : "businesses"}
+          </p>
+        ) : null}
         {filtered.length === 0 ? (
-          <p className="mt-6 text-sm text-[#202820]/70">No businesses match that search.</p>
+          <div className="cg-empty-state">
+            <p>No businesses match that search.</p>
+            <button type="button" className="cg-clear-filters" onClick={() => { setQuery(""); setCategory("All"); }}>
+              Clear filters <span aria-hidden="true">↗</span>
+            </button>
+          </div>
         ) : (
           <ul className="cg-collection-grid mt-5">
             {filtered.map((ad) => (

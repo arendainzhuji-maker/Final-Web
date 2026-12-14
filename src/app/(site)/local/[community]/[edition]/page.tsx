@@ -105,6 +105,17 @@ export default async function LocalEditionPage({
   const past = !editionIsCurrent(result.campaign.status, result.campaign.endsOn);
   const realAds = result.ads.filter((ad) => !ad.placeholder || Boolean(previewRequested && session));
   const liveAds = realAds.filter((ad) => !ad.placeholder);
+  // Keep a helpful destination for previously printed QR codes while
+  // hiding empty public editions from active browsing.
+  if (!previewRequested && liveAds.length === 0) {
+    return (
+      <LocalComingSoon
+        sourcePath={`/local/${community}/${edition}`}
+        subscribed={query.subscribed === "1"}
+        subError={query.subError || ""}
+      />
+    );
+  }
   const demonstrate = allowDemonstration(query.preview, session) && liveAds.length === 0;
   const sourceAds = liveAds.length
     ? liveAds

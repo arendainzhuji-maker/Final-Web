@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LocalNewsletter } from "@/components/Directory";
 import { JsonLd } from "@/components/JsonLd";
 import { EditionCoverGrid } from "@/components/local/EditionCoverGrid";
@@ -52,16 +53,20 @@ export default async function LocalIndexPage({
       />
       <section className="local-intro hero-wash shell px-4 pb-5 pt-2 text-center md:pb-6">
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#255b39]">Good Things Grow Locally.</p>
-        <h1 className="mx-auto mt-3 max-w-4xl font-serif text-[clamp(2.1rem,1rem+4.5vw,4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[#202820]">
-          Local Businesses Proudly Serving
-          <span className="block text-[#255b39]">Your Community.</span>
+        <h1 className="mx-auto mt-3 max-w-4xl font-serif text-[clamp(2.4rem,1rem+4.5vw,4.35rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[#202820]">
+          Discover Local Businesses
+          <span className="block text-[#255b39]">&amp; Offers.</span>
         </h1>
         <p className="mx-auto mt-4 max-w-2xl font-serif text-base leading-relaxed text-[#202820]/70 md:text-lg">
-          Discover local favourites, explore special offers and support the businesses in your neighbourhood.
+          Explore businesses and offers featured in Last Stop Mail&apos;s neighbourhood campaigns.
         </p>
+        <div className="local-intro-actions mt-6 flex flex-wrap items-center justify-center gap-3">
+          <a href="#community-editions" className="btn">Explore Local Businesses <span className="nudge" aria-hidden="true">→</span></a>
+          <Link href="/quote?service=Local%20business%20awareness%20project" className="btn-line">Have Your Business Featured <span className="nudge" aria-hidden="true">→</span></Link>
+        </div>
       </section>
 
-      <section className="local-editions shell px-4 pb-6 pt-1">
+      <section id="community-editions" className="local-editions shell px-4 pb-6 pt-1">
         <EditionCoverGrid covers={covers} />
       </section>
 

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { editionHref, isExampleDestination } from "@/lib/communities";
 import type { DemoKind } from "@/lib/demo-offers";
 import { CONSENT_TEXT, site } from "@/lib/config";
 import type { PublicAd, PublicCampaign } from "@/lib/types";
 import { formatDate, formatMonth } from "@/lib/format";
+import { getBusinessWebsiteMedia } from "@/lib/business-website-media";
 import { NewsletterForm } from "./NewsletterForm";
 import { TrackedLink } from "./TrackedLink";
 
@@ -26,15 +27,22 @@ export function readSaved() {
   if (typeof window === "undefined") return [] as string[];
   try {
     const parsed = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]") as unknown;
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+    return Array.isArray(parsed) ? [...new Set(parsed.filter((id): id is string => typeof id === "string" && id.trim().length > 0))] : [];
   } catch {
     return [];
   }
 }
 
-export function writeSaved(ids: string[]) {
-  localStorage.setItem(SAVED_KEY, JSON.stringify(ids));
-  window.dispatchEvent(new Event("lsm-saved"));
+export function writeSaved(ids: string[]): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify([...new Set(ids)]));
+    window.dispatchEvent(new Event("lsm-saved"));
+    return true;
+  } catch {
+    // Private browsing or browser settings can disable local storage.
+    return false;
+  }
 }
 
 function trackSave(ad: GuideAd, campaignId?: string) {
@@ -52,7 +60,7 @@ function trackSave(ad: GuideAd, campaignId?: string) {
       community: ad.communitySlug || "",
     }),
     keepalive: true,
-  });
+  }).catch(() => {});
 }
 
 export function ResidentHero() {
@@ -134,7 +142,7 @@ export function LocalNewsletter({
   initialError?: string;
 }) {
   return (
-    <section className="mt-10 rounded-2xl bg-[#173d2b] px-5 py-6 text-[#f4f1ea] sm:px-7">
+    <section className="local-newsletter mt-10 rounded-2xl bg-[#173d2b] px-5 py-6 text-[#f4f1ea] sm:px-7">
       <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/70">Your neighbourhood. Your inbox.</p>
       <h2 className="mt-1 font-serif text-3xl text-white">More Local. More to Discover.</h2>
       <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/80">
@@ -176,7 +184,14 @@ export function OfferActions({
   const idleLabel = saveLabel === "business" ? "Save Business" : "Save Offer";
 
   useEffect(() => {
-    setSaved(readSaved().includes(id));
+    const sync = () => setSaved(readSaved().includes(id));
+    sync();
+    window.addEventListener("lsm-saved", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("lsm-saved", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, [id]);
 
   async function share() {
@@ -197,8 +212,10 @@ export function OfferActions({
       try {
         await navigator.share({ title: name, url });
         return;
-      } catch {
-        return;
+      } catch (error) {
+        // A cancelled native share is intentional; other failures should fall
+        // back to the copy-link action instead of silently doing nothing.
+        if ((error as { name?: string })?.name === "AbortError") return;
       }
     }
     try {
@@ -223,8 +240,12 @@ export function OfferActions({
           onClick={() => {
             const current = readSaved();
             const nextSaved = !current.includes(id);
-            writeSaved(nextSaved ? [id, ...current] : current.filter((item) => item !== id));
+            if (!writeSaved(nextSaved ? [id, ...current] : current.filter((item) => item !== id))) {
+              setNote("Saving is unavailable in this browser.");
+              return;
+            }
             setSaved(nextSaved);
+            setNote("");
             if (nextSaved) trackSave({ id, name, campaignId } as GuideAd, campaignId);
           }}
         >
@@ -233,7 +254,7 @@ export function OfferActions({
         <button type="button" className="cg-icon-btn" aria-label="Share" title="Share" onClick={() => void share()}>
           <ShareIcon />
         </button>
-        {note ? <span className="sr-only">{note}</span> : null}
+        {note ? <span className="cg-biz-feedback" role="status" aria-live="polite">{note}</span> : null}
       </div>
     );
   }
@@ -247,8 +268,12 @@ export function OfferActions({
         onClick={() => {
           const current = readSaved();
           const nextSaved = !current.includes(id);
-          writeSaved(nextSaved ? [id, ...current] : current.filter((item) => item !== id));
+          if (!writeSaved(nextSaved ? [id, ...current] : current.filter((item) => item !== id))) {
+            setNote("Saving is unavailable in this browser.");
+            return;
+          }
           setSaved(nextSaved);
+          setNote("");
           if (nextSaved) trackSave({ id, name, campaignId } as GuideAd, campaignId);
         }}
       >
@@ -258,7 +283,7 @@ export function OfferActions({
       <button type="button" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-[#255b39]" onClick={() => void share()}>
         Share
       </button>
-      {note ? <p className="text-sm text-[#202820]/70">{note}</p> : null}
+      {note ? <p role="status" aria-live="polite" className="text-sm text-[#202820]/70">{note}</p> : null}
     </div>
   );
 }
@@ -403,25 +428,53 @@ function OfferCard({
   showCommunity: boolean;
 }) {
   const [saved, setSaved] = useState(false);
+  const [mediaFailed, setMediaFailed] = useState(false);
+  const [websitePhotoFailed, setWebsitePhotoFailed] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const websiteCover = getBusinessWebsiteMedia(ad.id)?.photos[0];
+  const activeWebsiteCover = websiteCover && !websitePhotoFailed ? websiteCover : undefined;
+  const coverSrc = activeWebsiteCover?.src
+    || (!ad.imagePath ? "" : /^https?:\/\//.test(ad.imagePath) || (ad.imagePath.startsWith("/") && !ad.imagePath.startsWith("/api/"))
+      ? ad.imagePath : `/api/media/${encodeURIComponent(ad.imagePath)}`);
+  const logoSrc = !ad.logoPath ? "" : /^https?:\/\//.test(ad.logoPath) || (ad.logoPath.startsWith("/") && !ad.logoPath.startsWith("/api/"))
+    ? ad.logoPath : `/api/media/${encodeURIComponent(ad.logoPath)}`;
   useEffect(() => {
-    setSaved(readSaved().includes(ad.id));
+    const sync = () => setSaved(readSaved().includes(ad.id));
+    sync();
+    window.addEventListener("lsm-saved", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("lsm-saved", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, [ad.id]);
   const hasOffer = activeOffer(ad, past);
   return (
     <article className="offer-card flex h-full flex-col overflow-hidden bg-[#fffdf8]">
-      <div className="relative overflow-hidden bg-[#e7eee4] p-2">
-        {ad.demonstration ? (
-          <DemoArt kind={ad.illustration || "clean"} />
-        ) : (
-          <img
-            src={ad.imagePath.startsWith("/") && !ad.imagePath.startsWith("/api/") ? ad.imagePath : `/api/media/${encodeURIComponent(ad.imagePath)}`}
-            alt={`${ad.name} advertisement`}
-            width={ad.imageWidth || undefined}
-            height={ad.imageHeight || undefined}
-            loading="lazy"
-            className="mx-auto h-auto max-h-64 w-full object-contain"
-          />
-        )}
+      <div className={`offer-card-cover${activeWebsiteCover ? " is-fit-photo" : ""}`}
+        style={activeWebsiteCover ? { "--offer-cover-photo": `url("${coverSrc}")`, "--offer-focal": activeWebsiteCover.position || "center" } as CSSProperties : undefined}>
+        <Link href={cardHref(ad)} className="offer-card-cover-link" aria-label={`View ${ad.name}`}>
+          {ad.demonstration ? (
+            <DemoArt kind={ad.illustration || "clean"} />
+          ) : coverSrc && !mediaFailed ? (
+            <img
+              src={coverSrc}
+              alt={activeWebsiteCover ? activeWebsiteCover.alt : `${ad.name} advertisement`}
+              width={ad.imageWidth || 960}
+              height={ad.imageHeight || 720}
+              loading="lazy"
+              decoding="async"
+              className="offer-card-cover-image"
+              onError={() => activeWebsiteCover ? setWebsitePhotoFailed(true) : setMediaFailed(true)}
+            />
+          ) : (
+            <span className="offer-card-fallback">
+              <span className="offer-card-fallback-kicker">Last Stop Mail · Local Business</span>
+              <strong>{ad.name}</strong>
+              <small>{ad.category || "Community business"}</small>
+            </span>
+          )}
+        </Link>
         {ad.demonstration ? <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-[#173d2b]">Demonstration</span> : null}
         <button
           type="button"
@@ -431,7 +484,7 @@ function OfferCard({
           onClick={() => {
             const current = readSaved();
             const nextSaved = !current.includes(ad.id);
-            writeSaved(nextSaved ? [ad.id, ...current] : current.filter((item) => item !== ad.id));
+            if (!writeSaved(nextSaved ? [ad.id, ...current] : current.filter((item) => item !== ad.id))) return;
             setSaved(nextSaved);
             if (nextSaved) trackSave(ad, campaignId);
           }}
@@ -441,24 +494,33 @@ function OfferCard({
       </div>
       <div className="flex flex-1 flex-col px-4 py-4">
         <div className="flex items-center gap-3">
-          {ad.logoPath ? (
-            <img src={ad.logoPath.startsWith("/") && !ad.logoPath.startsWith("/api/") ? ad.logoPath : `/api/media/${encodeURIComponent(ad.logoPath)}`} alt="" className="h-10 w-10 object-contain" />
+          {logoSrc && !logoFailed ? (
+            <img src={logoSrc} alt="" loading="lazy" onError={() => setLogoFailed(true)}
+              className="h-10 w-10 shrink-0 rounded-md bg-white object-contain" />
           ) : null}
           <div className="min-w-0">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#255b39]">{ad.category}</p>
-            <h3 className="truncate font-serif text-xl text-[#202820]">{ad.name}</h3>
+            <h3 className="font-serif text-xl leading-snug text-[#202820]">{ad.name}</h3>
           </div>
         </div>
         {showCommunity && ad.communityName ? <p className="mt-2 text-xs text-[#202820]/60">{ad.communityName}</p> : null}
-        {hasOffer ? <p className="mt-3 font-serif text-lg leading-snug text-[#173d2b]">{ad.offerHeadline?.split("\n")[0]}</p> : <p className="mt-3 text-sm text-[#202820]/70">Local business spotlight</p>}
-        {ad.description ? <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#202820]/80">{ad.description}</p> : null}
-        {past || ad.offerExpired ? (
-          <p className="mt-2 text-sm text-[#202820]/70">
-            {ad.offerExpiresOn ? `Offer ended ${formatDate(ad.offerExpiresOn)}.` : "This offer is no longer active."}
-          </p>
-        ) : null}
-        <Link href={cardHref(ad)} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#255b39]">
-          {ad.offerHeadline ? "View offer" : "View business"} <span aria-hidden="true">→</span>
+        {ad.description ? <p className="offer-card-description mt-3 line-clamp-2 text-sm leading-relaxed text-[#202820]/80">{ad.description}</p> : null}
+        {hasOffer ? (
+          <div className="offer-card-perk">
+            <p className="offer-card-perk-label"><span aria-hidden="true">✦</span> Community offer</p>
+            <p className="offer-card-perk-value">{ad.offerHeadline}</p>
+          </div>
+        ) : ad.offerHeadline ? (
+          <div className="offer-card-perk is-ended">
+            <p className="offer-card-perk-label">Previous offer</p>
+            <p className="offer-card-perk-value">{ad.offerHeadline}</p>
+            <p className="offer-card-perk-expired">{ad.offerExpiresOn ? `Ended ${formatDate(ad.offerExpiresOn)}` : "This offer is no longer active"}</p>
+          </div>
+        ) : (
+          <p className="offer-card-no-perk">Discover this local business</p>
+        )}
+        <Link href={cardHref(ad)} className="offer-card-visit">
+          {hasOffer ? "View offer details" : "View business"} <span aria-hidden="true">↗</span>
         </Link>
       </div>
     </article>
@@ -488,35 +550,63 @@ export function SavedOffers({ samples = [] }: { samples?: GuideAd[] }) {
   const [ads, setAds] = useState<GuideAd[] | null>(null);
 
   useEffect(() => {
-    const ids = readSaved();
-    if (ids.length === 0) {
-      setAds([]);
-      return;
-    }
-    const extras = samples.filter((ad) => ids.includes(ad.id));
-    const controller = new AbortController();
-    void fetch("/api/local/saved", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ ids }),
-      signal: controller.signal,
-    })
-      .then((response) => response.json())
-      .then((body: { ads?: GuideAd[] }) => {
-        const live = body.ads || [];
-        const seen = new Set(live.map((ad) => ad.id));
-        setAds([...live, ...extras.filter((ad) => !seen.has(ad.id))]);
+    let request: AbortController | null = null;
+    function refresh() {
+      request?.abort();
+      const ids = readSaved();
+      if (ids.length === 0) {
+        setAds([]);
+        return;
+      }
+      const extras = samples.filter((ad) => ids.includes(ad.id));
+      const controller = new AbortController();
+      request = controller;
+      void fetch("/api/local/saved", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ids }),
+        signal: controller.signal,
       })
-      .catch(() => setAds(extras));
-    return () => controller.abort();
+        .then((response) => {
+          if (!response.ok) throw new Error("Unable to fetch saved offers");
+          return response.json();
+        })
+        .then((body: { ads?: GuideAd[] }) => {
+          if (controller.signal.aborted) return;
+          const live = Array.isArray(body.ads) ? body.ads : [];
+          const seen = new Set(live.map((ad) => ad.id));
+          setAds([...live, ...extras.filter((ad) => !seen.has(ad.id))]);
+        })
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) {
+            // Retain any authenticated preview samples when network access fails.
+            setAds(extras);
+          }
+        });
+    }
+    refresh();
+    window.addEventListener("lsm-saved", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      request?.abort();
+      window.removeEventListener("lsm-saved", refresh);
+      window.removeEventListener("storage", refresh);
+    };
   }, [samples]);
 
-  if (!ads) return <p className="mt-4 text-sm text-[#202820]/70">Opening your saved offers.</p>;
+  if (!ads) return <p className="saved-loading" role="status">Opening your saved offers…</p>;
   if (ads.length === 0) {
     return (
-      <p className="mt-4 max-w-md text-sm leading-relaxed text-[#202820]/75">
-        Save a business while you browse. It stays on this device, without an account.
-      </p>
+      <div className="saved-empty">
+        <span className="saved-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M12 6h16v28l-8-6-8 6V6z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <h3 className="font-serif">Nothing saved just yet.</h3>
+        <p>Browse your community editions and tap the bookmark on any business or offer you want to revisit.</p>
+        <Link href="/local" className="btn">Discover Local Offers <span aria-hidden="true">→</span></Link>
+      </div>
     );
   }
   return <OfferBoard ads={ads} showCommunity />;

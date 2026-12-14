@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "npx tsx --test src/lib/offer-action.test.ts src/lib/rsc-boundaries.test.ts src/lib/rotation.test.ts src/lib/ad-media.test.ts src/lib/image-standards.test.ts",
+    "test": "npx tsx --test src/lib/offer-action.test.ts src/lib/rsc-boundaries.test.ts src/lib/rotation.test.ts src/lib/ad-media.test.ts src/lib/image-standards.test.ts src/lib/public-visibility.test.ts src/lib/business-website-media.test.ts",
     "verify:profiles": "node scripts/verify-business-profiles.mjs",
     "verify:workflow": "npx tsx scripts/verify-admin-workflow.ts",
     "verify:compat": "node scripts/verify-production-compat.mjs",

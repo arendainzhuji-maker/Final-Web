@@ -88,7 +88,14 @@ export function OfferDetail({
   }, [action]);
 
   useEffect(() => {
-    setSaved(readSaved().includes(id));
+    const sync = () => setSaved(readSaved().includes(id));
+    sync();
+    window.addEventListener("lsm-saved", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("lsm-saved", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, [id]);
 
   function track(type: OfferButton["track"] | "offer_save" | "offer_share", label: string) {
@@ -104,7 +111,7 @@ export function OfferDetail({
   function toggleSave() {
     const current = readSaved();
     const next = !current.includes(id);
-    writeSaved(next ? [id, ...current] : current.filter((item) => item !== id));
+    if (!writeSaved(next ? [id, ...current] : current.filter((item) => item !== id))) return;
     setSaved(next);
     if (next) track("offer_save", headline[0] || name);
   }
