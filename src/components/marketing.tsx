@@ -149,18 +149,25 @@ const cards = [
   },
 ];
 
+const serviceFallbacks: Record<string, string> = {
+  "/direct-mail": "/images/printing/postcards.jpg",
+  "/printing": "/images/print-product-spread.jpg",
+  "/delivery": "/images/printing/door-hangers.jpg",
+  "/community-projects": "/images/printing/flyers.jpg",
+};
+
 export function ServiceCards({ images = {} }: { images?: Record<string, string> }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {cards.map((card) => (
-        <Link key={card.href} href={card.href} className={`lift watch group flex min-h-[18rem] flex-col overflow-hidden rounded-[1.75rem] p-7 ${card.className} ${card.hover}`}>
-          {images[card.href] ? <img src={images[card.href]} alt="" className="drift mb-6 h-36 w-full rounded-2xl object-cover" /> : null}
-          <p className={`font-serif text-sm tracking-[0.16em] ${card.muted}`}>{card.index}</p>
-          <h3 className="mt-3 font-serif text-3xl leading-tight">{card.title}</h3>
-          <p className={`mt-3 flex-1 text-base leading-relaxed ${card.muted}`}>{card.body}</p>
-          <span className={`mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold ${card.arrow}`}>
-            Learn more
-            <span className="nudge" aria-hidden="true">→</span>
+        <Link key={card.href} href={card.href} className="lift group relative isolate flex min-h-[16rem] flex-col justify-end overflow-hidden rounded-[1.5rem] bg-[#173d2b] p-6 text-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#255b39] sm:min-h-[20rem] sm:p-8">
+          <img src={images[card.href] || serviceFallbacks[card.href]} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
+          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#102b1e] via-[#102b1e]/85 to-[#102b1e]/20" />
+          <p className="mb-2 font-serif text-sm tracking-[0.16em] text-white/85">{card.index}</p>
+          <h3 className="max-w-lg font-serif text-2xl leading-tight sm:text-3xl">{card.title}</h3>
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/90 sm:text-base">{card.body}</p>
+          <span className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white">
+            Learn more <span className="nudge" aria-hidden="true">→</span>
           </span>
         </Link>
       ))}

@@ -1,128 +1,80 @@
 import type { Metadata } from "next";
-import { BeyondMailbox } from "@/components/community/BeyondMailbox";
+import Link from "next/link";
 import { CommunityFaq } from "@/components/community/CommunityFaq";
-import { CommunityTimeline } from "@/components/community/CommunityTimeline";
 import { ProjectGallery } from "@/components/community/ProjectGallery";
 import { JsonLd } from "@/components/JsonLd";
-import PostcardShowcase from "@/components/PostcardShowcase";
 import { TrackView } from "@/components/TrackView";
 import { TrackedLink } from "@/components/TrackedLink";
 import { communityFaqItems } from "@/lib/community-faq";
 import { site } from "@/lib/config";
-import { listUpcomingProjects } from "@/lib/db";
+import { listContent } from "@/lib/content";
+import { getFeaturedPublic, listUpcomingProjects } from "@/lib/db";
 import { formatMonthRange } from "@/lib/format";
+import { mediaPublicUrl } from "@/lib/media-url";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta, serviceJsonLd } from "@/lib/seo";
 
 const title = "Shared Postcard Advertising & Community Projects | Last Stop Mail";
-const description =
-  "Affordable shared postcard advertising for local businesses in Edmonton, Calgary, and St. Albert. Community postcard marketing with industry exclusivity and digital offer pages.";
+const description = "Affordable shared postcard advertising for local businesses in Edmonton, Calgary, and St. Albert. Community postcard marketing with industry exclusivity and digital offer pages.";
+const quoteHref = "/quote?service=Local%20business%20awareness%20project";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMeta({ title, description, path: "/community-projects" });
 
 export default async function CommunityProjectsPage() {
-  const upcoming = await listUpcomingProjects();
-
-  const benefits = [
-    ["Shared Marketing Investment", "Reach local households while sharing the cost of printing and distribution with other participating businesses."],
-    ["Industry Exclusivity", "Only one business per industry within each campaign, subject to category availability and agreed campaign terms."],
-    ["Professional Advertisement Design", "We take care of designing your advertisement to professionally represent your business."],
-    ["Targeted Neighbourhood Distribution", "Connect with households in selected communities where your business operates."],
-    ["Printing & Delivery Included", "We coordinate the printing, preparation and distribution of the community postcards."],
-    ["Physical & Digital Exposure", "Your business is featured on the physical postcard and our interactive online community platform."],
-    ["Fair Digital Visibility", "Rotating digital advertisement placements give participating businesses a fair opportunity to be discovered by local residents."],
-  ];
+  const [upcoming, showcase, featured] = await Promise.all([
+    listUpcomingProjects(),
+    listContent("showcase", true),
+    getFeaturedPublic(),
+  ]);
+  const customPhoto = showcase.find((item) => item.meta.slot === "community" && item.imagePath);
+  const artwork = featured?.campaign.frontArtPath || featured?.campaign.coverPath;
+  const artworkUrl = artwork ? mediaPublicUrl(artwork) : null;
 
   return (
     <main>
       <TrackView type="service_view" label="/community-projects" audience="advertiser" />
-      <JsonLd
-        data={[
-          serviceJsonLd({
-            name: "Local business awareness projects",
-            description,
-            path: "/community-projects",
-            serviceType: "Shared postcard advertising",
-          }),
-          breadcrumbJsonLd([
-            { name: "Home", path: "/" },
-            { name: "Community projects", path: "/community-projects" },
-          ]),
-          faqJsonLd(communityFaqItems),
-        ]}
-      />
+      <JsonLd data={[
+        serviceJsonLd({ name: "Local business awareness projects", description, path: "/community-projects", serviceType: "Shared postcard advertising" }),
+        breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Community projects", path: "/community-projects" }]),
+        faqJsonLd(communityFaqItems),
+      ]} />
 
-      <section className="hero-wash shell px-4 pb-6 pt-10 text-center md:pb-8 md:pt-14">
-        <p className="hero-line text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#255b39]">The Local Business Awareness Project</p>
-        <h1 className="cp-hero-title font-serif text-[#202820]">
-          <span className="hero-line">Local Businesses.</span>
-          <span className="hero-line text-[#255b39]">Stronger Communities.</span>
-        </h1>
-        <p className="hero-copy mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#202820]/75 md:text-lg">
-          Bringing local businesses together to reach nearby households, build awareness and grow within the communities they proudly serve.
-        </p>
-        <div className="hero-actions mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a href="/local" className="btn w-full sm:w-auto">
-            Explore Local Businesses →
-          </a>
-          <TrackedLink href="/quote?service=Local%20business%20awareness%20project" event="quote_click" label="feature-business" className="btn-line w-full sm:w-auto">
-            Have Your Business Featured →
-          </TrackedLink>
+      <section className="shell grid items-center gap-8 px-4 pb-10 pt-10 md:grid-cols-2 md:gap-12 md:pb-14 md:pt-16">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Local Business Awareness Projects</p>
+          <h1 className="mt-4 font-serif text-4xl leading-[1.1] text-[#202820] sm:text-5xl lg:text-6xl">One postcard.<br /><span className="text-[#255b39]">A whole community.</span></h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#202820]/75 md:text-lg">Reach nearby households alongside other local businesses. We handle the design, printing and delivery, and feature your business online.</p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <TrackedLink href={quoteHref} event="quote_click" label="feature-business" className="btn w-full sm:w-auto">Have Your Business Featured →</TrackedLink>
+            <a href="#projects" className="btn-line w-full sm:w-auto">See Upcoming Projects</a>
+          </div>
+          <p className="mt-5 text-sm text-[#202820]/75">Looking for local services and deals? <Link href="/local" className="inline-flex min-h-11 items-center font-semibold text-[#255b39] underline underline-offset-4">Explore Local Offers →</Link></p>
         </div>
-        <p className="mt-4 text-sm text-[#202820]/60">Proudly serving Edmonton & Calgary. Alberta focused.</p>
-        <div className="mx-auto mt-8 max-w-[540px] px-1">
-          <PostcardShowcase />
-        </div>
+        <figure className="overflow-hidden rounded-[1.5rem] bg-[#e7eee4]">
+          <img src={customPhoto?.imagePath ? mediaPublicUrl(customPhoto.imagePath) : "/images/print-product-spread.jpg"} alt={customPhoto?.subtitle || "Printed marketing materials and postcards"} className="aspect-[4/3] w-full object-cover md:aspect-[5/4]" decoding="async" />
+        </figure>
       </section>
 
-      <section className="shell px-4 pb-4 pt-8 text-center md:pt-10">
-        <h2 className="mx-auto max-w-3xl font-serif text-3xl leading-tight text-[#202820] md:text-5xl">One Postcard. A Whole Community.</h2>
-        <div className="mx-auto mt-4 max-w-2xl space-y-4 text-base leading-relaxed text-[#202820]/70">
-          <p>We believe strong communities are built by the local businesses that serve them.</p>
-          <p>
-            Our Local Business Awareness Projects bring businesses together on a shared postcard delivered to households throughout their community. By sharing the investment, local businesses can gain meaningful exposure without having to cover the entire cost of a traditional direct mail campaign.
-          </p>
-          <p>It&apos;s about helping residents discover the businesses around them, encouraging people to support local and creating opportunities for businesses to grow together.</p>
-        </div>
+      <section className="border-y border-[#ddd2bc] bg-[#e7eee4]">
+        <ul className="shell grid gap-4 px-4 py-6 sm:grid-cols-3 sm:gap-6">
+          {[
+            ["Shared cost", "Split the printing and delivery investment."],
+            ["One business per industry", "Subject to category availability and campaign terms."],
+            ["Print + online", "Design, delivery and digital exposure included."],
+          ].map(([heading, body]) => (
+            <li key={heading}><h2 className="font-serif text-xl text-[#173d2b]">{heading}</h2><p className="mt-1 text-sm leading-relaxed text-[#202820]/75">{body}</p></li>
+          ))}
+        </ul>
       </section>
 
-      <section className="cp-benefits mt-12 md:mt-16">
-        <div className="shell px-4 py-14 md:py-16">
-          <h2 className="max-w-3xl font-serif text-3xl leading-tight text-white md:text-5xl">Big Local Exposure. Shared Investment.</h2>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2">
-            {benefits.map(([title, body]) => (
-              <li key={title} className="watch flex gap-3">
-                <CheckIcon />
-                <div>
-                  <h3 className="text-base font-semibold text-white">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-white/75">{body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <div id="how-it-works">
-        <CommunityTimeline />
-      </div>
-
-      <BeyondMailbox />
-
-      <div id="projects">
-        <ProjectGallery />
-      </div>
-
-      <section className="shell px-4 py-16 md:py-20">
-        <h2 className="font-serif text-3xl leading-tight text-[#202820] md:text-5xl">Find an Opportunity in Your Community.</h2>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#202820]/70">
-          Community projects currently preparing to welcome participating businesses.
-        </p>
+      <section id="projects" className="shell scroll-mt-28 px-4 py-10 md:py-14">
+        <h2 className="font-serif text-3xl leading-tight text-[#202820] md:text-4xl">Find an Opportunity in Your Community.</h2>
+        <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#202820]/70">See which projects are accepting businesses and check availability for your industry.</p>
         {upcoming.length === 0 ? (
-          <div className="mt-8 rounded-[0.75rem] bg-[#e7eee4] px-6 py-8">
-            <h3 className="font-serif text-2xl text-[#173d2b]">Interested in bringing your business closer to your community?</h3>
+          <div className="mt-5 rounded-[1rem] bg-[#e7eee4] px-6 py-6">
+            <h3 className="font-serif text-2xl text-[#173d2b]">Let us know where you work.</h3>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#202820]/80">
-              Get in touch to learn about our upcoming projects in your area.
+              We can tell you about the next project and category availability.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <TrackedLink href="/quote?service=Local%20business%20awareness%20project" event="quote_click" label="future-interest" className="btn">
@@ -134,7 +86,7 @@ export default async function CommunityProjectsPage() {
             </div>
           </div>
         ) : (
-          <ul className="cp-opportunity mt-8">
+          <ul className="cp-opportunity mt-6">
             {upcoming.map((project) => {
               const city = project.city || project.neighbourhood || project.name;
               const communityLine = project.communities.trim();
@@ -178,37 +130,59 @@ export default async function CommunityProjectsPage() {
             })}
           </ul>
         )}
+
+      </section>
+
+      <section id="how-it-works" className="border-y border-[#ddd2bc] bg-[#f7f4ec]">
+        <div className="shell grid items-center gap-8 px-4 py-10 md:grid-cols-2 md:gap-12 md:py-14">
+          <div>
+            <h2 className="font-serif text-3xl leading-tight text-[#202820] md:text-4xl">How it works.</h2>
+            <ol className="mt-5 space-y-5">
+              {[
+                ["Choose your community", "Check availability for your industry in an upcoming project."],
+                ["Approve your ad", "We design your advertisement and prepare the shared postcard."],
+                ["Reach local households", "We coordinate distribution. Residents can scan the QR code to explore your business and offers online."],
+              ].map(([heading, body], i) => (
+                <li key={heading} className="flex gap-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#255b39] text-sm font-semibold text-white">{i + 1}</span>
+                  <div><h3 className="font-semibold text-[#202820]">{heading}</h3><p className="mt-1 text-sm leading-relaxed text-[#202820]/75">{body}</p></div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <figure className="overflow-hidden rounded-[1.25rem] border border-[#ddd2bc] bg-white p-3">
+            <img src={artworkUrl || "/images/printing/postcards.jpg"} alt={artworkUrl ? "Published Last Stop Mail community postcard artwork" : "Example printed postcards"} loading="lazy" decoding="async" className="aspect-[11/6] w-full rounded-lg object-contain" />
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 px-2 pt-2 text-sm text-[#202820]/75">
+              <span>{artworkUrl ? "A published community edition" : "Postcard format example"}</span>
+              <Link href="/local" className="inline-flex min-h-11 items-center font-semibold text-[#255b39] underline underline-offset-4">Explore local offers →</Link>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="shell px-4 pt-10 md:pt-14">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div><h2 className="font-serif text-3xl text-[#202820]">Explore our community projects.</h2><p className="mt-2 text-sm text-[#202820]/75">Browse published editions or see our planned communities.</p></div>
+          <Link href="/editions" className="btn-line">View Published Editions →</Link>
+        </div>
+        <details className="mt-5 rounded-[1rem] border border-[#ddd2bc]">
+          <summary className="min-h-12 cursor-pointer px-5 py-4 font-semibold text-[#255b39]">See planned communities</summary>
+          <ProjectGallery heading={false} />
+        </details>
       </section>
 
       <CommunityFaq />
 
-      <section className="shell px-4 pb-20">
-        <div className="rounded-[1.5rem] bg-[#e7eee4] px-6 py-10 text-center md:px-10">
-          <h2 className="font-serif text-3xl leading-tight text-[#173d2b] md:text-5xl">Let&apos;s Grow Locally, Together.</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#202820]/75">
-            Connect with your community, get your business discovered and be part of an upcoming Local Business Awareness Project.
-          </p>
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <TrackedLink href="/quote?service=Local%20business%20awareness%20project" event="quote_click" label="final-availability" className="btn w-full sm:w-auto">
-              Check Availability in Your City →
-            </TrackedLink>
-            <a href={`mailto:${site.inquiriesEmail}`} className="btn-line w-full sm:w-auto">
-              Get in Touch
-            </a>
+      <section className="shell px-4 pb-14">
+        <div className="rounded-[1.5rem] bg-[#173d2b] px-6 py-9 text-center text-white">
+          <h2 className="font-serif text-3xl md:text-4xl">Ready to reach your community?</h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/85">Tell us your industry and location. We’ll help you find the right project.</p>
+          <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <TrackedLink href={quoteHref} event="quote_click" label="final-availability" className="btn w-full bg-white text-[#255b39] hover:bg-[#e7eee4] sm:w-auto">Check Availability in Your City →</TrackedLink>
+            <a href={`mailto:${site.inquiriesEmail}`} className="inline-flex min-h-11 items-center px-4 font-semibold text-white underline underline-offset-4">Get in Touch</a>
           </div>
-          <p className="mt-4 text-sm text-[#202820]/60">{site.inquiriesEmail}</p>
         </div>
       </section>
     </main>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <span className="mt-0.5 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-white/15 text-white" aria-hidden="true">
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-        <path d="M3 7.2 5.8 10 11 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </span>
   );
 }

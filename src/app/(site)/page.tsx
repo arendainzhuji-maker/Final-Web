@@ -4,6 +4,8 @@ import { ProjectGallery } from "@/components/community/ProjectGallery";
 import { PriceList, ServiceCards } from "@/components/marketing";
 import { TrackedLink } from "@/components/TrackedLink";
 import { listContent } from "@/lib/content";
+import { getFeaturedPublic } from "@/lib/db";
+import { deliveryOptionPhotos } from "@/lib/delivery-assets";
 import { mediaPublicUrl } from "@/lib/media-url";
 import { pageMeta } from "@/lib/seo";
 
@@ -26,6 +28,14 @@ export default async function HomePage() {
       .filter((item) => item.imagePath && item.meta.slot)
       .map((item) => [`/${item.meta.slot === "community" ? "community-projects" : item.meta.slot}`, mediaPublicUrl(item.imagePath!)]),
   );
+
+  const deliveryPhotos = deliveryOptionPhotos(showcase);
+  const featured = await getFeaturedPublic();
+  const artwork = featured?.campaign.frontArtPath || featured?.campaign.coverPath;
+  if (!serviceImages["/delivery"]) {
+    serviceImages["/delivery"] = deliveryPhotos.doorToDoor?.src || deliveryPhotos.neighbourhoodMail?.src || "/images/printing/door-hangers.jpg";
+  }
+  if (!serviceImages["/community-projects"] && artwork) serviceImages["/community-projects"] = mediaPublicUrl(artwork);
 
   return (
     <main className="home-page">
