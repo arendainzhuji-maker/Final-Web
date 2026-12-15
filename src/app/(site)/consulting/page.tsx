@@ -85,10 +85,10 @@ export default function ConsultingPage(){
       </div>
     </section>
 
-    <section id="planning" className="scroll-mt-28 border-y border-[#ddd2bc] bg-[#f7f4ec]">
-      <div className="shell grid items-center gap-8 px-4 py-12 md:grid-cols-[0.9fr_1.1fr] md:gap-12 md:py-16">
-        <figure className="order-2 overflow-hidden rounded-[1.75rem] border border-[#ddd2bc] bg-white md:order-1"><img src="/images/community-postcard-format.webp" width={1536} height={2048} alt="An actual Last Stop Mail community postcard held in hand" className="aspect-[4/3] w-full object-cover object-[center_78%]" loading="lazy" decoding="async"/><figcaption className="px-5 py-3 text-sm text-muted">From the plan to the printed piece — an actual Last Stop Mail edition.</figcaption></figure>
-        <div className="order-1 md:order-2"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Before you print</p><h2 className="mt-3 font-serif text-4xl leading-tight text-[#202820] md:text-5xl">A better campaign begins with a better plan.</h2><p className="mt-4 text-lg leading-relaxed text-[#202820]/80">Direct mail is more than choosing a quantity and sending it out. A well-planned campaign considers who needs your service, what you want them to do and where your message should go.</p><p className="mt-3 text-lg leading-relaxed text-[#202820]/80">We help you make those decisions together, whether this is your first campaign or you’re planning the next one.</p></div>
+    <section id="planning" className="scroll-mt-28 border-y border-[#ddd2bc] bg-[#f7f4ec]" aria-labelledby="planning-title">
+      <div className="shell grid items-start gap-6 px-4 py-10 md:grid-cols-[1fr_1fr] md:gap-12 md:py-14">
+        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Before you print</p><h2 id="planning-title" className="mt-3 max-w-xl font-serif text-4xl leading-tight text-[#202820] md:text-5xl">A better campaign begins with a better plan.</h2></div>
+        <div className="md:border-l md:border-[#ddd2bc] md:pl-10"><p className="text-lg leading-relaxed text-[#202820]/80">Direct mail is more than choosing a quantity and sending it out. A well-planned campaign considers who needs your service, what you want them to do and where your message should go.</p><p className="mt-4 text-lg leading-relaxed text-[#202820]/80">We help you make those decisions together, whether this is your first campaign or you’re planning the next one.</p></div>
       </div>
     </section>
 
