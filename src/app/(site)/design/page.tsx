@@ -4,7 +4,7 @@ import { pageMeta } from "@/lib/seo";
 const detail: ServiceDetail = {
   path:"/design",label:"Design Services",service:"Design services",headline:"Make your message worth a second look.",
   intro:"Professional, print-ready design for direct mail and promotional materials. Start with your idea, existing artwork or brand assets and we'll help turn them into a clear, compelling piece.",
-  image:"/images/printing-hero-collage.png",imageAlt:"Examples of promotional print formats and marketing artwork",
+  image:"/images/service-design.webp",imageAlt:"Illustrative image of a designer preparing promotional artwork at a workstation",imageCaption:"Illustrative design workspace, not a client project sample.",
   points:[
     {title:"Postcards & flyers",body:"Artwork built around your message, audience and call to action."},
     {title:"Door hangers",body:"Purpose-designed layouts for this distinct print format."},

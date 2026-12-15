@@ -200,16 +200,16 @@ export default async function DeliveryPage({
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
           <article className="dl-option-card dl-option-card-light watch lift group flex flex-col overflow-hidden rounded-[1.75rem] border border-[#d7e4db] bg-[#f7f4ec]">
-            {optionPhotos.neighbourhoodMail ? (
-              <div className="dl-option-media">
-                <img
-                  src={optionPhotos.neighbourhoodMail.src}
-                  alt={optionPhotos.neighbourhoodMail.alt}
-                  className="aspect-[16/10] w-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-            ) : null}
+            <figure className="dl-option-media">
+              <img
+                src="/images/service-delivery.webp"
+                alt="Illustrative scene of mail preparation beside community mailboxes"
+                className="aspect-[16/10] w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption className="px-4 py-2 text-xs text-muted">Illustrative postal delivery scene. Postal delivery is performed by Canada Post.</figcaption>
+            </figure>
             <div className="flex flex-1 flex-col p-6 sm:p-8">
               <div className="flex items-start gap-3">
                 <span className="mt-1 text-[#255b39]" aria-hidden="true">

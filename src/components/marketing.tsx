@@ -117,10 +117,10 @@ const cards = [
 
 const serviceFallbacks: Record<string, string> = {
   "/direct-mail": "/images/print-product-spread.jpg",
-  "/consulting": "/images/printing/postcards.jpg",
-  "/design": "/images/printing-hero-collage.png",
-  "/printing": "/images/printing/brochures.jpg",
-  "/delivery": "/images/printing/door-hangers.jpg",
+  "/consulting": "/images/service-consulting.webp",
+  "/design": "/images/service-design.webp",
+  "/printing": "/images/service-printing.webp",
+  "/delivery": "/images/service-delivery.webp",
   "/community-projects": "/images/community-postcard-print-run.webp",
 };
 

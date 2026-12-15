@@ -4,7 +4,6 @@ import { ProjectGallery } from "@/components/community/ProjectGallery";
 import { PriceList, ServiceCards } from "@/components/marketing";
 import { TrackedLink } from "@/components/TrackedLink";
 import { listContent } from "@/lib/content";
-import { deliveryOptionPhotos } from "@/lib/delivery-assets";
 import { mediaPublicUrl } from "@/lib/media-url";
 import { pageMeta } from "@/lib/seo";
 
@@ -28,14 +27,13 @@ export default async function HomePage() {
       .map((item) => [`/${item.meta.slot === "community" ? "community-projects" : item.meta.slot}`, mediaPublicUrl(item.imagePath!)]),
   );
 
-  const deliveryPhotos = deliveryOptionPhotos(showcase);
-  // Keep the previously displayed printing photo on full-service direct mail.
+  // Preserve the previous managed-campaign and community photos. Use the selected imagery for the four standalone services.
   serviceImages["/direct-mail"] = serviceImages["/direct-mail"] || serviceImages["/printing"] || "/images/print-product-spread.jpg";
-  serviceImages["/printing"] = "/images/printing/brochures.jpg";
   serviceImages["/community-projects"] = "/images/community-postcard-print-run.webp";
-  if (!serviceImages["/delivery"]) {
-    serviceImages["/delivery"] = deliveryPhotos.doorToDoor?.src || deliveryPhotos.neighbourhoodMail?.src || "/images/printing/door-hangers.jpg";
-  }
+  serviceImages["/consulting"] = "/images/service-consulting.webp";
+  serviceImages["/design"] = "/images/service-design.webp";
+  serviceImages["/printing"] = "/images/service-printing.webp";
+  serviceImages["/delivery"] = "/images/service-delivery.webp";
 
   return (
     <main className="home-page">
@@ -92,6 +90,7 @@ export default async function HomePage() {
         </div>
         <div className="mt-10">
           <ServiceCards images={serviceImages} />
+          <p className="mt-3 text-right text-xs text-[#202820]/65">Service imagery is illustrative; community project photography shows our actual print runs.</p>
         </div>
       </section>
 
