@@ -18,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
     { path: "", priority: 1, changeFrequency: "weekly" },
     { path: "/direct-mail", priority: 0.9, changeFrequency: "monthly" },
+    { path: "/consulting", priority: 0.9, changeFrequency: "monthly" },
+    { path: "/design", priority: 0.9, changeFrequency: "monthly" },
     { path: "/printing", priority: 0.9, changeFrequency: "monthly" },
     { path: "/delivery", priority: 0.9, changeFrequency: "monthly" },
     { path: "/community-projects", priority: 0.9, changeFrequency: "weekly" },

@@ -35,19 +35,19 @@ export function Footer() {
         <div className="sm:col-span-2 lg:col-span-1">
           <Wordmark />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-            Direct mail marketing for local businesses in Edmonton, Calgary, and surrounding Alberta communities.
+            Your last stop for everything direct mail. Strategy, design, printing and distribution for businesses in Edmonton, Calgary and surrounding Alberta communities.
           </p>
         </div>
         <div className="text-sm">
           <p className="font-medium text-navy">Services</p>
-          <Link className="mt-3 flex min-h-11 items-center text-navy hover:text-blue" href="/direct-mail">
-            Direct mail campaigns
-          </Link>
+          <Link className="mt-3 flex min-h-11 items-center text-navy hover:text-blue" href="/consulting">Direct mail consulting</Link>
+          <Link className="flex min-h-11 items-center text-navy hover:text-blue" href="/design">Design services</Link>
+          <Link className="flex min-h-11 items-center text-navy hover:text-blue" href="/direct-mail">Full-service campaigns</Link>
           <Link className="flex min-h-11 items-center text-navy hover:text-blue" href="/printing">
-            Printing & design
+            Printing services
           </Link>
           <Link className="flex min-h-11 items-center text-navy hover:text-blue" href="/delivery">
-            Delivery services
+            Mail & distribution
           </Link>
           <Link className="flex min-h-11 items-center text-navy hover:text-blue" href="/community-projects">
             Community projects
@@ -56,7 +56,7 @@ export function Footer() {
         <div className="text-sm">
           <p className="font-medium text-navy">Visit</p>
           <Link className="mt-3 flex min-h-11 items-center text-navy hover:text-blue" href="/local">
-            Local businesses
+            Local Offers
           </Link>
           <Link className="flex min-h-11 items-center text-navy hover:text-blue" href="/edmonton">
             Edmonton

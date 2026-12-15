@@ -7,7 +7,7 @@ import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: "Request a Quote | Last Stop Mail",
   description:
-    "Request a quote for direct mail, printing, or delivery in Edmonton, Calgary, and nearby Alberta communities. Inquiries go to info@laststopmail.com.",
+    "Request a quote for direct mail consulting, design, printing, distribution or a complete campaign in Edmonton, Calgary and nearby Alberta communities. Inquiries go to info@laststopmail.com.",
   path: "/quote",
 });
 
@@ -29,7 +29,7 @@ export default async function QuotePage({
       <div className="mt-8">
         <PageIntro title="Get a quote">
           <p>
-            Tell us what you need and where it should go. We reply at the email you provide. Delivery dates and final pricing are confirmed with your quote.
+            Choose an individual service or a complete campaign. Tell us what you know so far, even if you're just getting started. We’ll confirm the scope, pricing and timing with you.
           </p>
         </PageIntro>
       </div>

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | Last Stop Mail",
   },
   description:
-    "Edmonton-based Last Stop Mail helps Alberta businesses reach local households through direct mail, graphic design, professional printing, Canada Post Neighbourhood Mail, and door-to-door delivery.",
+    "Last Stop Mail is your one-stop direct mail marketing and fulfillment partner, from consulting and design to printing and distribution in Edmonton, Calgary and surrounding Alberta communities.",
   applicationName: site.name,
   openGraph: {
     siteName: site.name,

@@ -5,9 +5,12 @@ import { site } from "@/lib/config";
 import { track } from "./TrackedLink";
 
 const services = [
+  "Direct mail consulting",
+  "Design services",
+  "Printing services",
+  "Delivery",
   "Full-service direct mail campaign",
   "Printing & design",
-  "Delivery",
   "Local business awareness project",
   "Not sure yet",
 ];
@@ -28,7 +31,7 @@ const cities = [
   "Other Alberta community",
 ];
 
-const products = ["Flyers", "Postcards", "Door hangers", "Business cards", "Custom marketing materials", "I'm not sure yet"];
+const products = ["Flyers", "Postcards", "Door hangers", "Business cards", "Brochures", "Custom marketing materials", "I'm not sure yet"];
 const printingProducts = [
   "Flyers",
   "Postcards",
@@ -169,7 +172,11 @@ export function QuoteForm({
             ? "Local business awareness project"
             : serviceChoice;
   const chosen =
-    serviceValue === "Printing & design"
+    serviceValue === "Direct mail consulting"
+      ? "consulting"
+      : serviceValue === "Design services"
+        ? "design"
+        : serviceValue === "Printing services" || serviceValue === "Printing & design"
       ? "printing"
       : serviceValue === "Delivery"
         ? "delivery"
@@ -180,7 +187,7 @@ export function QuoteForm({
             : serviceValue
               ? "unsure"
               : "";
-  const showProduct = chosen === "printing" || chosen === "campaign" || chosen === "unsure";
+  const showProduct = chosen === "printing" || chosen === "design" || chosen === "campaign" || chosen === "unsure";
   const showDelivery = chosen === "delivery" || chosen === "campaign" || chosen === "unsure";
 
   if (variant === "printing") {
@@ -356,7 +363,7 @@ export function QuoteForm({
           <label htmlFor="message" className="mb-1.5 block text-sm font-medium text-navy">
             Project notes <span className="font-normal text-muted">optional</span>
           </label>
-          <textarea id="message" name="message" rows={3} className="field resize-y" placeholder="The neighbourhood, the offer, or anything else that would help." />
+          <textarea id="message" name="message" rows={3} className="field resize-y" placeholder="Tell us your goal, target area, preferred timing or what you already have. It’s fine if you’re not sure yet." />
         </div>
       </div>
       {chosen ? <details className="rounded-2xl bg-[#f4f1ea] px-4 py-3">
@@ -382,7 +389,7 @@ export function QuoteForm({
           ) : null}
           {showProduct ? <Select id="designNeeds" name="designNeeds" label="Artwork" options={["I need design help", "I have print-ready files", "I'm not sure yet"]} /> : null}
           {chosen === "community" ? <Field id="industry" name="industry" label="Industry" hint="Optional" /> : null}
-          {showDelivery ? <Field id="neighbourhoods" name="neighbourhoods" label="Neighbourhoods" hint="Optional" className="sm:col-span-2" /> : null}
+          {showDelivery || chosen === "consulting" ? <Field id="neighbourhoods" name="neighbourhoods" label="Neighbourhoods" hint="Optional" className="sm:col-span-2" /> : null}
         </div>
       </details> : null}
       {status === "error" ? (

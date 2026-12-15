@@ -168,8 +168,7 @@ export default async function DeliveryPage({
             <span className="text-[#255b39]">The Right Reach.</span>
           </h1>
           <p className="delivery-hero__body mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
-            Get your marketing materials into the hands of local homeowners through targeted postal and door-to-door
-            distribution.
+            Already have printed materials? We can coordinate distribution on its own, or combine it with design and printing. Choose Canada Post Neighbourhood Mail or doorstep distribution where available.
           </p>
           <div className="delivery-hero__actions hero-actions mt-8 flex flex-wrap gap-3">
             <TrackedLink href="#quote" event="quote_click" label="delivery-hero" className="btn group gap-2">

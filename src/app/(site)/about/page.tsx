@@ -34,9 +34,9 @@ export default async function AboutPage() {
       <section className="shell px-4 py-12 md:py-16">
         <Crumbs items={[{ name: "Home", href: "/" }, { name: "About" }]} />
         <p className="mt-8 text-xs font-semibold uppercase tracking-[0.18em] text-[#255b39]">Edmonton, Alberta</p>
-        <h1 className="hero-line mt-4 max-w-4xl font-serif text-4xl leading-[1.05] text-navy sm:text-6xl">Local People. Helping Local Businesses.</h1>
+        <h1 className="hero-line mt-4 max-w-4xl font-serif text-4xl leading-[1.05] text-navy sm:text-6xl">One partner. From strategy to doorstep.</h1>
         <p className="hero-copy mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-          We&apos;re an Edmonton-based direct mail marketing company built around a simple idea: local businesses deserve a better way to connect with their communities.
+          We&apos;re an Edmonton-based direct mail marketing and fulfillment company built around a simple idea: reaching customers through print should be straightforward, whether you need one service or an entire campaign.
         </p>
       </section>
 
@@ -51,7 +51,7 @@ export default async function AboutPage() {
           <div>
             <h2 className="font-serif text-3xl">Our mission</h2>
             <p className="mt-4 text-sm leading-relaxed text-white/80">
-              Help independently owned businesses in Edmonton, Calgary, and surrounding communities show up where their customers live. Some want a campaign of their own. Others share a community postcard and split the cost. Both stay under this name, and a QR code on the card opens the same edition online.
+              Make direct mail accessible through flexible consulting, design, printing and distribution services. We coordinate production and delivery with partners as appropriate, while our signature community projects help neighbours discover local businesses.
             </p>
           </div>
         </div>

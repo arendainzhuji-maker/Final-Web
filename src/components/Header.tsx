@@ -6,12 +6,7 @@ import { useEffect, useState } from "react";
 import { TrackedLink } from "./TrackedLink";
 import { Wordmark } from "./Wordmark";
 
-const services = [
-  { href: "/direct-mail", label: "Full-Service Campaigns" },
-  { href: "/printing", label: "Printing & Design" },
-  { href: "/delivery", label: "Delivery Services" },
-  { href: "/community-projects", label: "Community Projects" },
-];
+import { directMailServices as services } from "@/lib/direct-mail-services";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -52,11 +47,11 @@ export function Header() {
   return (
     <header className="sticky top-3 z-40 px-3">
       <div
-        className={`nav-arrive nav-shell mx-auto flex h-14 max-w-5xl items-center gap-3 rounded-full border border-white/70 bg-white/70 px-3 shadow-[0_10px_30px_rgba(32,40,32,0.08)] backdrop-blur-xl sm:px-4${scrolled ? " is-scrolled" : ""}`}
+        className={`nav-arrive nav-shell mx-auto flex h-14 max-w-6xl items-center gap-3 rounded-full border border-white/70 bg-white/70 px-3 shadow-[0_10px_30px_rgba(32,40,32,0.08)] backdrop-blur-xl sm:px-4${scrolled ? " is-scrolled" : ""}`}
       >
         <Wordmark compact />
         {resident ? (
-          <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Resident">
+          <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Resident">
             <Link href="/local" className="nav-link inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-navy hover:text-blue">
               Explore offers
             </Link>
@@ -68,12 +63,12 @@ export function Header() {
             </Link>
           </nav>
         ) : (
-        <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Primary">
           <details className="relative">
             <summary className="nav-link flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-navy hover:text-blue">
               Services
             </summary>
-            <div className="menu-panel absolute left-0 top-[calc(100%+0.4rem)] w-64 rounded-2xl border border-[#d7e4db] bg-white p-2 shadow-card">
+            <div className="menu-panel absolute left-0 top-[calc(100%+0.4rem)] w-72 rounded-2xl border border-[#d7e4db] bg-white p-2 shadow-card">
               {services.map((link) => (
                 <Link key={link.href} href={link.href} className="block rounded-xl px-3 py-2.5 text-sm text-navy transition-colors hover:bg-mist hover:text-blue">
                   {link.label}
@@ -81,9 +76,8 @@ export function Header() {
               ))}
             </div>
           </details>
-          <Link href="/local" className="nav-link inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-navy hover:text-blue">
-            Local Businesses
-          </Link>
+          <Link href="/community-projects" className="nav-link inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-navy hover:text-blue">Community Projects</Link>
+          <Link href="/local" className="nav-link inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-navy hover:text-blue">Local Offers</Link>
           <Link href="/about" className="nav-link inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-navy hover:text-blue">
             About
           </Link>
@@ -94,7 +88,7 @@ export function Header() {
         )}
         <button
           type="button"
-          className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#d7e4db] text-navy transition-colors hover:border-[#255b39]/35 hover:bg-white md:hidden"
+          className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#d7e4db] text-navy transition-colors hover:border-[#255b39]/35 hover:bg-white lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((value) => !value)}
@@ -108,7 +102,7 @@ export function Header() {
         </button>
       </div>
       {open ? (
-        <nav id="mobile-nav" className="menu-pop mx-auto mt-2 max-w-5xl rounded-3xl border border-[#d7e4db] bg-white px-4 py-3 shadow-card md:hidden" aria-label="Mobile">
+        <nav id="mobile-nav" className="menu-pop mx-auto mt-2 max-h-[80vh] overflow-y-auto max-w-6xl rounded-3xl border border-[#d7e4db] bg-white px-4 py-3 shadow-card lg:hidden" aria-label="Mobile">
           {resident ? (
             <>
               <Link href="/local" className="flex min-h-11 items-center text-base text-navy">Explore offers</Link>
@@ -123,9 +117,8 @@ export function Header() {
                   {link.label}
                 </Link>
               ))}
-              <Link href="/local" className="flex min-h-11 items-center text-base text-navy">
-                Local Businesses
-              </Link>
+              <Link href="/community-projects" className="flex min-h-11 items-center text-base text-navy">Community Projects</Link>
+              <Link href="/local" className="flex min-h-11 items-center text-base text-navy">Local Offers</Link>
               <Link href="/about" className="flex min-h-11 items-center text-base text-navy">
                 About
               </Link>

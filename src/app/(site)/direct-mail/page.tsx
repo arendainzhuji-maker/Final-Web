@@ -72,8 +72,7 @@ export default function DirectMailPage() {
             Real Connections.
           </h1>
           <p className="dm-hero__body mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">
-            From the first design to the final delivery, we take care of your entire direct mail campaign. Helping your
-            business connect with the households and communities that matter most.
+            From initial strategy to final delivery, we coordinate your entire direct mail campaign: audience planning, design, printing, distribution and available reporting. No previous direct mail experience needed.
           </p>
           <div className="dm-hero__actions hero-actions mt-8 flex flex-wrap gap-3">
             <TrackedLink href={quoteHref} event="quote_click" label="direct-mail-hero" className="btn group gap-2">

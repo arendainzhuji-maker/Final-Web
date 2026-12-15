@@ -129,11 +129,10 @@ export default async function PrintingPage({
             <span className="text-[#255b39]">First Impression.</span>
           </h1>
           <p className="printing-hero__lead mt-5 max-w-xl text-base font-medium leading-relaxed text-navy md:text-lg">
-            Professionally designed. Beautifully printed. Made for your business.
+            Commercial printing, made for your business.
           </p>
           <p className="printing-hero__body mt-3 max-w-xl text-base leading-relaxed text-muted md:text-lg">
-            From postcards and flyers to business cards and door hangers, we bring your ideas to life with professional
-            design and quality printing.
+            From postcards and flyers to business cards and door hangers, we coordinate production through printing partners. Bring print-ready files or ask us for design assistance.
           </p>
           <div className="printing-hero__actions hero-actions mt-8 flex flex-wrap gap-3">
             <TrackedLink href="#quote" event="quote_click" label="printing-hero" className="btn group gap-2">
