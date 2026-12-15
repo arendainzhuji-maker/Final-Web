@@ -47,7 +47,7 @@ export function Header() {
   return (
     <header className="sticky top-3 z-40 px-3">
       <div
-        className={`nav-arrive nav-shell mx-auto flex h-14 max-w-6xl items-center gap-3 rounded-full border border-white/70 bg-white/70 px-3 shadow-[0_10px_30px_rgba(32,40,32,0.08)] backdrop-blur-xl sm:px-4${scrolled ? " is-scrolled" : ""}`}
+        className={`nav-arrive nav-shell mx-auto flex h-14 max-w-5xl items-center gap-3 rounded-full border border-white/70 bg-white/70 px-3 shadow-[0_10px_30px_rgba(32,40,32,0.08)] backdrop-blur-xl sm:px-4${scrolled ? " is-scrolled" : ""}`}
       >
         <Wordmark compact />
         {resident ? (
@@ -102,7 +102,7 @@ export function Header() {
         </button>
       </div>
       {open ? (
-        <nav id="mobile-nav" className="menu-pop mx-auto mt-2 max-h-[80vh] overflow-y-auto max-w-6xl rounded-3xl border border-[#d7e4db] bg-white px-4 py-3 shadow-card lg:hidden" aria-label="Mobile">
+        <nav id="mobile-nav" className="menu-pop mx-auto mt-2 max-h-[80vh] overflow-y-auto max-w-5xl rounded-3xl border border-[#d7e4db] bg-white px-4 py-3 shadow-card lg:hidden" aria-label="Mobile">
           {resident ? (
             <>
               <Link href="/local" className="flex min-h-11 items-center text-base text-navy">Explore offers</Link>

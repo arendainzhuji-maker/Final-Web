@@ -107,50 +107,18 @@ export function QuoteBand({
 }
 
 const cards = [
-  {
-    href: "/direct-mail",
-    index: "01",
-    title: "Full-Service Direct Mail",
-    body: "One team for the plan, the piece, the print run, and the drop.",
-    className: "bg-[#255b39] text-white",
-    hover: "hover:bg-[#173d2b]",
-    muted: "text-white/75",
-    arrow: "text-white",
-  },
-  {
-    href: "/printing",
-    index: "02",
-    title: "Printing & Design",
-    body: "Flyers, postcards, door hangers, and cards that look like your business.",
-    className: "bg-[#f4f1ea] text-[#202820]",
-    hover: "hover:bg-white",
-    muted: "text-[#202820]/70",
-    arrow: "text-[#255b39]",
-  },
-  {
-    href: "/delivery",
-    index: "03",
-    title: "Flyer & Direct Mail Delivery",
-    body: "Neighbourhood Mail or a walking route, chosen for the streets you want.",
-    className: "bg-[#dfe7da] text-[#202820]",
-    hover: "hover:bg-[#f4f1ea]",
-    muted: "text-[#202820]/70",
-    arrow: "text-[#173d2b]",
-  },
-  {
-    href: "/community-projects",
-    index: "04",
-    title: "Local Business Awareness Projects",
-    body: "Share a community postcard with other independent businesses.",
-    className: "bg-[#173d2b] text-white",
-    hover: "hover:bg-[#255b39]",
-    muted: "text-white/75",
-    arrow: "text-white",
-  },
+  { href: "/direct-mail", index: "01", title: "Full-Service Direct Mail", body: "One team to coordinate your strategy, design, printing and delivery." },
+  { href: "/consulting", index: "02", title: "Direct Mail Consulting", body: "Plan your campaign, audience, target neighbourhoods, budget and quantities." },
+  { href: "/design", index: "03", title: "Design Services", body: "Professional print-ready designs for postcards, flyers, brochures and more." },
+  { href: "/printing", index: "04", title: "Printing Services", body: "Choose your format, quantity and finish. Bring your own artwork or ask us for design help." },
+  { href: "/delivery", index: "05", title: "Mail & Distribution", body: "Already have printed materials? Arrange postal or doorstep delivery where available." },
+  { href: "/community-projects", index: "06", title: "Local Business Awareness Projects", body: "Discover our signature shared postcards, connecting local businesses and neighbours." },
 ];
 
 const serviceFallbacks: Record<string, string> = {
   "/direct-mail": "/images/print-product-spread.jpg",
+  "/consulting": "/images/printing/postcards.jpg",
+  "/design": "/images/printing-hero-collage.png",
   "/printing": "/images/printing/brochures.jpg",
   "/delivery": "/images/printing/door-hangers.jpg",
   "/community-projects": "/images/community-postcard-print-run.webp",
