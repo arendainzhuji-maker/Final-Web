@@ -90,7 +90,6 @@ export default async function HomePage() {
         </div>
         <div className="mt-10">
           <ServiceCards images={serviceImages} />
-          <p className="mt-3 text-right text-xs text-[#202820]/65">Service imagery is illustrative; community project photography shows our actual print runs.</p>
         </div>
       </section>
 

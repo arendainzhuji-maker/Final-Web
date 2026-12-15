@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DesignArtworkShowcase } from "@/components/printing/DesignArtworkShowcase";
 import { PrintingFaq } from "@/components/printing/PrintingFaq";
 import { PrintingHeroShowcase } from "@/components/printing/PrintingHeroShowcase";
 import { Crumbs, PriceList } from "@/components/marketing";
@@ -9,11 +8,11 @@ import { QuoteForm } from "@/components/QuoteForm";
 import { TrackView } from "@/components/TrackView";
 import { TrackedLink } from "@/components/TrackedLink";
 import { listContent } from "@/lib/content";
-import { designAdMap, heroPieceMap, mergePrintingProducts } from "@/lib/printing-products";
+import { heroPieceMap, mergePrintingProducts } from "@/lib/printing-products";
 import { mediaPublicUrl } from "@/lib/media-url";
 import { breadcrumbJsonLd, pageMeta, serviceJsonLd } from "@/lib/seo";
 
-const title = "Printing & Graphic Design Edmonton & Calgary | Last Stop Mail";
+const title = "Commercial Printing Services Edmonton & Calgary | Last Stop Mail";
 const description =
   "Professional flyer, postcard, door hanger, and business card printing with graphic design support for Edmonton and Calgary businesses. Print-ready files welcome.";
 
@@ -102,36 +101,35 @@ export default async function PrintingPage({
       imagePath: item.imagePath,
     })),
   );
-  const designPieces = designAdMap(showcases);
 
   return (
     <main className="printing-page shell px-4 py-12 md:py-16">
       <TrackView type="service_view" label="/printing" audience="advertiser" />
       <JsonLd
         data={[
-          serviceJsonLd({ name: "Printing and graphic design", description, path: "/printing" }),
+          serviceJsonLd({ name: "Commercial printing", description, path: "/printing" }),
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
             { name: "Printing", path: "/printing" },
           ]),
         ]}
       />
-      <Crumbs items={[{ name: "Home", href: "/" }, { name: "Printing & design" }]} />
+      <Crumbs items={[{ name: "Home", href: "/" }, { name: "Printing Services" }]} />
 
       <section className="printing-hero mt-8 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 xl:gap-16">
         <div className="printing-hero__copy">
           <p className="printing-hero__eyebrow text-xs font-semibold uppercase tracking-[0.18em] text-blue">
-            Printing &amp; Design · Edmonton &amp; Calgary
+            Printing Services · Edmonton &amp; Calgary
           </p>
-          <h1 className="printing-hero__title mt-4 font-serif text-4xl leading-[1.08] tracking-tight text-navy sm:text-5xl md:text-6xl">
-            Make a Lasting
+          <h1 className="printing-hero__title mt-4 font-serif text-[clamp(2.8rem,5.8vw,4.8rem)] leading-[1.03] tracking-[-0.035em] text-navy">
+            Print with purpose.
             <br />
-            <span className="text-[#255b39]">First Impression.</span>
+            <span className="text-[#255b39]">Make it memorable.</span>
           </h1>
-          <p className="printing-hero__lead mt-5 max-w-xl text-base font-medium leading-relaxed text-navy md:text-lg">
+          <p className="printing-hero__lead mt-5 max-w-xl text-lg font-medium leading-relaxed text-navy md:text-xl">
             Commercial printing, made for your business.
           </p>
-          <p className="printing-hero__body mt-3 max-w-xl text-base leading-relaxed text-muted md:text-lg">
+          <p className="printing-hero__body mt-3 max-w-xl text-lg leading-relaxed text-muted">
             From postcards and flyers to business cards and door hangers, we coordinate production through printing partners. Bring print-ready files or ask us for design assistance.
           </p>
           <div className="printing-hero__actions hero-actions mt-8 flex flex-wrap gap-3">
@@ -150,22 +148,20 @@ export default async function PrintingPage({
           </div>
         </div>
         <div className="printing-hero__visual">
-          <PrintingHeroShowcase pieces={heroPieces} />
+          <div className="overflow-hidden rounded-[1.75rem] bg-[#173d2b] shadow-card"><img src="/images/service-printing.webp" alt="Commercial printing equipment and printed marketing materials" className="aspect-[16/10] w-full object-cover lg:aspect-[5/4]" fetchPriority="high" decoding="async"/></div>
         </div>
       </section>
 
-      <section id="products" className="mt-20 scroll-mt-24">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-serif text-3xl text-[#255b39] md:text-4xl">Find the Right Print for Your Business.</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted md:text-base">
-            Designed around your brand, your audience and your goals.
-          </p>
-        </div>
+      <section aria-label="Printing service benefits" className="mt-8 grid divide-y divide-[#c8d6c5] rounded-[1.25rem] border border-[#c8d6c5] bg-[#e7eee4] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {[["Flexible print quantities","From smaller batches to larger campaigns."],["Materials that fit your purpose","Paper, cardstock and finishing options."],["Coordinated production","One point of contact for your print order."]].map(([title,body])=><div key={title} className="p-5 sm:p-6"><h2 className="font-serif text-xl text-[#173d2b]">{title}</h2><p className="mt-1.5 text-sm leading-relaxed text-muted">{body}</p></div>)}
+      </section>
+      <section id="products" className="mt-14 scroll-mt-28 md:mt-20">
+        <div className="grid items-end gap-4 md:grid-cols-[1fr_0.75fr]"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Explore our print products</p><h2 className="mt-3 font-serif text-4xl leading-tight text-[#202820] md:text-5xl">Find the right print for your business.</h2></div><p className="max-w-lg text-lg leading-relaxed text-muted">Choose the format that fits your message. We'll confirm quantities, materials and finishing options with your quote.</p></div>
         <div className="pr-product-grid mt-8">
           {products.map((product) => {
             const src = product.imagePath ? mediaPublicUrl(product.imagePath) : product.publicSrc || null;
             return (
-              <article key={product.name} className="pr-product-card watch lift group flex flex-col overflow-hidden rounded-[1.75rem] bg-white">
+              <article key={product.name} className="pr-product-card watch lift group flex flex-col overflow-hidden rounded-[1.5rem] border border-[#d3ddcf] bg-[#f7f4ec]">
                 {src ? (
                   <div className="pr-product-media">
                     <img src={src} alt={product.imageAlt || product.name} className="h-full w-full object-cover" loading="lazy" />
@@ -173,7 +169,7 @@ export default async function PrintingPage({
                 ) : null}
                 <div className={`flex flex-1 flex-col p-5 ${src ? "" : "pt-6"}`}>
                   <h3 className="font-serif text-2xl text-navy">{product.name}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{product.body}</p>
+                  <p className="mt-2 flex-1 text-base leading-relaxed text-muted">{product.body}</p>
                   <Link
                     href={`/printing?product=${encodeURIComponent(product.quoteValue)}#quote`}
                     className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#255b39]"
@@ -190,79 +186,22 @@ export default async function PrintingPage({
         </div>
       </section>
 
-      <section className="pr-nodesign watch mt-20 overflow-visible rounded-[2rem] bg-[#255b39] px-6 py-10 text-[#f4f1ea] sm:px-10 sm:py-12 lg:px-12 lg:py-14">
-        <div className="pr-nodesign-grid">
-          <header className="pr-nodesign-copy">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f4f1ea]/65">From Concept to Print</p>
-            <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl lg:text-[2.75rem]">No Design? No Problem.</h2>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#f4f1ea]/82 md:text-base">
-              We create professional marketing materials that represent your business and communicate your message.
-            </p>
-          </header>
-
-          <div className="pr-nodesign-stage-wrap">
-            <DesignArtworkShowcase pieces={designPieces} />
-          </div>
-
-          <div className="pr-nodesign-actions">
-            <ul className="max-w-xl">
-              <li className="flex gap-4 py-5">
-                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center text-[#f4f1ea]" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-6 w-6">
-                    <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z" />
-                    <path d="m13.5 6.5 3 3" />
-                  </svg>
-                </span>
-                <div>
-                  <p className="font-semibold text-[#f4f1ea]">Professional Graphic Design</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#f4f1ea]/75">
-                    Custom marketing materials designed around your business and brand.
-                  </p>
-                </div>
-              </li>
-              <li className="border-t border-[#f4f1ea]/20" aria-hidden="true" />
-              <li className="flex gap-4 py-5">
-                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center text-[#f4f1ea]" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-6 w-6">
-                    <path d="M7 3.5h7l3 3V20a1.5 1.5 0 0 1-1.5 1.5h-8.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5Z" />
-                    <path d="M14 3.5V7h3.5" />
-                    <path d="m9 14 2 2 4-4" />
-                  </svg>
-                </span>
-                <div>
-                  <p className="font-semibold text-[#f4f1ea]">Already Have Your Own Artwork?</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#f4f1ea]/75">
-                    We&apos;ll review your existing artwork and prepare it for professional printing.
-                  </p>
-                </div>
-              </li>
-            </ul>
-            <TrackedLink
-              href="#quote"
-              event="quote_click"
-              label="printing-design"
-              className="group mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f4f1ea] px-6 text-sm font-semibold text-[#255b39] transition-[transform,box-shadow] duration-200 hover:shadow-[0_10px_24px_rgba(23,61,43,0.18)]"
-            >
-              Let&apos;s Discuss Your Project
-              <span className="nudge" aria-hidden="true">
-                →
-              </span>
-            </TrackedLink>
-          </div>
-        </div>
+      <section className="mt-14 grid items-center gap-8 rounded-[1.75rem] bg-[#173d2b] p-6 text-[#f4f1ea] sm:p-10 md:mt-20 lg:grid-cols-2 lg:gap-12">
+        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">From file to finished piece</p><h2 className="mt-3 font-serif text-4xl leading-tight md:text-5xl">The details make the difference.</h2><p className="mt-4 text-lg leading-relaxed text-white/85">A great printed piece starts with the right specifications. We'll work with you to confirm artwork, size, stock, finish and quantity, then coordinate production through our printing partners.</p><div className="mt-6 grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-white/20 p-4"><h3 className="font-serif text-xl">Have your files?</h3><p className="mt-2 text-sm text-white/85">Send your artwork for print preparation.</p><a href="#quote" className="mt-2 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">Request printing →</a></div><div className="rounded-xl border border-white/20 p-4"><h3 className="font-serif text-xl">Need a design?</h3><p className="mt-2 text-sm text-white/85">Start with our dedicated design service.</p><Link href="/design" className="mt-2 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">Explore design →</Link></div></div></div>
+        <div className="printing-hero__visual"><PrintingHeroShowcase pieces={heroPieces}/></div>
       </section>
 
       <section className="mt-20">
         <div className="max-w-2xl">
-          <h2 className="font-serif text-3xl text-navy md:text-4xl">Made to Fit Your Project.</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Make it yours</p><h2 className="mt-3 font-serif text-4xl text-navy md:text-5xl">Made to fit your project.</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted md:text-base">
             Every print project is unique. We&apos;ll help you choose the right materials, dimensions and finishes for your
             business.
           </p>
         </div>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {considerations.map((item) => (
-            <li key={item.title} className="watch lift rounded-[1.5rem] border border-[#d7e4db] bg-white px-5 py-5">
+          {considerations.map((item,i) => (
+            <li key={item.title} className={"watch lift rounded-[1.5rem] border border-[#d7e4db] p-6 "+(i===0||i===5?"bg-[#e7eee4]":"bg-[#f7f4ec]")}>
               <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#dfe7da] text-[#255b39]">
                 <span className="h-5 w-5">{item.icon}</span>
               </span>
@@ -289,30 +228,12 @@ export default async function PrintingPage({
         </section>
       ) : null}
 
-      <section className="mt-20">
-        <h2 className="font-serif text-3xl text-navy md:text-4xl">Frequently Asked Questions</h2>
-        <div className="mt-6 watch">
-          <PrintingFaq />
-        </div>
-      </section>
+      <section className="mt-14 md:mt-20"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Our process</p><h2 className="mt-3 font-serif text-4xl text-navy md:text-5xl">From your files to finished print.</h2><ol className="mt-7 grid gap-4 md:grid-cols-3">{[["01","Choose your product.","Tell us the format, quantity and timing you have in mind."],["02","Approve the details.","Confirm artwork, materials, specifications and pricing before production."],["03","Ready for the next step.","We coordinate fulfillment and can arrange delivery separately if needed."]].map(([n,title,body])=><li key={n} className="rounded-[1.25rem] border border-[#d3ddcf] bg-white p-6"><span className="font-serif text-3xl text-[#255b39]">{n}</span><h3 className="mt-3 font-serif text-2xl text-[#173d2b]">{title}</h3><p className="mt-2 text-base leading-relaxed text-muted">{body}</p></li>)}</ol></section>
+      <section className="mt-14 grid items-start gap-7 md:mt-20 md:grid-cols-[0.8fr_1.2fr] md:gap-12"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Good to know</p><h2 className="mt-3 font-serif text-4xl text-navy">Common questions.</h2><p className="mt-3 text-lg text-muted">We'll help you find the right options, even if you're not sure what you need yet.</p></div><PrintingFaq/></section>
 
-      <section id="quote" className="mt-20 scroll-mt-24">
-        <h2 className="font-serif text-3xl text-navy md:text-4xl">Request a printing quote</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted md:text-base">
-          Name the product if you know it. Choose Not Sure Yet anywhere you are still deciding. Inquiries go to{" "}
-          <a className="font-medium text-[#255b39]" href="mailto:info@laststopmail.com">
-            info@laststopmail.com
-          </a>
-          .
-        </p>
-        <div className="watch mt-6 max-w-3xl rounded-[1.75rem] bg-white p-5 sm:p-7">
-          <QuoteForm
-            key={params.product || "printing-quote"}
-            variant="printing"
-            sourcePath="/printing"
-            defaultProduct={params.product || ""}
-          />
-        </div>
+      <section id="quote" className="mt-14 grid scroll-mt-28 items-start gap-7 rounded-[1.75rem] border border-[#c8d6c5] bg-[#e7eee4] p-6 sm:p-8 md:mt-20 lg:grid-cols-[0.78fr_1.22fr] lg:gap-10">
+        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#255b39]">Let's get printing</p><h2 className="mt-3 font-serif text-4xl leading-tight text-[#173d2b] md:text-5xl">Tell us what you need.</h2><p className="mt-4 text-lg leading-relaxed text-muted">Choose your product if you know it, or tell us you're still deciding. We'll confirm the right specifications, pricing and timing for your project.</p><Link href="/delivery" className="btn-line mt-6">Explore Direct Mail Delivery →</Link></div>
+        <div className="rounded-[1.25rem] bg-white p-5 sm:p-7"><QuoteForm key={params.product || "printing-quote"} variant="printing" sourcePath="/printing" defaultProduct={params.product || ""}/></div>
       </section>
     </main>
   );

@@ -49,7 +49,7 @@ function StrategyIcon({name}:{name:string}){
 
 function PlanningVisual(){
   return <figure className="relative isolate overflow-hidden rounded-[2rem] border border-[#c8d6c5] bg-[#e7eee4] p-4 shadow-card sm:p-6">
-    <div className="flex items-start justify-between gap-3 border-b border-[#c8d6c5] pb-4"><div><p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#255b39]">Campaign planning</p><p className="mt-1 font-serif text-xl leading-tight text-[#173d2b] sm:text-2xl">A more intentional reach.</p></div><span className="rounded-full border border-[#c8d6c5] bg-white px-3 py-1.5 text-xs font-semibold text-[#255b39]">Illustrative</span></div>
+    <div className="flex items-start justify-between gap-3 border-b border-[#c8d6c5] pb-4"><div><p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#255b39]">Campaign planning</p><p className="mt-1 font-serif text-xl leading-tight text-[#173d2b] sm:text-2xl">A more intentional reach.</p></div></div>
     <div className="relative mt-4 overflow-hidden rounded-[1.25rem] border border-[#c8d6c5] bg-[#f7f4ec]">
       <svg viewBox="0 0 560 400" className="block w-full" role="img" aria-label="Illustration of neighbourhood blocks with selected areas and a proposed route">
         <defs><pattern id="strategy-houses" width="56" height="48" patternUnits="userSpaceOnUse"><rect x="7" y="8" width="18" height="12" rx="2" fill="#b8cbb6"/><rect x="32" y="8" width="17" height="12" rx="2" fill="#cbd8c5"/><rect x="7" y="28" width="18" height="12" rx="2" fill="#cbd8c5"/><rect x="32" y="28" width="17" height="12" rx="2" fill="#b8cbb6"/></pattern></defs>
@@ -63,7 +63,6 @@ function PlanningVisual(){
       <div className="absolute bottom-3 left-3 rounded-xl border border-[#d3ddcf] bg-white/95 px-3 py-2 shadow-sm"><div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#255b39]"/><span className="text-xs font-semibold text-[#173d2b]">Selected neighbourhoods</span></div><p className="mt-1 text-[0.7rem] text-muted">Example targeting layout</p></div>
     </div>
     <div className="mt-4 grid grid-cols-3 gap-2">{[["01","Audience"],["02","Coverage"],["03","Budget"]].map(([n,label])=><div key={n} className="rounded-xl border border-[#d3ddcf] bg-white/85 p-3"><p className="text-xs font-semibold text-[#255b39]">{n}</p><p className="mt-1 text-sm font-semibold text-[#173d2b]">{label}</p></div>)}</div>
-    <figcaption className="mt-3 text-xs leading-relaxed text-muted">Illustrative planning concept, not live route data or a customer campaign.</figcaption>
   </figure>;
 }
 

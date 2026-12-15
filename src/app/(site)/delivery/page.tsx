@@ -208,7 +208,6 @@ export default async function DeliveryPage({
                 loading="lazy"
                 decoding="async"
               />
-              <figcaption className="px-4 py-2 text-xs text-muted">Illustrative postal delivery scene. Postal delivery is performed by Canada Post.</figcaption>
             </figure>
             <div className="flex flex-1 flex-col p-6 sm:p-8">
               <div className="flex items-start gap-3">
