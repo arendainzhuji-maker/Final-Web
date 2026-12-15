@@ -250,16 +250,15 @@ export default async function DeliveryPage({
           </article>
 
           <article className="dl-option-card dl-option-card-dark watch lift group flex flex-col overflow-hidden rounded-[1.75rem] bg-[#173d2b] text-white">
-            {optionPhotos.doorToDoor ? (
-              <div className="dl-option-media">
-                <img
-                  src={optionPhotos.doorToDoor.src}
-                  alt={optionPhotos.doorToDoor.alt}
-                  className="aspect-[16/10] w-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-            ) : null}
+            <div className="dl-option-media">
+              <img
+                src={optionPhotos.doorToDoor?.src || "/images/service-doorstep-delivery.webp"}
+                alt={optionPhotos.doorToDoor?.alt || "Illustrative scene of a postcard being delivered directly to a residential door"}
+                className="aspect-[16/10] w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
             <div className="flex flex-1 flex-col p-6 sm:p-8">
               <div className="flex items-start gap-3">
                 <span className="mt-1 text-white/90" aria-hidden="true">
