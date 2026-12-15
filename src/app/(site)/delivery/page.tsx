@@ -13,7 +13,7 @@ import {
 } from "@/lib/delivery-assets";
 import { breadcrumbJsonLd, faqJsonLd, pageMeta, serviceJsonLd } from "@/lib/seo";
 
-const title = "Flyer Distribution & Delivery Edmonton & Calgary | Last Stop Mail";
+const title = "Direct Mail & Flyer Delivery Edmonton & Calgary | Last Stop Mail";
 const description =
   "Targeted flyer distribution and postcard delivery in Edmonton, Calgary, and nearby communities. Canada Post Neighbourhood Mail coordination and door-to-door delivery where routes allow.";
 
@@ -155,12 +155,12 @@ export default async function DeliveryPage({
           faqJsonLd(faqs),
         ]}
       />
-      <Crumbs items={[{ name: "Home", href: "/" }, { name: "Delivery" }]} />
+      <Crumbs items={[{ name: "Home", href: "/" }, { name: "Direct Mail Delivery" }]} />
 
       <section className="delivery-hero mt-8 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 xl:gap-16">
         <div className="delivery-hero__copy">
           <p className="delivery-hero__eyebrow text-xs font-semibold uppercase tracking-[0.18em] text-blue">
-            Targeted Delivery · Edmonton &amp; Calgary
+            Direct Mail Delivery · Edmonton &amp; Calgary
           </p>
           <h1 className="delivery-hero__title mt-4 font-serif text-4xl leading-[1.08] tracking-tight text-navy sm:text-5xl md:text-6xl">
             The Right Homes.

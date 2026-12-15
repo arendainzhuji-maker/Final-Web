@@ -111,7 +111,7 @@ const cards = [
   { href: "/consulting", index: "02", title: "Direct Mail Consulting", body: "Plan your campaign, audience, target neighbourhoods, budget and quantities." },
   { href: "/design", index: "03", title: "Design Services", body: "Professional print-ready designs for postcards, flyers, brochures and more." },
   { href: "/printing", index: "04", title: "Printing Services", body: "Choose your format, quantity and finish. Bring your own artwork or ask us for design help." },
-  { href: "/delivery", index: "05", title: "Mail & Distribution", body: "Already have printed materials? Arrange postal or doorstep delivery where available." },
+  { href: "/delivery", index: "05", title: "Direct Mail Delivery", body: "Already have printed materials? Arrange postal or doorstep delivery where available." },
   { href: "/community-projects", index: "06", title: "Local Business Awareness Projects", body: "Discover our signature shared postcards, connecting local businesses and neighbours." },
 ];
 

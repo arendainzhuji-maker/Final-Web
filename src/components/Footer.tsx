@@ -47,7 +47,7 @@ export function Footer() {
             Printing services
           </Link>
           <Link className="flex min-h-11 items-center text-navy hover:text-blue" href="/delivery">
-            Mail & distribution
+            Direct mail delivery
           </Link>
           <Link className="flex min-h-11 items-center text-navy hover:text-blue" href="/community-projects">
             Community projects
